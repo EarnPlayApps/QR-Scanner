@@ -267,35 +267,9 @@ class MainActivity : AppCompatActivity() {
     private fun enterScannerWithAd() {
         if (introAdFlowStarted || isFinishing || isDestroyed) return
         introAdFlowStarted = true
-        val button = findViewById<Button>(R.id.startScanButton)
-        button.isEnabled = false
-        button.alpha = 0.72f
-        val ad = interstitialAd
-        if (ad == null) {
-            android.util.Log.i("QRScannerAds", "Intro entry: interstitial not ready; continue without blocking user")
-            beginScanning()
-            return
-        }
-        interstitialAd = null
-        var continued = false
-        fun continueOnce() {
-            if (continued || isFinishing || isDestroyed) return
-            continued = true
-            beginScanning()
-            loadInterstitial()
-        }
-        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-            override fun onAdDismissedFullScreenContent() = continueOnce()
-            override fun onAdFailedToShowFullScreenContent(error: AdError) {
-                android.util.Log.w("QRScannerAds", "Intro interstitial failed to show: ${error.message}")
-                continueOnce()
-            }
-        }
-        runCatching { ad.show(this) }
-            .onFailure {
-                android.util.Log.w("QRScannerAds", "Intro interstitial show exception; continue", it)
-                continueOnce()
-            }
+        // Do not show an interstitial before the first scan. Interstitials are
+        // reserved for the configured five-scan interval.
+        beginScanning()
     }
 
     private fun beginScanning() {
