@@ -4,13 +4,28 @@
     android:viewportWidth="128"
     android:viewportHeight="128">
 
-    <path android:fillColor="#FFFDFC" android:pathData="M26,3h76c12.15,0 22,9.85 22,22v78c0,12.15 -9.85,22 -22,22H26C13.85,125 4,115.15 4,103V25C4,12.85 13.85,3 26,3z"/>
-    <path android:fillColor="#FFFFF3E8" android:pathData="M26,8h76c9.39,0 17,7.61 17,17v78c0,9.39 -7.61,17 -17,17H26c-9.39,0 -17,-7.61 -17,-17V25C9,15.61 16.61,8 26,8z"/>
+    <!-- Glossy pearl glass tile -->
+    <path android:fillColor="#FFFFFE" android:pathData="M28,3h72c14,0 25,11 25,25v72c0,14 -11,25 -25,25H28C14,125 3,114 3,100V28C3,14 14,3 28,3z"/>
+    <path android:fillColor="#FFF4F1EC" android:pathData="M28,8h72c11,0 20,9 20,20v72c0,11 -9,20 -20,20H28C17,120 8,111 8,100V28C8,17 17,8 28,8z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M28,9h72c10,0 18,8 18,18v8H10v-7c0,-11 7,-19 18,-19z"/>
+    <path android:fillColor="#22FFFFFF" android:pathData="M12,73L73,12h29c11,0 18,8 18,18v29L59,120H28c-9,0 -16,-6 -18,-14z"/>
 
-    <path android:fillColor="#FF6A00" android:pathData="M24,18h20v7H31v13h-7zM84,18h20v20h-7V25H84zM24,88h7v13h13v7H24zM97,88h7v20H84v-7h13z"/>
+    <!-- Orange scanner frame -->
+    <path android:fillColor="#FFFF7900" android:pathData="M23,20h25v8H31v17h-8zM80,20h25v25h-8V28H80zM23,81h8v17h17v8H23zM97,81h8v25H80v-8h17z"/>
+    <path android:fillColor="#FFFFB14A" android:pathData="M25,21h21v3H28v18h-3zM82,21h21v21h-3V24H82z"/>
 
-    <path android:fillColor="#171717" android:pathData="M36,34h22v22H36zM42,40v10h10V40zM70,34h22v22H70zM76,40v10h10V40zM36,70h22v22H36zM42,76v10h10V76z"/>
-    <path android:fillColor="#171717" android:pathData="M66,64h8v8h-8zM78,64h8v8h-8zM90,64h8v8h-8zM66,76h8v8h-8zM78,76h8v8h-8zM90,76h8v20h-8zM78,88h8v8h-8z"/>
-    <path android:fillColor="#FF6A00" android:pathData="M62,88h8v8h-8zM62,100h24v6H62z"/>
-    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.62" android:pathData="M26,10h76c8.28,0 15,6.72 15,15v5H11v-5c0,-8.28 6.72,-15 15,-15z"/>
+    <!-- QR finder blocks -->
+    <path android:fillColor="#FF17191D" android:pathData="M36,35h23v23H36zM42,41v11h11V41zM69,35h23v23H69zM75,41v11h11V41zM36,69h23v23H36zM42,75v11h11V75z"/>
+    <!-- QR data modules -->
+    <path android:fillColor="#FF17191D" android:pathData="M64,64h7v7h-7zM78,64h7v7h-7zM92,64h7v7h-7zM64,78h7v7h-7zM78,78h7v7h-7zM92,78h7v7h-7zM64,92h7v7h-7zM78,92h7v7h-7zM92,92h7v7h-7zM71,71h7v7h-7zM85,85h7v7h-7z"/>
+    <!-- Scan beam -->
+    <path android:fillColor="#FFFF7900" android:pathData="M25,62h78v3H25z"/>
+    <path android:fillColor="#66FF7900" android:pathData="M25,59h78v3H25z"/>
+    <path android:fillColor="#FFFFD18A" android:pathData="M30,62h68v1H30z"/>
+
+    <!-- Glass edge and lower dark/orange accent -->
+    <path android:fillColor="#22FFFFFF" android:pathData="M28,4h72c13,0 24,11 24,24v3c-2,-12 -12,-20 -24,-20H28C15,11 7,19 4,31v-3C4,15 15,4 28,4z"/>
+    <path android:fillColor="#FF25282D" android:pathData="M99,119h1c11,0 20,-9 20,-20v-7l5,-5v13c0,14 -11,25 -25,25H28c-8,0 -15,-4 -20,-10z"/>
+    <path android:fillColor="#FFFF7900" android:pathData="M28,120h42l-8,5H28c-7,0 -13,-3 -18,-8l8,-2c3,3 6,5 10,5z"/>
+    <path android:fillColor="#55FFFFFF" android:pathData="M28,6h72c12,0 22,10 22,22v72c0,12 -10,22 -22,22H28C16,122 6,112 6,100V28C6,16 16,6 28,6z"/>
 </vector>
