@@ -380,7 +380,7 @@ class MainActivity : AppCompatActivity() {
             // Responsive anchored adaptive banner: width follows the actual phone screen.
             val metrics = resources.displayMetrics
             val widthDp = ((metrics.widthPixels / metrics.density).toInt() - 20).coerceAtLeast(1)
-            adView.adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp)
+            adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp))
             adView.loadAd(AdRequest.Builder().build())
         }.onFailure {
             android.util.Log.e("QRScannerAds", "Could not request $slot banner", it)
