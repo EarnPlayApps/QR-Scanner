@@ -134,6 +134,9 @@ class MainActivity : AppCompatActivity() {
         cameraMessage = findViewById(R.id.cameraMessage)
         statusText = findViewById(R.id.statusText)
         scanAgainButton = findViewById(R.id.scanAgainButton)
+        val cameraStage = findViewById<FrameLayout>(R.id.cameraStage)
+        cameraStage.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateScanArea() }
+        cameraStage.post { updateScanArea() }
         loadSettings()
         loadHistory()
         scanCount = prefs.getInt("scan_count", 0)
@@ -187,6 +190,27 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    }
+
+    private fun updateScanArea() {
+        val stage = findViewById<FrameLayout>(R.id.cameraStage)
+        val container = findViewById<FrameLayout>(R.id.scanPreviewContainer)
+        if (stage.width <= 0 || stage.height <= 0) return
+        val density = resources.displayMetrics.density
+        val dp = { value: Int -> (value * density).toInt() }
+        val size = minOf(stage.width - dp(32), stage.height - dp(150), dp(320)).coerceAtLeast(dp(180))
+        container.layoutParams = (container.layoutParams as FrameLayout.LayoutParams).apply {
+            width = size
+            height = size
+            gravity = android.view.Gravity.CENTER
+        }
+        preview.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        findViewById<View>(R.id.scanFrame).layoutParams = FrameLayout.LayoutParams(
+            size - dp(16), size - dp(16), android.view.Gravity.CENTER
+        )
     }
 
     private fun toggleLanguage() {
@@ -286,9 +310,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 android.util.Log.i("QRScannerAds", "Mobile Ads initialized: $status")
-                requestBanner(findViewById(R.id.welcomeBannerAd), "welcome")
                 requestBanner(findViewById(R.id.bannerAd), "scanner")
-                requestBanner(findViewById(R.id.resultBannerAd), "result")
                 loadInterstitial()
                 loadAppOpenAd()
                 loadNativeAd()
@@ -654,9 +676,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.mainContent).visibility = View.GONE
         findViewById<View>(R.id.welcomeScreen).visibility = View.GONE
         findViewById<View>(R.id.resultScreen).visibility = View.VISIBLE
-        findViewById<View>(R.id.resultAdLabel).visibility = if (resultBannerLoaded) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.resultAdLabel).visibility = View.GONE
         findViewById<View>(R.id.nativeAdContainer).visibility = if (nativeAdLoaded) View.VISIBLE else View.GONE
-        findViewById<AdView>(R.id.resultBannerAd).visibility = if (resultBannerLoaded) View.VISIBLE else View.GONE
+        findViewById<AdView>(R.id.resultBannerAd).visibility = View.GONE
         findViewById<AdView>(R.id.bannerAd).visibility = View.GONE
 
         currentResultValue = value
