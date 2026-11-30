@@ -168,12 +168,13 @@ class MainActivity : AppCompatActivity() {
             } else {
                 saveHistory(currentResultValue, currentResultFormat)
                 Toast.makeText(this, t("Keputusan telah disimpan ke sejarah.", "Result saved to history."), Toast.LENGTH_SHORT).show()
+                findViewById<Button>(R.id.saveHistoryButton).visibility = View.GONE
             }
         }
         findViewById<Button>(R.id.galleryButton).setOnClickListener { pickImage.launch("image/*") }
         findViewById<Button>(R.id.resultBackButton).setOnClickListener { maybeShowInterstitial(); beginScanning() }
         findViewById<Button>(R.id.resultScanAgainButton).setOnClickListener { maybeShowInterstitial(); beginScanning() }
-        findViewById<Button>(R.id.bottomScanButton).setOnClickListener { beginScanning() }
+        findViewById<Button>(R.id.bottomScanButton).setOnClickListener { maybeShowInterstitial(); beginScanning() }
         findViewById<Button>(R.id.bottomHistoryButton).setOnClickListener { showHistory() }
         findViewById<Button>(R.id.bottomSettingsButton).setOnClickListener { showSettings() }
         findViewById<Button>(R.id.bottomMoreButton).setOnClickListener { showMoreMenu() }
@@ -730,6 +731,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.mainContent).visibility = View.GONE
         findViewById<View>(R.id.welcomeScreen).visibility = View.GONE
         findViewById<View>(R.id.resultScreen).visibility = View.VISIBLE
+        findViewById<Button>(R.id.saveHistoryButton).visibility = if (saveHistoryEnabled) View.GONE else View.VISIBLE
         findViewById<View>(R.id.resultAdLabel).visibility = View.GONE
         findViewById<View>(R.id.nativeAdContainer).visibility = if (nativeAdLoaded) View.VISIBLE else View.GONE
         findViewById<AdView>(R.id.resultBannerAd).visibility = View.GONE
@@ -923,7 +925,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(t("Menu QR Scanner", "QR Scanner Menu"))
             .setItems(choices) { _, which ->
                 when (which) {
-                    0 -> beginScanning()
+                    0 -> { maybeShowInterstitial(); beginScanning() }
                     1 -> pickImage.launch("image/*")
                     2 -> showHistory()
                     3 -> showRewardedAd()
@@ -959,7 +961,7 @@ class MainActivity : AppCompatActivity() {
                             .show()
                     }
                     3 -> showRewardedAd()
-                    4 -> startCamera()
+                    4 -> { maybeShowInterstitial(); beginScanning() }
                 }
             }
             .setNegativeButton(t("Tutup", "Close"), null)
