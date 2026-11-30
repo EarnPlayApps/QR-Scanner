@@ -9,8 +9,8 @@
         <item name="android:colorAccent">@color/orange</item>
         <item name="colorPrimary">@color/orange</item>
         <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">#171514</item>
     </style>
-
     <style name="BottomNavButton" parent="@android:style/Widget.Material.Button.Borderless">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">60dp</item>
