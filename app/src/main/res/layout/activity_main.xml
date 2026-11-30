@@ -225,16 +225,6 @@
             android:background="@color/camera_dark"
             android:clipToOutline="true">
 
-            <androidx.camera.view.PreviewView
-                android:id="@+id/preview"
-                android:layout_width="260dp"
-                android:layout_height="260dp"
-                android:layout_gravity="center"
-                android:background="@color/camera_dark"
-                app:scaleType="fillCenter"/>
-
-            <!-- Keep the camera preview inside the scan area, not across the whole screen. -->
-
             <TextView
                 android:id="@+id/cameraMessage"
                 android:layout_width="wrap_content"
@@ -252,14 +242,22 @@
                 android:textStyle="bold"/>
 
             <FrameLayout
-                android:layout_width="300dp"
-                android:layout_height="300dp"
+                android:id="@+id/scanPreviewContainer"
+                android:layout_width="280dp"
+                android:layout_height="280dp"
                 android:layout_gravity="center">
+
+                <androidx.camera.view.PreviewView
+                    android:id="@+id/preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/camera_dark"
+                    app:scaleType="fillCenter"/>
 
                 <View
                     android:id="@+id/scanFrame"
-                    android:layout_width="280dp"
-                    android:layout_height="280dp"
+                    android:layout_width="264dp"
+                    android:layout_height="264dp"
                     android:layout_gravity="center"
                     android:background="@drawable/scan_frame"/>
 
