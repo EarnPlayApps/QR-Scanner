@@ -151,7 +151,8 @@ class MainActivity : AppCompatActivity() {
             if (!isFinishing && !isDestroyed) runCatching { setupAds() }
         }
 
-        findViewById<Button>(R.id.startScanButton).setOnClickListener { beginScanning() }
+        findViewById<Button>(R.id.startScanButton).setOnClickListener { enterScannerWithAd() }
+        playIntroAnimation()
         findViewById<Button>(R.id.settingsButton).apply {
             isClickable = true
             isFocusable = true
@@ -170,8 +171,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         findViewById<Button>(R.id.galleryButton).setOnClickListener { pickImage.launch("image/*") }
-        findViewById<Button>(R.id.resultBackButton).setOnClickListener { maybeShowInterstitial(); beginScanning() }
-        findViewById<Button>(R.id.resultScanAgainButton).setOnClickListener { maybeShowInterstitial(); beginScanning() }
+        findViewById<Button>(R.id.resultBackButton).setOnClickListener { beginScanning() }
+        findViewById<Button>(R.id.resultScanAgainButton).setOnClickListener { beginScanning() }
         findViewById<Button>(R.id.bottomScanButton).setOnClickListener { beginScanning() }
         findViewById<Button>(R.id.bottomHistoryButton).setOnClickListener { showHistory() }
         findViewById<Button>(R.id.bottomSettingsButton).setOnClickListener { showSettings() }
@@ -245,9 +246,62 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.welcomeTagline).text = if (languageMs) "Imbas Dunia Dengan Lebih Bijak" else "Scan a Smarter World"
     }
 
+    private var introAdFlowStarted = false
+
+    private fun playIntroAnimation() {
+        val logo = findViewById<View>(R.id.welcomeLogo)
+        val subtitle = findViewById<View>(R.id.welcomeSubtitle)
+        val tagline = findViewById<View>(R.id.welcomeTagline)
+        val start = findViewById<View>(R.id.startScanButton)
+        listOf(logo, subtitle, tagline, start).forEach { view ->
+            view.alpha = 0f
+            view.translationY = 18f
+        }
+        logo.animate().alpha(1f).translationY(0f).setDuration(650L).start()
+        subtitle.animate().alpha(1f).translationY(0f).setStartDelay(160L).setDuration(480L).start()
+        tagline.animate().alpha(1f).translationY(0f).setStartDelay(280L).setDuration(480L).start()
+        start.animate().alpha(1f).translationY(0f).setStartDelay(420L).setDuration(480L).start()
+    }
+
+    private fun enterScannerWithAd() {
+        if (introAdFlowStarted || isFinishing || isDestroyed) return
+        introAdFlowStarted = true
+        val button = findViewById<Button>(R.id.startScanButton)
+        button.isEnabled = false
+        button.alpha = 0.72f
+        val ad = interstitialAd
+        if (ad == null) {
+            android.util.Log.i("QRScannerAds", "Intro entry: interstitial not ready; continue without blocking user")
+            beginScanning()
+            return
+        }
+        interstitialAd = null
+        var continued = false
+        fun continueOnce() {
+            if (continued || isFinishing || isDestroyed) return
+            continued = true
+            beginScanning()
+            loadInterstitial()
+        }
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() = continueOnce()
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                android.util.Log.w("QRScannerAds", "Intro interstitial failed to show: ${error.message}")
+                continueOnce()
+            }
+        }
+        runCatching { ad.show(this) }
+            .onFailure {
+                android.util.Log.w("QRScannerAds", "Intro interstitial show exception; continue", it)
+                continueOnce()
+            }
+    }
+
     private fun beginScanning() {
         if (isFinishing || isDestroyed) return
         scanningStarted = true
+        findViewById<Button>(R.id.startScanButton).isEnabled = true
+        findViewById<Button>(R.id.startScanButton).alpha = 1f
         findViewById<View>(R.id.welcomeScreen).visibility = View.GONE
         findViewById<AdView>(R.id.welcomeBannerAd).visibility = View.GONE
         findViewById<View>(R.id.welcomeAdLabel).visibility = View.GONE
