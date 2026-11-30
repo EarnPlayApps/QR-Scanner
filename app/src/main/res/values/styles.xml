@@ -1,7 +1,7 @@
 <resources>
     <style name="Theme.QRScanner" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">true</item>\n        <item name="android:statusBarColor">@color/bg</item>\n        <item name="android:navigationBarDividerColor">@color/line</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:windowBackground">@color/bg</item>
