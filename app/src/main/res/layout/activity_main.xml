@@ -7,24 +7,36 @@
     android:background="@color/bg">
 
     <!-- LAUNCH / SPLASH — rebuilt to match the reference -->
-    <LinearLayout
+    <ScrollView
         android:id="@+id/welcomeScreen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="30dp"
-        android:paddingBottom="16dp"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
+        android:paddingTop="0dp"
+        android:paddingBottom="0dp"
         android:background="@color/bg">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="match_parent"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="24dp">
 
         <Space android:layout_width="1dp" android:layout_height="10dp"/>
 
         <ImageView
             android:id="@+id/welcomeLogo"
-            android:layout_width="132dp"
-            android:layout_height="132dp"
+            android:layout_width="116dp"
+            android:layout_height="116dp"
             android:src="@drawable/ic_scanner_logo"
             android:contentDescription="QR Scanner"/>
 
@@ -39,7 +51,7 @@
                 android:layout_height="wrap_content"
                 android:text="QR"
                 android:textColor="@color/orange"
-                android:textSize="38sp"
+                android:textSize="34sp"
                 android:textStyle="bold"/>
 
             <TextView
@@ -104,7 +116,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="22dp"
             android:gravity="center"
             android:id="@+id/welcomeTagline"
             android:text="Scan a Smarter World"
@@ -116,10 +128,10 @@
             android:id="@+id/startScanButton"
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_language"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_primary"
             android:text="Mula Scan"
-            android:textColor="@color/orange"
+            android:textColor="@color/white"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textAllCaps="false"
@@ -128,7 +140,10 @@
             android:paddingStart="24dp"
             android:paddingEnd="24dp"/>
 
-    </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+
 
     <TextView android:id="@+id/welcomeAdLabel" android:layout_width="wrap_content" android:layout_height="24dp" android:layout_gravity="bottom|end" android:layout_marginEnd="8dp" android:layout_marginBottom="50dp" android:drawableStart="@drawable/ic_ad" android:drawableTint="@color/orange" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="Iklan / Ad" android:textColor="@color/orange_dark" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
 
