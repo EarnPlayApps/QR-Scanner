@@ -160,7 +160,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.flashButton).setOnClickListener { toggleFlash() }
         findViewById<Button>(R.id.flashHeaderButton).setOnClickListener { toggleLanguage() }
-        findViewById<Button>(R.id.promoButton).setOnClickListener { showQuickMenu() }
+        findViewById<Button>(R.id.promoButton).setOnClickListener { showProPage() }
         findViewById<Button>(R.id.zoomOneButton).setOnClickListener { setCameraZoom(1f) }
         findViewById<Button>(R.id.zoomTwoButton).setOnClickListener { setCameraZoom(2f) }
         findViewById<Button>(R.id.saveHistoryButton).setOnClickListener {
@@ -1253,6 +1253,21 @@ class MainActivity : AppCompatActivity() {
                 ).apply { setMargins(0, 4, 0, 4) }
             })
         }
+
+        val languageButton = Button(this).apply {
+            text = if (languageMs) "◎  Bahasa / Language     BM" else "◎  Language / Bahasa     EN"
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            isAllCaps = false
+            minHeight = 52
+            setPadding(16, 8, 16, 8)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 52).apply { setMargins(0, 4, 0, 8) }
+            setOnClickListener {
+                setLanguage(!languageMs)
+                text = if (languageMs) "◎  Bahasa / Language     BM" else "◎  Language / Bahasa     EN"
+            }
+        }
+        box.addView(languageButton)
 
         addSwitch(t("Bunyi selepas scan", "Sound after scan"), soundEnabled) { soundEnabled = it }
         addSwitch(t("Getaran selepas scan", "Vibration after scan"), vibrationEnabled) { vibrationEnabled = it }
