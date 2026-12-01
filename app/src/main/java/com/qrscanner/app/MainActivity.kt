@@ -192,12 +192,13 @@ class MainActivity : AppCompatActivity() {
                 runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
             }
         }
-        // Start on the designed welcome screen; the scanner opens only after the user taps Start.
-        findViewById<View>(R.id.welcomeScreen).visibility = View.VISIBLE
-        findViewById<View>(R.id.mainContent).visibility = View.GONE
+        // Start directly on the scanner, matching the supplied app-screen reference.
+        findViewById<View>(R.id.welcomeScreen).visibility = View.GONE
+        findViewById<View>(R.id.mainContent).visibility = View.VISIBLE
         findViewById<View>(R.id.resultScreen).visibility = View.GONE
         findViewById<AdView>(R.id.welcomeBannerAd).visibility = View.GONE
         findViewById<View>(R.id.welcomeAdLabel).visibility = View.GONE
+        beginScanning()
 
     }
 
