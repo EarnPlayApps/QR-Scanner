@@ -303,7 +303,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="58dp"
+            android:layout_height="64dp"
             android:gravity="center_vertical"
             android:paddingStart="16dp"
             android:paddingEnd="16dp">
@@ -316,11 +316,11 @@
                 android:minHeight="0dp"
                 android:text=""
                 android:drawableTop="@drawable/ic_menu"
-                android:drawableTint="@color/white"
+                android:drawableTint="@color/orange_dark"
                 android:gravity="center"
                 android:padding="10dp"
                 android:contentDescription="Menu"
-                android:background="@drawable/bg_primary"
+                android:background="@android:color/transparent"
                 android:backgroundTint="@null"/>
 
             <LinearLayout
@@ -345,40 +345,20 @@
                     android:textStyle="bold"/>
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:orientation="horizontal"
-                android:gravity="center"
+            <Button
+                android:id="@+id/flashHeaderButton"
+                android:layout_width="58dp"
+                android:layout_height="34dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:text="BM"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:textColor="@color/orange_dark"
                 android:background="@drawable/bg_language"
-                android:padding="3dp">
-                <Button
-                    android:id="@+id/flashHeaderButton"
-                    android:layout_width="48dp"
-                    android:layout_height="32dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:text="BM"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/white"
-                    android:background="@drawable/bg_primary"
-                    android:backgroundTint="@null"
-                    android:padding="0dp"/>
-                <Button
-                    android:id="@+id/enLanguageButton"
-                    android:layout_width="48dp"
-                    android:layout_height="32dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:text="EN"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/ink"
-                    android:background="@android:color/transparent"
-                    android:backgroundTint="@null"
-                    android:padding="0dp"/>
-            </LinearLayout>
+                android:backgroundTint="@null"
+                android:padding="0dp"
+                android:contentDescription="Tukar bahasa"/>
         </LinearLayout>
 
         <TextView
@@ -463,7 +443,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="88dp"
+            android:layout_height="92dp"
             android:orientation="horizontal"
             android:gravity="center"
             android:paddingStart="16dp"
