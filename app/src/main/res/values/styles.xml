@@ -1,15 +1,15 @@
 <resources>
-    <style name="Theme.QRScanner" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.QRScanner" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarDividerColor">@color/line</item>
-        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#100B1C</item>
+        <item name="android:navigationBarDividerColor">#66536F</item>
+        <item name="android:navigationBarColor">#100B1C</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorAccent">@color/orange</item>
         <item name="colorPrimary">@color/orange</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">#171514</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#A981D1</item>
     </style>
     <style name="BottomNavButton" parent="@android:style/Widget.Material.Button.Borderless">
         <item name="android:layout_width">0dp</item>
