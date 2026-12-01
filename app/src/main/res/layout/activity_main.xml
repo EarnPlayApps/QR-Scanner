@@ -723,7 +723,19 @@
                     android:textSize="20sp"
                     android:textStyle="bold"/>
 
-                <View android:layout_width="44dp" android:layout_height="44dp"/>
+                <Button
+                    android:id="@+id/resultTopShareButton"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:text=""
+                    android:drawableTop="@drawable/ic_share"
+                    android:drawableTint="@color/ink"
+                    android:padding="9dp"
+                    android:background="@drawable/bg_control"
+                    android:backgroundTint="@null"
+                    android:contentDescription="Share result"/>
 
             </LinearLayout>
 
