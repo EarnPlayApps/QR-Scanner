@@ -57,7 +57,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=" Scanner"
-                android:textColor="@color/ink"
+                android:textColor="#F3E8D5"
                 android:textSize="34sp"
                 android:textStyle="bold"/>
         </LinearLayout>
@@ -86,7 +86,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="QR Code"
-                android:textColor="@color/ink"
+                android:textColor="#F3E8D5"
                 android:textSize="11sp"/>
 
             <View android:layout_width="1dp" android:layout_height="22dp" android:background="@color/line"/>
@@ -97,7 +97,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="Barcode"
-                android:textColor="@color/ink"
+                android:textColor="#F3E8D5"
                 android:textSize="11sp"/>
 
             <View android:layout_width="1dp" android:layout_height="22dp" android:background="@color/line"/>
@@ -108,7 +108,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="and More"
-                android:textColor="@color/ink"
+                android:textColor="#F3E8D5"
                 android:textSize="11sp"/>
         </LinearLayout>
 
@@ -128,13 +128,13 @@
             android:layout_width="match_parent"
             android:layout_height="58dp"
             android:layout_marginTop="16dp"
-            android:background="@drawable/bg_primary"
+            android:background="@drawable/bg_button"
             android:drawableStart="@drawable/ic_scan"
-            android:drawableTint="@color/white"
+            android:drawableTint="#F3E8D5"
             android:drawablePadding="10dp"
             android:gravity="center"
             android:text="Mula Scan"
-            android:textColor="@color/white"
+            android:textColor="#F3E8D5"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textAllCaps="false"
@@ -153,7 +153,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="15dp"
-            android:background="@drawable/bg_glass"
+            android:background="@drawable/bg_button"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="12dp">
 
@@ -162,7 +162,7 @@
                 android:layout_height="wrap_content"
                 android:id="@+id/welcomeFeatureTitle"
                 android:text="Satu imbasan, lebih banyak maklumat"
-                android:textColor="@color/ink"
+                android:textColor="#F3E8D5"
                 android:textSize="15sp"
                 android:textStyle="bold"/>
 
@@ -202,7 +202,7 @@
                         android:layout_marginTop="5dp"
                         android:id="@+id/welcomeLinkLabel"
                         android:text="Pautan"
-                        android:textColor="@color/ink"
+                        android:textColor="#F3E8D5"
                         android:textSize="11sp"
                         android:textStyle="bold"/>
                 </LinearLayout>
@@ -227,7 +227,7 @@
                         android:layout_marginTop="5dp"
                         android:id="@+id/welcomePhoneLabel"
                         android:text="Telefon"
-                        android:textColor="@color/ink"
+                        android:textColor="#F3E8D5"
                         android:textSize="11sp"
                         android:textStyle="bold"/>
                 </LinearLayout>
@@ -252,7 +252,7 @@
                         android:layout_marginTop="5dp"
                         android:id="@+id/welcomeProductLabel"
                         android:text="Produk"
-                        android:textColor="@color/ink"
+                        android:textColor="#F3E8D5"
                         android:textSize="11sp"
                         android:textStyle="bold"/>
                 </LinearLayout>
@@ -275,7 +275,7 @@
 
 
 
-    <TextView android:id="@+id/welcomeAdLabel" android:layout_width="wrap_content" android:layout_height="24dp" android:layout_gravity="bottom|end" android:layout_marginEnd="8dp" android:layout_marginBottom="58dp" android:drawableStart="@drawable/ic_ad" android:drawableTint="@color/orange" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="Iklan / Ad" android:textColor="@color/orange_dark" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
+    <TextView android:id="@+id/welcomeAdLabel" android:layout_width="wrap_content" android:layout_height="24dp" android:layout_gravity="bottom|end" android:layout_marginEnd="8dp" android:layout_marginBottom="58dp" android:drawableStart="@drawable/ic_ad" android:drawableTint="@color/orange" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="Iklan / Ad" android:textColor="#D8C19A" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
 
     <!-- Welcome banner: shown only on launch screen. -->
     <com.google.android.gms.ads.AdView
@@ -342,7 +342,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text=" Scanner"
-                    android:textColor="@color/ink"
+                    android:textColor="#F3E8D5"
                     android:textSize="24sp"
                     android:textStyle="bold"/>
             </LinearLayout>
@@ -354,10 +354,13 @@
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:text="BM"
+                android:drawableStart="@drawable/ic_language"
+                android:drawableTint="#D8C19A"
+                android:drawablePadding="4dp"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="@color/orange_dark"
-                android:background="@drawable/bg_language"
+                android:textColor="#D8C19A"
+                android:background="@drawable/bg_button"
                 android:backgroundTint="@null"
                 android:padding="0dp"
                 android:contentDescription="Tukar bahasa"/>
@@ -370,13 +373,13 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="2dp"
             android:layout_marginBottom="4dp"
-            android:background="@drawable/bg_pill"
+            android:background="@drawable/bg_button"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
             android:paddingTop="9dp"
             android:paddingBottom="9dp"
             android:text="Imbas QR &amp; Barcode dengan Pantas"
-            android:textColor="@color/ink"
+            android:textColor="#F3E8D5"
             android:textSize="12sp"
             android:textStyle="bold"/>
 
@@ -424,9 +427,9 @@
                     android:minHeight="0dp"
                     android:text="1x"
                     android:textAllCaps="false"
-                    android:textColor="@color/white"
+                    android:textColor="#F3E8D5"
                     android:textStyle="bold"
-                    android:background="@drawable/bg_primary"
+                    android:background="@drawable/bg_button"
                     android:backgroundTint="@null"/>
                 <Button
                     android:id="@+id/zoomTwoButton"
@@ -437,8 +440,8 @@
                     android:layout_marginStart="6dp"
                     android:text="2x"
                     android:textAllCaps="false"
-                    android:textColor="@color/ink"
-                    android:background="@drawable/bg_pill"
+                    android:textColor="#F3E8D5"
+                    android:background="@drawable/bg_button"
                     android:backgroundTint="@null"/>
             </LinearLayout>
         </FrameLayout>
@@ -464,13 +467,13 @@
                 android:minHeight="0dp"
                 android:text="Flash"
                 android:drawableTop="@drawable/ic_flash"
-                android:drawableTint="@color/orange_dark"
+                android:drawableTint="#D8C19A"
                 android:drawablePadding="2dp"
                 android:gravity="center"
                 android:textAllCaps="false"
-                android:textColor="@color/ink"
+                android:textColor="#F3E8D5"
                 android:textSize="11sp"
-                android:background="@drawable/bg_pill"
+                android:background="@drawable/bg_button"
                 android:backgroundTint="@null"/>
 
             <Button
@@ -484,14 +487,14 @@
                 android:minHeight="0dp"
                 android:text="Imbas"
                 android:drawableTop="@drawable/ic_scan"
-                android:drawableTint="@color/white"
+                android:drawableTint="#F3E8D5"
                 android:drawablePadding="2dp"
                 android:gravity="center"
                 android:textAllCaps="false"
-                android:textColor="@color/white"
+                android:textColor="#F3E8D5"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:background="@drawable/bg_primary"
+                android:background="@drawable/bg_button"
                 android:backgroundTint="@null"/>
 
             <Button
@@ -504,13 +507,13 @@
                 android:minHeight="0dp"
                 android:text="Galeri"
                 android:drawableTop="@drawable/ic_gallery"
-                android:drawableTint="@color/orange_dark"
+                android:drawableTint="#D8C19A"
                 android:drawablePadding="2dp"
                 android:gravity="center"
                 android:textAllCaps="false"
-                android:textColor="@color/ink"
+                android:textColor="#F3E8D5"
                 android:textSize="11sp"
-                android:background="@drawable/bg_pill"
+                android:background="@drawable/bg_button"
                 android:backgroundTint="@null"/>
         </LinearLayout>
 
@@ -530,7 +533,7 @@
                 android:layout_width="34dp"
                 android:layout_height="wrap_content"
                 android:text="♛"
-                android:textColor="@color/white"
+                android:textColor="#F3E8D5"
                 android:textSize="25sp"
                 android:gravity="center"/>
             <LinearLayout
@@ -544,7 +547,7 @@
                     android:layout_height="wrap_content"
                     android:id="@+id/promoTitle"
                     android:text="Upgrade ke Pro"
-                    android:textColor="@color/white"
+                    android:textColor="#F3E8D5"
                     android:textStyle="bold"
                     android:textSize="13sp"/>
                 <TextView
@@ -561,12 +564,15 @@
                 android:layout_height="38dp"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
-                android:text="›"
-                android:textColor="@color/white"
+                android:text=""
+                android:drawableTop="@drawable/ic_info"
+                android:drawableTint="#D8C19A"
+                android:contentDescription="Pro information"
+                android:textColor="#F3E8D5"
                 android:textSize="25sp"
                 android:gravity="center"
                 android:padding="0dp"
-                android:background="@drawable/bg_primary"
+                android:background="@drawable/bg_button"
                 android:backgroundTint="@null"/>
         </LinearLayout>
 
@@ -587,11 +593,14 @@
             android:layout_marginBottom="6dp"
             android:visibility="gone"
             android:text="Allow Camera"
-            android:textColor="@color/white"
+            android:drawableStart="@drawable/ic_scan"
+            android:drawableTint="#D8C19A"
+            android:drawablePadding="8dp"
+            android:textColor="#F3E8D5"
             android:textSize="14sp"
             android:textStyle="bold"
             android:textAllCaps="false"
-            android:background="@drawable/bg_primary"
+            android:background="@drawable/bg_button"
             android:backgroundTint="@null"
             android:minWidth="0dp"
             android:minHeight="0dp"/>
@@ -608,7 +617,7 @@
             android:paddingStart="7dp"
             android:paddingEnd="7dp"
             android:text="Ad"
-            android:textColor="@color/orange_dark"
+            android:textColor="#D8C19A"
             android:textSize="10sp"
             android:textStyle="bold"
             android:background="@drawable/bg_ad_badge"
@@ -640,42 +649,42 @@
                 style="@style/BottomNavButton"
                 android:text="Scan"
                 android:drawableTop="@drawable/ic_scan"
-                android:drawableTint="@color/white"
-                android:textColor="@color/white"
-                android:background="@drawable/bg_primary"
+                android:drawableTint="#F3E8D5"
+                android:textColor="#F3E8D5"
+                android:background="@drawable/bg_button"
                 android:backgroundTint="@null"/>
             <Button
                 android:id="@+id/bottomHistoryButton"
                 style="@style/BottomNavButton"
                 android:drawableTop="@drawable/ic_clock"
-                android:drawableTint="@color/ink"
+                android:drawableTint="#D8C19A"
                 android:drawablePadding="2dp"
                 android:text="History"
                 android:gravity="center"
-                android:textColor="@color/ink"
-                android:background="@drawable/bg_pill"
+                android:textColor="#F3E8D5"
+                android:background="@drawable/bg_button"
                 android:backgroundTint="@null"/>
             <Button
                 android:id="@+id/bottomSettingsButton"
                 style="@style/BottomNavButton"
                 android:drawableTop="@drawable/ic_settings"
-                android:drawableTint="@color/ink"
+                android:drawableTint="#D8C19A"
                 android:drawablePadding="2dp"
                 android:text="Settings"
                 android:gravity="center"
-                android:textColor="@color/ink"
-                android:background="@drawable/bg_pill"
+                android:textColor="#F3E8D5"
+                android:background="@drawable/bg_button"
                 android:backgroundTint="@null"/>
             <Button
                 android:id="@+id/bottomMoreButton"
                 style="@style/BottomNavButton"
                 android:drawableTop="@drawable/ic_more"
-                android:drawableTint="@color/ink"
+                android:drawableTint="#D8C19A"
                 android:drawablePadding="2dp"
                 android:text="More"
                 android:gravity="center"
-                android:textColor="@color/ink"
-                android:background="@drawable/bg_pill"
+                android:textColor="#F3E8D5"
+                android:background="@drawable/bg_button"
                 android:backgroundTint="@null"/>
         </LinearLayout>
     </LinearLayout>
@@ -709,10 +718,12 @@
                     android:layout_height="40dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:text="‹"
-                    android:textSize="28sp"
-                    android:textColor="@color/ink"
-                    android:background="@android:color/transparent"/>
+                    android:text=""
+                    android:drawableTop="@drawable/ic_back"
+                    android:drawableTint="#D8C19A"
+                    android:padding="9dp"
+                    android:background="@drawable/bg_control"
+                    android:backgroundTint="@null"/>
 
                 <TextView
                     android:layout_width="0dp"
@@ -721,7 +732,7 @@
                     android:gravity="center"
                     android:id="@+id/resultTitle"
                     android:text="Hasil Scan"
-                    android:textColor="@color/ink"
+                    android:textColor="#F3E8D5"
                     android:textSize="20sp"
                     android:textStyle="bold"/>
 
@@ -733,7 +744,7 @@
                     android:minHeight="0dp"
                     android:text=""
                     android:drawableTop="@drawable/ic_share"
-                    android:drawableTint="@color/ink"
+                    android:drawableTint="#D8C19A"
                     android:padding="9dp"
                     android:background="@drawable/bg_control"
                     android:backgroundTint="@null"
@@ -756,7 +767,7 @@
                     android:padding="13dp"
                     android:src="@drawable/ic_qr_small"
                     android:tint="@color/white"
-                    android:background="@drawable/bg_primary"
+                    android:background="@drawable/bg_button"
                     android:contentDescription="QR"/>
 
                 <TextView
@@ -765,7 +776,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
                     android:text="Website"
-                    android:textColor="@color/ink"
+                    android:textColor="#F3E8D5"
                     android:textSize="17sp"
                     android:textStyle="bold"/>
 
@@ -775,7 +786,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
                     android:gravity="center"
-                    android:textColor="@color/orange_dark"
+                    android:textColor="#D8C19A"
                     android:textSize="14sp"
                     android:maxLines="5"
                     android:ellipsize="middle"
@@ -788,14 +799,14 @@
                     android:layout_marginTop="12dp"
                     android:text="Buka Link"
                     android:drawableStart="@drawable/ic_link"
-                    android:drawableTint="@color/white"
+                    android:drawableTint="#F3E8D5"
                     android:drawablePadding="7dp"
                     android:gravity="center"
                     android:textAllCaps="false"
-                    android:textColor="@color/white"
+                    android:textColor="#F3E8D5"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:background="@drawable/bg_primary"/>
+                    android:background="@drawable/bg_button"/>
 
                 <Button
                     android:id="@+id/copyButton"
@@ -804,13 +815,13 @@
                     android:layout_marginTop="8dp"
                     android:text="Salin Link"
                     android:drawableStart="@drawable/ic_copy"
-                    android:drawableTint="@color/ink"
+                    android:drawableTint="#D8C19A"
                     android:drawablePadding="7dp"
                     android:gravity="center"
                     android:textAllCaps="false"
-                    android:textColor="@color/ink"
+                    android:textColor="#F3E8D5"
                     android:textSize="15sp"
-                    android:background="@drawable/bg_glass"/>
+                    android:background="@drawable/bg_button"/>
 
                 <Button
                     android:id="@+id/shareButton"
@@ -819,13 +830,13 @@
                     android:layout_marginTop="8dp"
                     android:text="Kongsi"
                     android:drawableStart="@drawable/ic_share"
-                    android:drawableTint="@color/ink"
+                    android:drawableTint="#D8C19A"
                     android:drawablePadding="7dp"
                     android:gravity="center"
                     android:textAllCaps="false"
-                    android:textColor="@color/ink"
+                    android:textColor="#F3E8D5"
                     android:textSize="15sp"
-                    android:background="@drawable/bg_glass"/>
+                    android:background="@drawable/bg_button"/>
 
                 <Button
                     android:id="@+id/saveHistoryButton"
@@ -834,13 +845,13 @@
                     android:layout_marginTop="8dp"
                     android:text="Simpan ke Sejarah"
                     android:drawableStart="@drawable/ic_clock"
-                    android:drawableTint="@color/ink"
+                    android:drawableTint="#D8C19A"
                     android:drawablePadding="7dp"
                     android:gravity="center"
                     android:textAllCaps="false"
-                    android:textColor="@color/ink"
+                    android:textColor="#F3E8D5"
                     android:textSize="15sp"
-                    android:background="@drawable/bg_glass"/>
+                    android:background="@drawable/bg_button"/>
 
             </LinearLayout>
 
@@ -857,7 +868,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Maklumat"
-                    android:textColor="@color/ink"
+                    android:textColor="#F3E8D5"
                     android:textSize="16sp"
                     android:textStyle="bold"/>
 
@@ -885,7 +896,7 @@
                     android:layout_height="wrap_content"/>
             </FrameLayout>
 
-            <TextView android:id="@+id/resultAdLabel" android:layout_width="wrap_content" android:layout_height="22dp" android:layout_gravity="end" android:layout_marginTop="8dp" android:drawableStart="@drawable/ic_ad" android:drawableTint="@color/orange" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:text="Iklan / Ad" android:textColor="@color/orange_dark" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
+            <TextView android:id="@+id/resultAdLabel" android:layout_width="wrap_content" android:layout_height="22dp" android:layout_gravity="end" android:layout_marginTop="8dp" android:drawableStart="@drawable/ic_ad" android:drawableTint="@color/orange" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:text="Iklan / Ad" android:textColor="#D8C19A" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
 
             <com.google.android.gms.ads.AdView
                 android:id="@+id/resultBannerAd"
@@ -907,14 +918,14 @@
                 android:layout_marginTop="6dp"
                 android:text="Scan Lagi"
                 android:drawableStart="@drawable/ic_scan"
-                android:drawableTint="@color/white"
+                android:drawableTint="#F3E8D5"
                 android:drawablePadding="7dp"
                 android:gravity="center"
                 android:textAllCaps="false"
-                android:textColor="@color/white"
+                android:textColor="#F3E8D5"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:background="@drawable/bg_primary"/>
+                android:background="@drawable/bg_button"/>
 
         </LinearLayout>
     </ScrollView>
