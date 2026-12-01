@@ -248,6 +248,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private var introAdFlowStarted = false
+    private var introAdPending = false
 
     private fun playIntroAnimation() {
         val logo = findViewById<View>(R.id.welcomeLogo)
@@ -267,9 +268,41 @@ class MainActivity : AppCompatActivity() {
     private fun enterScannerWithAd() {
         if (introAdFlowStarted || isFinishing || isDestroyed) return
         introAdFlowStarted = true
-        // Do not show an interstitial before the first scan. Interstitials are
-        // reserved for the configured five-scan interval.
-        beginScanning()
+        val readyAd = interstitialAd
+        if (readyAd != null) {
+            showIntroInterstitial(readyAd)
+            return
+        }
+        introAdPending = true
+        loadInterstitial()
+        // Never leave the user stuck on the welcome screen if AdMob is slow or unavailable.
+        window.decorView.postDelayed({
+            if (introAdPending && !isFinishing && !isDestroyed) {
+                introAdPending = false
+                beginScanning()
+            }
+        }, 3500L)
+    }
+
+    private fun showIntroInterstitial(ad: InterstitialAd) {
+        if (!introAdPending && introAdFlowStarted && interstitialAd !== ad) return
+        introAdPending = false
+        interstitialAd = null
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() {
+                beginScanning()
+                loadInterstitial()
+            }
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                beginScanning()
+                loadInterstitial()
+            }
+        }
+        runCatching { ad.show(this) }
+            .onFailure {
+                beginScanning()
+                loadInterstitial()
+            }
     }
 
     private fun beginScanning() {
@@ -496,10 +529,15 @@ class MainActivity : AppCompatActivity() {
                     override fun onAdLoaded(ad: InterstitialAd) {
                         interstitialAd = ad
                         android.util.Log.i("QRScannerAds", "Interstitial loaded successfully")
+                        if (introAdPending && !isFinishing && !isDestroyed) showIntroInterstitial(ad)
                     }
                     override fun onAdFailedToLoad(e: LoadAdError) {
                         interstitialAd = null
                         android.util.Log.e("QRScannerAds", "Interstitial failed: code=${e.code}, domain=${e.domain}, message=${e.message}, response=${e.responseInfo}")
+                        if (introAdPending) {
+                            introAdPending = false
+                            beginScanning()
+                        }
                         retryAdsLater { loadInterstitial() }
                     }
                 })
