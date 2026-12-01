@@ -540,6 +540,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:id="@+id/promoTitle"
                     android:text="Upgrade ke Pro"
                     android:textColor="@color/white"
                     android:textStyle="bold"
@@ -547,6 +548,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:id="@+id/promoSubtitle"
                     android:text="Imbas Tanpa Had &amp; Tanpa Iklan"
                     android:textColor="#FFFFE9D8"
                     android:textSize="10sp"/>
