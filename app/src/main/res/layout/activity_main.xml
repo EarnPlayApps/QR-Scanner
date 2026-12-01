@@ -310,18 +310,20 @@
 
             <Button
                 android:id="@+id/settingsButton"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:text=""
                 android:drawableTop="@drawable/ic_menu"
-                android:drawableTint="@color/orange_dark"
+                android:drawableTint="#D8C19A"
                 android:gravity="center"
-                android:padding="10dp"
+                android:padding="9dp"
                 android:contentDescription="Menu"
-                android:background="@android:color/transparent"
-                android:backgroundTint="@null"/>
+                android:background="@drawable/bg_control"
+                android:backgroundTint="@null"
+                android:elevation="3dp"
+                android:stateListAnimator="@null"/>
 
             <LinearLayout
                 android:layout_width="0dp"
