@@ -243,7 +243,7 @@ class MainActivity : AppCompatActivity() {
         }
         button(R.id.flashHeaderButton, "BM", "EN")
         button(R.id.startScanButton, "Mula Imbas", "Start Scanning")
-        label(R.id.cameraMessage, "Letakkan QR atau barcode di dalam bingkai", "Place a QR code or barcode inside the frame")
+        label(R.id.cameraMessage, "Letak QR atau barcode dalam bingkai", "Place QR or barcode inside the frame")
         button(R.id.bottomScanButton, "Imbas", "Scan")
         button(R.id.bottomHistoryButton, "Sejarah", "History")
         button(R.id.bottomSettingsButton, "Tetapan", "Settings")
