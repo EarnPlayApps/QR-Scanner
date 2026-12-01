@@ -933,7 +933,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun maybeShowInterstitial() {
         if (scansSinceInterstitial < 5 || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return
-        if (System.currentTimeMillis() - prefs.getLong("last_interstitial_at", 0L) < 300000L) return
+        // Trigger on every fifth completed scan; do not suppress it with a time cooldown.
 
         if (freeScanCredits > 0) {
             freeScanCredits--
@@ -1029,7 +1029,7 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit().putInt("free_scan_credits", freeScanCredits).apply()
                 Toast.makeText(
                     this,
-                    t("Ganjaran diterima: +1 free scan. Baki: $freeScanCredits", "Reward received: +1 free scan. Balance: $freeScanCredits"),
+                    t("Ganjaran diterima: 1 iklan interstitial seterusnya dilangkau. Baki: $freeScanCredits", "Reward received: next interstitial skipped. Balance: $freeScanCredits"),
                     Toast.LENGTH_LONG
                 ).show()
             }
