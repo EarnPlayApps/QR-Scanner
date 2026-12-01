@@ -865,6 +865,9 @@ class MainActivity : AppCompatActivity() {
                 }, t("Kongsi keputusan scan", "Share scan result")))
             }
         }
+        findViewById<Button>(R.id.resultTopShareButton).setOnClickListener {
+            findViewById<Button>(R.id.shareButton).performClick()
+        }
 
         if (autoOpenEnabled && isWebUrl(value))
             window.decorView.postDelayed({
