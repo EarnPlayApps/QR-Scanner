@@ -1058,8 +1058,8 @@ class MainActivity : AppCompatActivity() {
         menuRow(t("Tetapan / Settings", "Settings"), t("Bahasa, bunyi, getaran dan pilihan kamera", "Language, sound, vibration and camera options"), { dialog.dismiss(); showSettings() })
         menuRow(t("Naik Taraf Pro", "Upgrade to Pro"), t("Imbas tanpa had dan pengalaman tanpa iklan", "Unlimited scans and an ad-free experience"), { dialog.dismiss(); showProPage() }, true)
         menuRow(t("Bantuan / Help", "Help"), t("Galeri, kamera dan bantuan imbasan", "Gallery, camera and scan help"), { dialog.dismiss(); showMoreMenu() })
-        menuRow(t("Privasi / Privacy", "Privacy"), t("Polisi privasi dan pilihan iklan", "Privacy policy and ad choices"), { dialog.dismiss(); showPrivacyPolicy() })
-        menuRow(t("Terma Penggunaan", "Terms of Use"), t("Maklumat penggunaan aplikasi", "App usage information"), { dialog.dismiss(); showPrivacyPolicy() })
+        menuRow(t("Privasi / Privacy", "Privacy"), t("Cara data dan iklan dikendalikan", "How data and ads are handled"), { dialog.dismiss(); openPolicyUrl("https://github.com/EarnPlayApps/QR-Scanner/blob/main/PRIVACY_POLICY.md") })
+        menuRow(t("Terma Penggunaan", "Terms of Use"), t("Syarat penggunaan aplikasi", "App usage terms"), { dialog.dismiss(); openPolicyUrl("https://github.com/EarnPlayApps/QR-Scanner/blob/main/TERMS_OF_USE.md") })
         menuRow(t("Tentang Aplikasi", "About App"), t("QR Scanner • EarnPlayApps", "QR Scanner • EarnPlayApps"), { dialog.dismiss(); showAboutPage() })
         val scroll = ScrollView(this).apply { addView(panel) }
         dialog = AlertDialog.Builder(this)
@@ -1113,10 +1113,13 @@ class MainActivity : AppCompatActivity() {
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_aurora)
         }
         panel.addView(TextView(this).apply {
-            text = "♛"
-            textSize = 54f
+            text = "PREMIUM"
+            textSize = 12f
+            letterSpacing = 0.28f
             gravity = android.view.Gravity.CENTER
+            setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.orange))
+            setPadding(0, 10, 0, 6)
         })
         panel.addView(TextView(this).apply {
             text = "QR Scanner Pro"
@@ -1173,7 +1176,7 @@ class MainActivity : AppCompatActivity() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(20, 18, 20, 18)
-            setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.bg))
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_aurora)
         }
         val heading = TextView(this).apply {
             text = t("Rekod imbasan terkini", "Recent scan history")
@@ -1255,7 +1258,8 @@ class MainActivity : AppCompatActivity() {
     private fun showSettings() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 8, 18, 4)
+            setPadding(18, 8, 18, 14)
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_aurora)
         }
 
         fun addSwitch(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
