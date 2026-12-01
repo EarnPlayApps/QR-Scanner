@@ -232,6 +232,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.bottomHistoryButton).text = if (languageMs) "Sejarah" else "History"
         findViewById<Button>(R.id.bottomSettingsButton).text = if (languageMs) "Tetapan" else "Settings"
         findViewById<Button>(R.id.bottomMoreButton).text = if (languageMs) "Lainnya" else "More"
+        findViewById<Button>(R.id.flashButton).text = if (torchOn) "Flash ON" else "Flash"
+        findViewById<Button>(R.id.galleryButton).text = if (languageMs) "Galeri" else "Gallery"
+        findViewById<Button>(R.id.scanAgainButton).text = if (languageMs) "Imbas Lagi" else "Scan Again"
         findViewById<TextView>(R.id.resultTitle).text = if (languageMs) "Hasil Scan" else "Scan Result"
         findViewById<TextView>(R.id.resultInfoTitle).text = if (languageMs) "Maklumat" else "Information"
         findViewById<Button>(R.id.openButton).text = if (languageMs) "Buka Link" else "Open Link"
@@ -756,18 +759,46 @@ class MainActivity : AppCompatActivity() {
         val resultInfo = findViewById<TextView>(R.id.resultInfo)
         val open = findViewById<Button>(R.id.openButton)
 
+        val lower = value.trim().lowercase(Locale.ROOT)
+        val isEmail = lower.startsWith("mailto:") || Regex("[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", RegexOption.IGNORE_CASE).containsMatchIn(value)
+        val isPhone = lower.startsWith("tel:") || Regex("^\\+?[0-9() .-]{7,}$").matches(value.trim())
+        val isSms = lower.startsWith("smsto:") || lower.startsWith("sms:")
+        val isDownload = isWebUrl(value) && Regex("\\.(apk|zip|pdf|docx?|xlsx?|pptx?|jpg|png|mp4)(?:[?#].*)?$", RegexOption.IGNORE_CASE).containsMatchIn(value)
+        val isVcard = lower.startsWith("begin:vcard")
+        val isCalendar = lower.startsWith("begin:vevent")
         val contentType = when {
-            isWebUrl(value) -> t("Pautan web", "Web link")
-            value.startsWith("mailto:", ignoreCase = true) || value.contains(Regex("[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", RegexOption.IGNORE_CASE)) -> t("E-mel", "Email")
-            value.startsWith("tel:", ignoreCase = true) || value.matches(Regex("^\\+?[0-9() .-]{7,}$")) -> t("Nombor telefon", "Phone number")
-            value.startsWith("WIFI:", ignoreCase = true) -> t("Maklumat Wi-Fi", "Wi-Fi information")
-            value.startsWith("geo:", ignoreCase = true) -> t("Lokasi", "Location")
-            else -> t("Teks / data", "Text / data")
+            isDownload -> t("Pautan muat turun", "Download link")
+            isWebUrl(value) -> t("Pautan laman web", "Website link")
+            isEmail -> t("Alamat e-mel", "Email address")
+            isPhone -> t("Nombor telefon", "Phone number")
+            isSms -> t("Mesej SMS", "SMS message")
+            lower.startsWith("wifi:") -> t("Maklumat Wi-Fi", "Wi-Fi credentials")
+            lower.startsWith("geo:") -> t("Lokasi / koordinat", "Location / coordinates")
+            isVcard -> t("Kad kenalan", "Contact card")
+            isCalendar -> t("Acara kalendar", "Calendar event")
+            format == "EAN_13" || format == "EAN_8" || format.startsWith("UPC") -> t("Kod produk / barcode runcit", "Retail product barcode")
+            format == "CODE_128" || format == "CODE_39" || format == "ITF" || format == "CODABAR" -> t("Barcode nombor / inventori", "Number / inventory barcode")
+            else -> t("Teks atau data biasa", "Plain text or data")
+        }
+        val explanation = when {
+            isDownload -> t("Pautan ini mungkin memuat turun fail. Semak sumber sebelum memuat turun.", "This link may download a file. Verify the source before downloading.")
+            isWebUrl(value) -> t("Membuka laman web dalam pelayar. Pastikan alamat dipercayai.", "Opens a website in your browser. Check that the address is trusted.")
+            isEmail -> t("Alamat untuk menghantar e-mel.", "An address used to send an email.")
+            isPhone -> t("Nombor yang boleh dihubungi melalui aplikasi telefon.", "A number you can call using your phone app.")
+            isSms -> t("Mengandungi nombor penerima atau teks mesej SMS.", "Contains an SMS recipient number or message.")
+            lower.startsWith("wifi:") -> t("Mengandungi nama rangkaian dan mungkin kata laluan Wi-Fi. Jangan kongsi jika sulit.", "Contains a network name and possibly a Wi-Fi password. Keep it private.")
+            lower.startsWith("geo:") -> t("Menyimpan koordinat atau lokasi peta.", "Stores map coordinates or a location.")
+            isVcard -> t("Mengandungi maklumat untuk menyimpan kenalan.", "Contains details for saving a contact.")
+            isCalendar -> t("Mengandungi butiran acara kalendar.", "Contains calendar event details.")
+            format == "EAN_13" || format == "EAN_8" || format.startsWith("UPC") -> t("Biasanya digunakan untuk mengenal pasti produk di kedai. Nama produk mungkin memerlukan pangkalan data.", "Usually identifies retail products. A product name may require a product database.")
+            format == "QR_CODE" -> t("Kod QR boleh menyimpan pautan, teks, kenalan, Wi-Fi dan pelbagai data.", "A QR code can store links, text, contacts, Wi-Fi and other data.")
+            else -> t("Kod ini menyimpan nombor atau teks; maksud khusus bergantung pada sistem yang menggunakannya.", "This code stores a number or text; its exact meaning depends on the system using it.")
         }
         val scannedAt = SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault()).format(Date())
         resultText.text = value
-        resultType.text = t("HASIL SCAN  •  $format", "SCAN RESULT  •  $format")
-        resultInfo.text = t("Jenis: $format\nKandungan: $contentType\nMasa: $scannedAt", "Format: $format\nContent: $contentType\nTime: $scannedAt")
+        resultType.text = contentType
+        resultInfo.text = t("Format kod: $format\nMaksud: $explanation\nDiimbas: $scannedAt", "Code format: $format\nWhat it means: $explanation\nScanned: $scannedAt")
+        open.text = if (isDownload) t("Semak pautan muat turun", "Review download link") else t("Buka pautan", "Open link")
         open.isEnabled = isWebUrl(value)
         open.alpha = if (open.isEnabled) 1f else .45f
 
