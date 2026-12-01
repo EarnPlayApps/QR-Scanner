@@ -22,27 +22,27 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical"
             android:gravity="center_horizontal"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:paddingTop="24dp"
-            android:paddingBottom="92dp">
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="82dp">
 
-        <Space android:layout_width="1dp" android:layout_height="10dp"/>
+        <Space android:layout_width="1dp" android:layout_height="4dp"/>
 
         <ImageView
             android:id="@+id/welcomeLogo"
-            android:layout_width="116dp"
-            android:layout_height="116dp"
+            android:layout_width="104dp"
+            android:layout_height="104dp"
             android:src="@drawable/ic_scanner_logo"
             android:contentDescription="QR Scanner"/>
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal">
 
             <TextView
@@ -50,7 +50,7 @@
                 android:layout_height="wrap_content"
                 android:text="QR"
                 android:textColor="@color/orange"
-                android:textSize="34sp"
+                android:textSize="31sp"
                 android:textStyle="bold"/>
 
             <TextView
@@ -58,7 +58,7 @@
                 android:layout_height="wrap_content"
                 android:text=" Scanner"
                 android:textColor="@color/ink"
-                android:textSize="38sp"
+                android:textSize="34sp"
                 android:textStyle="bold"/>
         </LinearLayout>
 
@@ -115,7 +115,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
             android:id="@+id/welcomeTagline"
             android:text="Scan a Smarter World"
@@ -127,7 +127,7 @@
             android:id="@+id/startScanButton"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="16dp"
             android:background="@drawable/bg_primary"
             android:drawableStart="@drawable/ic_scan"
             android:drawableTint="@color/white"
@@ -142,6 +142,127 @@
             android:minHeight="0dp"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"/>
+
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="1"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="15dp"
+            android:background="@drawable/bg_glass"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Satu imbasan, lebih banyak maklumat"
+                android:textColor="@color/ink"
+                android:textSize="15sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="Kenal pasti kandungan kod dengan lebih mudah"
+                android:textColor="@color/muted"
+                android:textSize="11sp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_link"
+                        android:tint="@color/orange_dark"
+                        android:background="@drawable/bg_icon_soft"
+                        android:contentDescription="Pautan"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Pautan"
+                        android:textColor="@color/ink"
+                        android:textSize="11sp"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_phone"
+                        android:tint="@color/orange_dark"
+                        android:background="@drawable/bg_icon_soft"
+                        android:contentDescription="Telefon"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Telefon"
+                        android:textColor="@color/ink"
+                        android:textSize="11sp"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_barcode"
+                        android:tint="@color/orange_dark"
+                        android:background="@drawable/bg_icon_soft"
+                        android:contentDescription="Barcode produk"/>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Produk"
+                        android:textColor="@color/ink"
+                        android:textSize="11sp"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_marginBottom="10dp"
+            android:text="Pantas  •  Mudah  •  Selamat"
+            android:textColor="@color/muted"
+            android:textSize="10sp"
+            android:letterSpacing="0.08"/>
 
         </LinearLayout>
     </ScrollView>
