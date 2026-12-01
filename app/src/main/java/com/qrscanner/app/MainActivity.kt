@@ -159,8 +159,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { showQuickMenu() }
         }
         findViewById<Button>(R.id.flashButton).setOnClickListener { toggleFlash() }
-        findViewById<Button>(R.id.flashHeaderButton).setOnClickListener { setLanguage(true) }
-        findViewById<Button>(R.id.enLanguageButton).setOnClickListener { setLanguage(false) }
+        findViewById<Button>(R.id.flashHeaderButton).setOnClickListener { toggleLanguage() }
         findViewById<Button>(R.id.promoButton).setOnClickListener { showQuickMenu() }
         findViewById<Button>(R.id.zoomOneButton).setOnClickListener { setCameraZoom(1f) }
         findViewById<Button>(R.id.zoomTwoButton).setOnClickListener { setCameraZoom(2f) }
@@ -193,6 +192,8 @@ class MainActivity : AppCompatActivity() {
                 runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
             }
         }
+        // Open directly on the approved live scanner home screen.
+        beginScanning()
 
     }
 
@@ -229,12 +230,7 @@ class MainActivity : AppCompatActivity() {
     private fun t(ms: String, en: String): String = if (languageMs) ms else en
 
     private fun applyLanguage() {
-        val bmButton = findViewById<Button>(R.id.flashHeaderButton)
-        val enButton = findViewById<Button>(R.id.enLanguageButton)
-        bmButton.setBackgroundResource(if (languageMs) R.drawable.bg_primary else android.R.color.transparent)
-        enButton.setBackgroundResource(if (!languageMs) R.drawable.bg_primary else android.R.color.transparent)
-        bmButton.setTextColor(ContextCompat.getColor(this, if (languageMs) R.color.white else R.color.ink))
-        enButton.setTextColor(ContextCompat.getColor(this, if (!languageMs) R.color.white else R.color.ink))
+        findViewById<Button>(R.id.flashHeaderButton).text = if (languageMs) "BM" else "EN"
         findViewById<Button>(R.id.startScanButton).text = if (languageMs) "Mula Scan" else "Start Scan"
         findViewById<TextView>(R.id.cameraMessage).text = if (languageMs) "Halakan QR / barcode ke ruang ini" else "Point a QR / barcode into this area"
         findViewById<Button>(R.id.bottomScanButton).text = if (languageMs) "Scan" else "Scan"
