@@ -258,6 +258,13 @@ class MainActivity : AppCompatActivity() {
             isAllCaps = false
         }
         findViewById<TextView>(R.id.welcomeTagline).text = if (languageMs) "Imbas Dunia Dengan Lebih Bijak" else "Scan a Smarter World"
+        findViewById<TextView>(R.id.welcomeFeatureTitle).text = if (languageMs) "Satu imbasan, lebih banyak maklumat" else "One scan, more information"
+        findViewById<TextView>(R.id.welcomeFeatureDesc).text = if (languageMs) "Kenal pasti kandungan kod dengan lebih mudah" else "Understand scanned codes at a glance"
+        findViewById<TextView>(R.id.welcomeLinkLabel).text = if (languageMs) "Pautan" else "Links"
+        findViewById<TextView>(R.id.welcomePhoneLabel).text = if (languageMs) "Telefon" else "Phone"
+        findViewById<TextView>(R.id.welcomeProductLabel).text = if (languageMs) "Produk" else "Products"
+        findViewById<TextView>(R.id.welcomeFooter).text = if (languageMs) "Pantas  •  Mudah  •  Selamat" else "Fast  •  Simple  •  Secure"
+
     }
 
     private var introAdFlowStarted = false
@@ -268,7 +275,8 @@ class MainActivity : AppCompatActivity() {
         val subtitle = findViewById<View>(R.id.welcomeSubtitle)
         val tagline = findViewById<View>(R.id.welcomeTagline)
         val start = findViewById<View>(R.id.startScanButton)
-        listOf(logo, subtitle, tagline, start).forEach { view ->
+        val feature = findViewById<View>(R.id.welcomeFeatureTitle).parent as View
+        listOf(logo, subtitle, tagline, start, feature).forEach { view ->
             view.alpha = 0f
             view.translationY = 18f
         }
