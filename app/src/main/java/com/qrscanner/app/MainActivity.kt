@@ -838,15 +838,29 @@ class MainActivity : AppCompatActivity() {
         resultText.text = value
         resultType.text = contentType
         resultInfo.text = t("Format kod: $format\nMaksud: $explanation\nDiimbas: $scannedAt", "Code format: $format\nWhat it means: $explanation\nScanned: $scannedAt")
-        open.text = if (isDownload) t("Semak pautan muat turun", "Review download link") else t("Buka pautan", "Open link")
-        open.isEnabled = isWebUrl(value)
+        open.text = when {
+            isDownload -> t("Semak pautan muat turun", "Review download link")
+            isWebUrl(value) -> t("Buka pautan", "Open link")
+            isPhone -> t("Hubungi nombor", "Call number")
+            isEmail -> t("Hantar e-mel", "Send email")
+            isSms -> t("Hantar SMS", "Send SMS")
+            lower.startsWith("geo:") -> t("Buka lokasi", "Open location")
+            else -> t("Tiada tindakan tersedia", "No action available")
+        }
+        open.isEnabled = isWebUrl(value) || isPhone || isEmail || isSms || lower.startsWith("geo:")
         open.alpha = if (open.isEnabled) 1f else .45f
 
         open.setOnClickListener {
-            if (isWebUrl(value)) {
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(value))) }
-                    .onFailure { Toast.makeText(this, t("Link tidak dapat dibuka.", "Link could not be opened."), Toast.LENGTH_SHORT).show() }
+            val action = when {
+                isWebUrl(value) -> Intent(Intent.ACTION_VIEW, Uri.parse(value))
+                isPhone -> Intent(Intent.ACTION_DIAL, Uri.parse(if (lower.startsWith("tel:")) value else "tel:$value"))
+                isEmail -> Intent(Intent.ACTION_SENDTO, Uri.parse(if (lower.startsWith("mailto:")) value else "mailto:$value"))
+                isSms -> Intent(Intent.ACTION_SENDTO, Uri.parse(value.replaceFirst(Regex("^sms:"), "smsto:")))
+                lower.startsWith("geo:") -> Intent(Intent.ACTION_VIEW, Uri.parse(value))
+                else -> null
             }
+            if (action != null) runCatching { startActivity(action) }
+                .onFailure { Toast.makeText(this, t("Tindakan tidak dapat dibuka.", "Could not open this action."), Toast.LENGTH_SHORT).show() }
         }
 
         findViewById<Button>(R.id.copyButton).setOnClickListener {
