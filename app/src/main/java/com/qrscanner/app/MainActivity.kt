@@ -192,8 +192,12 @@ class MainActivity : AppCompatActivity() {
                 runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
             }
         }
-        // Open directly on the approved live scanner home screen.
-        beginScanning()
+        // Start on the designed welcome screen; the scanner opens only after the user taps Start.
+        findViewById<View>(R.id.welcomeScreen).visibility = View.VISIBLE
+        findViewById<View>(R.id.mainContent).visibility = View.GONE
+        findViewById<View>(R.id.resultScreen).visibility = View.GONE
+        findViewById<AdView>(R.id.welcomeBannerAd).visibility = View.GONE
+        findViewById<View>(R.id.welcomeAdLabel).visibility = View.GONE
 
     }
 
@@ -408,7 +412,10 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 android.util.Log.i("QRScannerAds", "Mobile Ads initialized: $status")
+                // Load the welcome banner as soon as consent permits; it fills the reserved launch-screen ad slot.
+                requestBanner(findViewById(R.id.welcomeBannerAd), "welcome")
                 requestBanner(findViewById(R.id.bannerAd), "scanner")
+                requestBanner(findViewById(R.id.resultBannerAd), "result")
                 loadInterstitial()
                 loadAppOpenAd()
                 loadNativeAd()
