@@ -28,7 +28,7 @@
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
             android:paddingTop="24dp"
-            android:paddingBottom="24dp">
+            android:paddingBottom="92dp">
 
         <Space android:layout_width="1dp" android:layout_height="10dp"/>
 
@@ -126,9 +126,13 @@
         <Button
             android:id="@+id/startScanButton"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
+            android:layout_height="58dp"
             android:layout_marginTop="22dp"
             android:background="@drawable/bg_primary"
+            android:drawableStart="@drawable/ic_scan"
+            android:drawableTint="@color/white"
+            android:drawablePadding="10dp"
+            android:gravity="center"
             android:text="Mula Scan"
             android:textColor="@color/white"
             android:textSize="16sp"
@@ -144,7 +148,7 @@
 
 
 
-    <TextView android:id="@+id/welcomeAdLabel" android:layout_width="wrap_content" android:layout_height="24dp" android:layout_gravity="bottom|end" android:layout_marginEnd="8dp" android:layout_marginBottom="50dp" android:drawableStart="@drawable/ic_ad" android:drawableTint="@color/orange" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="Iklan / Ad" android:textColor="@color/orange_dark" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
+    <TextView android:id="@+id/welcomeAdLabel" android:layout_width="wrap_content" android:layout_height="24dp" android:layout_gravity="bottom|end" android:layout_marginEnd="8dp" android:layout_marginBottom="58dp" android:drawableStart="@drawable/ic_ad" android:drawableTint="@color/orange" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="Iklan / Ad" android:textColor="@color/orange_dark" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
 
     <!-- Welcome banner: shown only on launch screen. -->
     <com.google.android.gms.ads.AdView
@@ -154,6 +158,7 @@
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginStart="10dp"
         android:layout_marginEnd="10dp"
+        android:layout_marginBottom="8dp"
         android:visibility="gone"
         android:background="@drawable/bg_ad_banner"
         android:padding="3dp"
@@ -328,15 +333,16 @@
 
                 <Button
                     android:id="@+id/flashButton"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:text=""
                     android:drawableTop="@drawable/ic_flash"
-                    android:drawableTint="@color/orange"
-                    android:padding="14dp"
-                    android:background="@drawable/bg_glass"/>
+                    android:drawableTint="@color/orange_dark"
+                    android:padding="15dp"
+                    android:contentDescription="Flashlight"
+                    android:background="@drawable/bg_action_orb"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -348,15 +354,20 @@
 
             <Button
                 android:id="@+id/scanAgainButton"
-                android:layout_width="76dp"
-                android:layout_height="76dp"
+                android:layout_width="82dp"
+                android:layout_height="82dp"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:text="SCAN"
+                android:drawableTop="@drawable/ic_scan"
+                android:drawableTint="@color/white"
+                android:drawablePadding="2dp"
+                android:gravity="center"
+                android:paddingTop="10dp"
                 android:textColor="@color/white"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold"
-                android:background="@drawable/bg_primary"/>
+                android:background="@drawable/bg_scan_button"/>
 
             <LinearLayout
                 android:layout_width="82dp"
@@ -366,15 +377,16 @@
 
                 <Button
                     android:id="@+id/galleryButton"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:text=""
                     android:drawableTop="@drawable/ic_gallery"
-                    android:drawableTint="@color/orange"
-                    android:padding="14dp"
-                    android:background="@drawable/bg_glass"/>
+                    android:drawableTint="@color/orange_dark"
+                    android:padding="15dp"
+                    android:contentDescription="Open gallery"
+                    android:background="@drawable/bg_action_orb"/>
 
                 <TextView
                     android:layout_width="wrap_content"
