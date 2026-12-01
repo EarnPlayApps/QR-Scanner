@@ -995,35 +995,74 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showQuickMenu() {
-        // Settings already has its own bottom-navigation button; keep this menu uncluttered.
-        val choices = arrayOf(
-            t("Mula Scan", "Start Scanning"),
-            t("Pilih gambar dari galeri", "Choose image from Gallery"),
-            t("Sejarah scan", "Scan History"),
-            t("Tonton iklan untuk +1 scan percuma", "Watch ad for +1 free scan"),
-            t("Privasi & Polisi", "Privacy & Policy"),
-            t("Pilihan privasi iklan", "Ad privacy choices")
-        )
-        AlertDialog.Builder(this)
-            .setTitle(t("Menu QR Scanner", "QR Scanner Menu"))
-            .setItems(choices) { _, which ->
-                when (which) {
-                    0 -> { maybeShowInterstitial(); beginScanning() }
-                    1 -> pickImage.launch("image/*")
-                    2 -> showHistory()
-                    3 -> showRewardedAd()
-                    4 -> showPrivacyPolicy()
-                    5 -> showAdPrivacyOptions()
-                }
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(18, 16, 18, 16)
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_aurora)
+        }
+        val brand = TextView(this).apply {
+            text = "QR Scanner"
+            textSize = 25f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(4, 8, 4, 18)
+        }
+        panel.addView(brand)
+        fun menuRow(title: String, subtitle: String, action: () -> Unit, accent: Boolean = false) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = ContextCompat.getDrawable(this@MainActivity, if (accent) R.drawable.bg_primary else R.drawable.bg_glass)
+                setPadding(16, 13, 16, 13)
+                isClickable = true
+                isFocusable = true
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(0, 0, 0, 9) }
+                setOnClickListener { action() }
             }
+            row.addView(TextView(this).apply {
+                text = title
+                textSize = 15f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            })
+            row.addView(TextView(this).apply {
+                text = subtitle
+                textSize = 11f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+                setPadding(0, 3, 0, 0)
+            })
+            panel.addView(row)
+        }
+        lateinit var dialog: AlertDialog
+        menuRow(t("Utama / Home", "Home"), t("Kembali ke pengimbas QR", "Return to the scanner"), { dialog.dismiss(); maybeShowInterstitial(); beginScanning() })
+        menuRow(t("Sejarah / History", "Scan History"), t("Lihat kod yang pernah diimbas", "View previously scanned codes"), { dialog.dismiss(); showHistory() })
+        menuRow(t("Tetapan / Settings", "Settings"), t("Bahasa, bunyi, getaran dan pilihan kamera", "Language, sound, vibration and camera options"), { dialog.dismiss(); showSettings() })
+        menuRow(t("Naik Taraf Pro", "Upgrade to Pro"), t("Imbas tanpa had dan pengalaman tanpa iklan", "Unlimited scans and an ad-free experience"), { dialog.dismiss(); showProPage() }, true)
+        menuRow(t("Bantuan / Help", "Help"), t("Galeri, kamera dan bantuan imbasan", "Gallery, camera and scan help"), { dialog.dismiss(); showMoreMenu() })
+        menuRow(t("Privasi / Privacy", "Privacy"), t("Polisi privasi dan pilihan iklan", "Privacy policy and ad choices"), { dialog.dismiss(); showPrivacyPolicy() })
+        menuRow(t("Terma Penggunaan", "Terms of Use"), t("Maklumat penggunaan aplikasi", "App usage information"), { dialog.dismiss(); showPrivacyPolicy() })
+        menuRow(t("Tentang Aplikasi", "About App"), t("QR Scanner • EarnPlayApps", "QR Scanner • EarnPlayApps"), { dialog.dismiss(); showAboutPage() })
+        val scroll = ScrollView(this).apply { addView(panel) }
+        dialog = AlertDialog.Builder(this)
+            .setTitle(t("Menu QR Scanner", "QR Scanner Menu"))
+            .setView(scroll)
             .setNegativeButton(t("Tutup", "Close"), null)
-            .show()
+            .create()
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
     private fun showMoreMenu() {
-        val choices = arrayOf(t("Galeri", "Gallery"), t("Flash", "Flash"), t("Kamera depan / belakang", "Front / rear camera"), t("Tonton iklan & dapatkan +1 free scan", "Watch ad & get +1 free scan"), t("Scan Lagi", "Scan Again"))
+        val choices = arrayOf(
+            t("Pilih gambar dari galeri", "Choose image from Gallery"),
+            t("Lampu suluh", "Flashlight"),
+            t("Kamera depan / belakang", "Front / rear camera"),
+            t("Tonton iklan untuk +1 imbasan percuma", "Watch ad for +1 free scan"),
+            t("Imbas semula", "Scan again")
+        )
         AlertDialog.Builder(this)
-            .setTitle(t("Lainnya", "More"))
+            .setTitle(t("Lain-lain", "More"))
             .setItems(choices) { _, which ->
                 when (which) {
                     0 -> pickImage.launch("image/*")
@@ -1035,19 +1074,80 @@ class MainActivity : AppCompatActivity() {
                             .setSingleChoiceItems(cameraChoices, if (useFrontCamera) 1 else 0) { dialog, selected ->
                                 useFrontCamera = selected == 1
                                 saveSettings()
-                                if (scanningStarted && ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                                    startCamera()
-                                }
+                                if (scanningStarted && ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startCamera()
                                 dialog.dismiss()
                             }
-                            .setNegativeButton(t("Batal", "Cancel"), null)
-                            .show()
+                            .setNegativeButton(t("Batal", "Cancel"), null).show()
                     }
                     3 -> showRewardedAd()
                     4 -> { maybeShowInterstitial(); beginScanning() }
                 }
             }
             .setNegativeButton(t("Tutup", "Close"), null)
+            .show()
+    }
+
+    private fun showProPage() {
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            setPadding(20, 18, 20, 18)
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_aurora)
+        }
+        panel.addView(TextView(this).apply {
+            text = "♛"
+            textSize = 54f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.orange))
+        })
+        panel.addView(TextView(this).apply {
+            text = "QR Scanner Pro"
+            textSize = 27f
+            gravity = android.view.Gravity.CENTER
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setPadding(0, 2, 0, 18)
+        })
+        val benefits = listOf(
+            t("✓  Imbas tanpa had", "✓  Unlimited scans"),
+            t("✓  Tiada iklan", "✓  No ads"),
+            t("✓  Sejarah imbasan tanpa had", "✓  Unlimited scan history"),
+            t("✓  Buka pautan dengan pantas", "✓  Quick link actions"),
+            t("✓  Ciri eksklusif akan datang", "✓  Exclusive features coming soon")
+        )
+        benefits.forEach { value ->
+            panel.addView(TextView(this).apply {
+                text = value
+                textSize = 15f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+                setPadding(16, 14, 16, 14)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 5, 0, 5) }
+            })
+        }
+        panel.addView(TextView(this).apply {
+            text = t("Pelan Pro akan dibuka apabila pembayaran rasmi tersedia.", "Pro plans will be available when official payment is ready.")
+            textSize = 12f
+            gravity = android.view.Gravity.CENTER
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            setPadding(8, 18, 8, 12)
+        })
+        val scroll = ScrollView(this).apply { addView(panel) }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(t("QR Scanner Pro", "QR Scanner Pro"))
+            .setView(scroll)
+            .setPositiveButton(t("Tonton Iklan • +1 Scan", "Watch Ad • +1 Scan")) { _, _ -> showRewardedAd() }
+            .setNegativeButton(t("Kembali", "Back"), null)
+            .create()
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    private fun showAboutPage() {
+        AlertDialog.Builder(this)
+            .setTitle(t("Tentang QR Scanner", "About QR Scanner"))
+            .setMessage("QR Scanner\\nEarnPlayApps\\n\\n" + t("Pengimbas QR dan barcode untuk kegunaan harian.", "A QR and barcode scanner for everyday use."))
+            .setPositiveButton("OK", null)
             .show()
     }
 
