@@ -1052,13 +1052,86 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showHistory() {
-        if (history.isEmpty()) {
-            AlertDialog.Builder(this).setTitle(t("Sejarah Scan", "Scan History")).setMessage(t("Belum ada QR atau barcode yang diimbas.", "No QR or barcode has been scanned yet.")).setPositiveButton("OK", null).show()
-            return
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20, 18, 20, 18)
+            setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.bg))
         }
-        val text = history.joinToString("\n\n") { it.value + "\n" + it.meta }
-        AlertDialog.Builder(this).setTitle(t("Sejarah Scan", "Scan History")).setMessage(text).setPositiveButton("Tutup", null)
-            .setNeutralButton(t("Padam Semua", "Clear All")) { _, _ -> history.clear(); saveHistoryToPrefs() }.show()
+        val heading = TextView(this).apply {
+            text = t("Rekod imbasan terkini", "Recent scan history")
+            textSize = 18f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(2, 4, 2, 14)
+        }
+        panel.addView(heading)
+        if (history.isEmpty()) {
+            panel.addView(TextView(this).apply {
+                text = t("Belum ada QR atau barcode yang diimbas.", "No QR or barcode has been scanned yet.")
+                textSize = 14f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+                setPadding(8, 24, 8, 24)
+            })
+        } else {
+            history.forEach { item ->
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+                    setPadding(16, 12, 16, 12)
+                    isClickable = true
+                    isFocusable = true
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { setMargins(0, 0, 0, 10) }
+                    setOnClickListener {
+                        (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                            .setPrimaryClip(ClipData.newPlainText("QR result", item.value))
+                        Toast.makeText(this@MainActivity, t("Rekod disalin.", "Record copied."), Toast.LENGTH_SHORT).show()
+                    }
+                }
+                card.addView(TextView(this).apply {
+                    text = item.value
+                    textSize = 14f
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                })
+                card.addView(TextView(this).apply {
+                    text = item.meta + "  •  " + t("Tekan untuk salin", "Tap to copy")
+                    textSize = 11f
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+                    setPadding(0, 5, 0, 0)
+                })
+                panel.addView(card)
+            }
+        }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(panel, ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(t("Sejarah Imbasan", "Scan History"))
+            .setView(scroll)
+            .setNegativeButton(t("Tutup", "Close"), null)
+            .setNeutralButton(t("Padam Semua", "Clear All")) { _, _ ->
+                AlertDialog.Builder(this)
+                    .setTitle(t("Padam Sejarah", "Clear History"))
+                    .setMessage(t("Padam semua rekod imbasan?", "Delete all scan records?"))
+                    .setNegativeButton(t("Batal", "Cancel"), null)
+                    .setPositiveButton(t("Padam", "Delete")) { _, _ ->
+                        history.clear()
+                        saveHistoryToPrefs()
+                        Toast.makeText(this, t("Sejarah dipadam.", "History cleared."), Toast.LENGTH_SHORT).show()
+                    }.show()
+            }
+            .create()
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
     private fun showSettings() {
@@ -1158,12 +1231,14 @@ class MainActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ))
         }
-        AlertDialog.Builder(this)
+        val settingsDialog = AlertDialog.Builder(this)
             .setTitle(t("Tetapan Scanner", "Scanner Settings"))
             .setView(settingsScroll)
             .setPositiveButton(t("Selesai", "Done"), null)
             .setNeutralButton(t("Privasi & Tentang", "Privacy & About")) { _, _ -> showPrivacyPolicy() }
-            .show()
+            .create()
+        settingsDialog.show()
+        settingsDialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
     private fun showPrivacyPolicy() {
