@@ -8,7 +8,7 @@
     <path android:fillColor="#FFFFFE" android:pathData="M28,3h72c14,0 25,11 25,25v72c0,14 -11,25 -25,25H28C14,125 3,114 3,100V28C3,14 14,3 28,3z"/>
     <path android:fillColor="#FFF4F1EC" android:pathData="M28,8h72c11,0 20,9 20,20v72c0,11 -9,20 -20,20H28C17,120 8,111 8,100V28C8,17 17,8 28,8z"/>
     <path android:fillColor="#FFFFFFFF" android:pathData="M28,9h72c10,0 18,8 18,18v8H10v-7c0,-11 7,-19 18,-19z"/>
-    <path android:fillColor="#22FFFFFF" android:pathData="M12,73L73,12h29c11,0 18,8 18,18v29L59,120H28c-9,0 -16,-6 -18,-14z"/>
+    <path android:fillColor="#55FFFFFF" android:pathData="M12,73L73,12h29c11,0 18,8 18,18v29L59,120H28c-9,0 -16,-6 -18,-14z"/>
 
     <!-- Orange scanner frame -->
     <path android:fillColor="#FFFF7900" android:pathData="M23,20h25v8H31v17h-8zM80,20h25v25h-8V28H80zM23,81h8v17h17v8H23zM97,81h8v25H80v-8h17z"/>
@@ -27,5 +27,4 @@
     <path android:fillColor="#22FFFFFF" android:pathData="M28,4h72c13,0 24,11 24,24v3c-2,-12 -12,-20 -24,-20H28C15,11 7,19 4,31v-3C4,15 15,4 28,4z"/>
     <path android:fillColor="#FF25282D" android:pathData="M99,119h1c11,0 20,-9 20,-20v-7l5,-5v13c0,14 -11,25 -25,25H28c-8,0 -15,-4 -20,-10z"/>
     <path android:fillColor="#FFFF7900" android:pathData="M28,120h42l-8,5H28c-7,0 -13,-3 -18,-8l8,-2c3,3 6,5 10,5z"/>
-    <path android:fillColor="#55FFFFFF" android:pathData="M28,6h72c12,0 22,10 22,22v72c0,12 -10,22 -22,22H28C16,122 6,112 6,100V28C6,16 16,6 28,6z"/>
 </vector>
