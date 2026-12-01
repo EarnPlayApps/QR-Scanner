@@ -159,7 +159,9 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { showQuickMenu() }
         }
         findViewById<Button>(R.id.flashButton).setOnClickListener { toggleFlash() }
-        findViewById<Button>(R.id.flashHeaderButton).setOnClickListener { toggleLanguage() }
+        findViewById<Button>(R.id.flashHeaderButton).setOnClickListener { setLanguage(true) }
+        findViewById<Button>(R.id.enLanguageButton).setOnClickListener { setLanguage(false) }
+        findViewById<Button>(R.id.promoButton).setOnClickListener { showQuickMenu() }
         findViewById<Button>(R.id.zoomOneButton).setOnClickListener { setCameraZoom(1f) }
         findViewById<Button>(R.id.zoomTwoButton).setOnClickListener { setCameraZoom(2f) }
         findViewById<Button>(R.id.saveHistoryButton).setOnClickListener {
@@ -215,8 +217,10 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun toggleLanguage() {
-        languageMs = !languageMs
+    private fun toggleLanguage() = setLanguage(!languageMs)
+
+    private fun setLanguage(useMalay: Boolean) {
+        languageMs = useMalay
         prefs.edit().putBoolean("language_ms", languageMs).apply()
         applyLanguage()
         Toast.makeText(this, if (languageMs) "Bahasa Melayu" else "English", Toast.LENGTH_SHORT).show()
@@ -225,13 +229,19 @@ class MainActivity : AppCompatActivity() {
     private fun t(ms: String, en: String): String = if (languageMs) ms else en
 
     private fun applyLanguage() {
-        findViewById<Button>(R.id.flashHeaderButton).text = if (languageMs) "BM" else "EN"
+        val bmButton = findViewById<Button>(R.id.flashHeaderButton)
+        val enButton = findViewById<Button>(R.id.enLanguageButton)
+        bmButton.setBackgroundResource(if (languageMs) R.drawable.bg_primary else android.R.color.transparent)
+        enButton.setBackgroundResource(if (!languageMs) R.drawable.bg_primary else android.R.color.transparent)
+        bmButton.setTextColor(ContextCompat.getColor(this, if (languageMs) R.color.white else R.color.ink))
+        enButton.setTextColor(ContextCompat.getColor(this, if (!languageMs) R.color.white else R.color.ink))
         findViewById<Button>(R.id.startScanButton).text = if (languageMs) "Mula Scan" else "Start Scan"
         findViewById<TextView>(R.id.cameraMessage).text = if (languageMs) "Halakan QR / barcode ke ruang ini" else "Point a QR / barcode into this area"
         findViewById<Button>(R.id.bottomScanButton).text = if (languageMs) "Scan" else "Scan"
         findViewById<Button>(R.id.bottomHistoryButton).text = if (languageMs) "Sejarah" else "History"
         findViewById<Button>(R.id.bottomSettingsButton).text = if (languageMs) "Tetapan" else "Settings"
         findViewById<Button>(R.id.bottomMoreButton).text = if (languageMs) "Lainnya" else "More"
+        findViewById<Button>(R.id.promoButton).contentDescription = if (languageMs) "Maklumat Pro" else "Pro information"
         findViewById<Button>(R.id.flashButton).text = if (torchOn) "Flash ON" else "Flash"
         findViewById<Button>(R.id.galleryButton).text = if (languageMs) "Galeri" else "Gallery"
         findViewById<Button>(R.id.scanAgainButton).text = if (languageMs) "Imbas Lagi" else "Scan Again"
