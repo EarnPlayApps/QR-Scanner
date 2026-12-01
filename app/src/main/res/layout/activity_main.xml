@@ -4,7 +4,7 @@
     xmlns:ads="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg">
+    android:background="@drawable/bg_aurora">
 
     <!-- LAUNCH / SPLASH — rebuilt to match the reference -->
     <ScrollView
@@ -18,7 +18,7 @@
         android:paddingEnd="0dp"
         android:paddingTop="0dp"
         android:paddingBottom="0dp"
-        android:background="@color/bg">
+        android:background="@drawable/bg_aurora">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -298,7 +298,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="@color/bg"
+        android:background="@drawable/bg_aurora"
         android:visibility="gone">
 
         <LinearLayout
@@ -383,7 +383,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@color/bg"
+            android:background="@drawable/bg_aurora"
             android:clipToOutline="true">
 
             <FrameLayout
@@ -684,7 +684,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true"
-        android:background="@color/bg"
+        android:background="@drawable/bg_aurora"
         android:visibility="gone">
 
         <LinearLayout
