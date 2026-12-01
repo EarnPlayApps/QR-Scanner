@@ -173,9 +173,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         findViewById<Button>(R.id.galleryButton).setOnClickListener { pickImage.launch("image/*") }
-        findViewById<Button>(R.id.resultBackButton).setOnClickListener { maybeShowInterstitial(); beginScanning() }
-        findViewById<Button>(R.id.resultScanAgainButton).setOnClickListener { maybeShowInterstitial(); beginScanning() }
-        findViewById<Button>(R.id.bottomScanButton).setOnClickListener { maybeShowInterstitial(); beginScanning() }
+        findViewById<Button>(R.id.resultBackButton).setOnClickListener { beginScanning() }
+        findViewById<Button>(R.id.resultScanAgainButton).setOnClickListener { beginScanning() }
+        findViewById<Button>(R.id.bottomScanButton).setOnClickListener { beginScanning() }
         findViewById<Button>(R.id.bottomHistoryButton).setOnClickListener { showHistory() }
         findViewById<Button>(R.id.bottomSettingsButton).setOnClickListener { showSettings() }
         findViewById<Button>(R.id.bottomMoreButton).setOnClickListener { showMoreMenu() }
@@ -710,6 +710,9 @@ class MainActivity : AppCompatActivity() {
             statusText.text = t("Scan berjaya: $format", "Scan successful: $format")
             cameraMessage.text = t("QR/barcode ditemui", "QR/barcode found")
             showResult(value, format)
+            // Show a full-screen interstitial only after every fifth completed scan;
+            // the result screen is already ready underneath it.
+            window.decorView.postDelayed({ maybeShowInterstitial() }, 700L)
         }.onFailure {
             locked = false
             statusText.text = "Keputusan scan tidak dapat dipaparkan."
