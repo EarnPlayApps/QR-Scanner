@@ -539,13 +539,13 @@
             android:paddingStart="12dp"
             android:paddingEnd="10dp"
             android:background="@drawable/bg_promo">
-            <TextView
+            <ImageView
                 android:layout_width="34dp"
-                android:layout_height="wrap_content"
-                android:text="♛"
-                android:textColor="#25283A"
-                android:textSize="25sp"
-                android:gravity="center"/>
+                android:layout_height="34dp"
+                android:padding="5dp"
+                android:src="@drawable/ic_crown"
+                android:tint="#8D672F"
+                android:contentDescription="Pro"/>
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
