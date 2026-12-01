@@ -319,51 +319,54 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="112dp"
+            android:layout_height="76dp"
             android:gravity="center"
             android:orientation="horizontal"
             android:background="@drawable/bg_card"
-            android:paddingBottom="8dp">
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp">
 
             <LinearLayout
-                android:layout_width="82dp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <Button
                     android:id="@+id/flashButton"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:text=""
-                    android:drawableTop="@drawable/ic_flash"
-                    android:drawableTint="@color/orange_dark"
-                    android:padding="15dp"
-                    android:contentDescription="Flashlight"
-                    android:background="@drawable/bg_action_orb"/>
-
-                <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
+                    android:minWidth="116dp"
+                    android:minHeight="0dp"
                     android:text="Flash"
+                    android:drawableStart="@drawable/ic_flash"
+                    android:drawableTint="@color/orange_dark"
+                    android:drawablePadding="9dp"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:gravity="center"
+                    android:textAllCaps="false"
                     android:textColor="@color/ink"
-                    android:textSize="12sp"/>
+                    android:textSize="13sp"
+                    android:background="@drawable/bg_pill"/>
             </LinearLayout>
 
             <Button
                 android:id="@+id/scanAgainButton"
-                android:layout_width="82dp"
-                android:layout_height="82dp"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="48dp"
                 android:minWidth="0dp"
                 android:minHeight="0dp"
-                android:text="SCAN"
-                android:drawableTop="@drawable/ic_scan"
+                android:text="Scan Lagi"
+                android:drawableStart="@drawable/ic_scan"
                 android:drawableTint="@color/white"
                 android:drawablePadding="2dp"
                 android:gravity="center"
-                android:paddingTop="10dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
                 android:textColor="@color/white"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -377,23 +380,21 @@
 
                 <Button
                     android:id="@+id/galleryButton"
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:text=""
-                    android:drawableTop="@drawable/ic_gallery"
-                    android:drawableTint="@color/orange_dark"
-                    android:padding="15dp"
-                    android:contentDescription="Open gallery"
-                    android:background="@drawable/bg_action_orb"/>
-
-                <TextView
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
+                    android:minWidth="116dp"
+                    android:minHeight="0dp"
                     android:text="Galeri"
+                    android:drawableStart="@drawable/ic_gallery"
+                    android:drawableTint="@color/orange_dark"
+                    android:drawablePadding="9dp"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:gravity="center"
+                    android:textAllCaps="false"
                     android:textColor="@color/ink"
-                    android:textSize="12sp"/>
+                    android:textSize="13sp"
+                    android:background="@drawable/bg_pill"/>
             </LinearLayout>
 
         </LinearLayout>
@@ -441,7 +442,9 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="68dp"
+            android:layout_height="76dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
             android:background="@drawable/bg_card"
             android:gravity="center"
             android:orientation="horizontal"
@@ -455,7 +458,7 @@
                 android:drawableTint="@color/orange"
                 android:drawablePadding="2dp"
                 android:textColor="@color/orange"
-                android:background="@drawable/bg_language"/>
+                android:background="@drawable/bg_pill"/>
 
             <Button
                 android:id="@+id/bottomHistoryButton"
@@ -467,7 +470,7 @@
                 android:gravity="center"
                 android:textColor="@color/ink"
                 android:textSize="10sp"
-                android:background="@drawable/bg_glass"/>
+                android:background="@drawable/bg_pill"/>
 
             <Button
                 android:id="@+id/bottomSettingsButton"
@@ -479,7 +482,7 @@
                 android:gravity="center"
                 android:textColor="@color/ink"
                 android:textSize="10sp"
-                android:background="@drawable/bg_glass"/>
+                android:background="@drawable/bg_pill"/>
 
             <Button
                 android:id="@+id/bottomMoreButton"
@@ -491,7 +494,7 @@
                 android:gravity="center"
                 android:textColor="@color/ink"
                 android:textSize="10sp"
-                android:background="@drawable/bg_glass"/>
+                android:background="@drawable/bg_pill"/>
 
         </LinearLayout>
     </LinearLayout>
