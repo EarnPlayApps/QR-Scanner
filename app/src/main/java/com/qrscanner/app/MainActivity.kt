@@ -238,9 +238,14 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.bottomSettingsButton).text = if (languageMs) "Tetapan" else "Settings"
         findViewById<Button>(R.id.bottomMoreButton).text = if (languageMs) "Lainnya" else "More"
         findViewById<Button>(R.id.promoButton).contentDescription = if (languageMs) "Maklumat Pro" else "Pro information"
-        findViewById<Button>(R.id.flashButton).text = if (torchOn) "Flash ON" else "Flash"
+        findViewById<Button>(R.id.flashButton).text = if (torchOn) t("Flash ON", "Flash ON") else t("Lampu Suluh", "Flashlight")
         findViewById<Button>(R.id.galleryButton).text = if (languageMs) "Galeri" else "Gallery"
         findViewById<Button>(R.id.scanAgainButton).text = if (languageMs) "Imbas Lagi" else "Scan Again"
+        findViewById<TextView>(R.id.promoTitle).text = if (languageMs) "Naik taraf ke Pro" else "Upgrade to Pro"
+        findViewById<TextView>(R.id.promoSubtitle).text = if (languageMs) "Imbas tanpa had & tanpa iklan" else "Unlimited scans & no ads"
+        findViewById<Button>(R.id.zoomOneButton).text = "1x"
+        findViewById<Button>(R.id.zoomTwoButton).text = "2x"
+        findViewById<Button>(R.id.settingsButton).contentDescription = if (languageMs) "Menu tetapan" else "Settings menu"
         findViewById<TextView>(R.id.resultTitle).text = if (languageMs) "Hasil Scan" else "Scan Result"
         findViewById<TextView>(R.id.resultInfoTitle).text = if (languageMs) "Maklumat" else "Information"
         findViewById<Button>(R.id.openButton).text = if (languageMs) "Buka Link" else "Open Link"
@@ -965,7 +970,7 @@ class MainActivity : AppCompatActivity() {
         if (!c.cameraInfo.hasFlashUnit()) return Toast.makeText(this, t("Telefon ini tiada flashlight kamera.", "This phone has no camera flash."), Toast.LENGTH_SHORT).show()
         torchOn = !torchOn
         runCatching { c.cameraControl.enableTorch(torchOn) }
-        findViewById<Button>(R.id.flashButton).text = if (torchOn) "Flash ON" else "Flash"
+        findViewById<Button>(R.id.flashButton).text = if (torchOn) "Flash ON" else t("Lampu Suluh", "Flashlight")
     }
 
     private fun showQuickMenu() {
