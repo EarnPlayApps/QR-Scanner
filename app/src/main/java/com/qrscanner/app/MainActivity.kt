@@ -905,7 +905,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun contactInsertIntent(vcard: String): Intent {
-        fun field(key: String): String? = Regex("(?im)^\${key}(?:;[^:]*)?:(.*)$")
+        fun field(key: String): String? = Regex("(?im)^${Regex.escape(key)}(?:;[^:]*)?:(.*)$")
             .find(vcard)?.groupValues?.getOrNull(1)?.trim()
             ?.replace("\\n", " ")?.takeIf { it.isNotBlank() }
         return Intent(android.provider.ContactsContract.Intents.Insert.ACTION).apply {
@@ -918,7 +918,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun calendarInsertIntent(event: String): Intent {
-        fun field(key: String): String? = Regex("(?im)^\${key}(?:;[^:]*)?:(.*)$")
+        fun field(key: String): String? = Regex("(?im)^${Regex.escape(key)}(?:;[^:]*)?:(.*)$")
             .find(event)?.groupValues?.getOrNull(1)?.trim()?.takeIf { it.isNotBlank() }
         return Intent(Intent.ACTION_INSERT).apply {
             data = android.provider.CalendarContract.Events.CONTENT_URI
