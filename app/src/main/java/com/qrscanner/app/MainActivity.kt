@@ -230,42 +230,56 @@ class MainActivity : AppCompatActivity() {
     private fun t(ms: String, en: String): String = if (languageMs) ms else en
 
     private fun applyLanguage() {
-        findViewById<Button>(R.id.flashHeaderButton).text = if (languageMs) "BM" else "EN"
-        findViewById<Button>(R.id.startScanButton).text = if (languageMs) "Mula Scan" else "Start Scan"
-        findViewById<TextView>(R.id.cameraMessage).text = if (languageMs) "Halakan QR / barcode ke ruang ini" else "Point a QR / barcode into this area"
-        findViewById<Button>(R.id.bottomScanButton).text = if (languageMs) "Scan" else "Scan"
-        findViewById<Button>(R.id.bottomHistoryButton).text = if (languageMs) "Sejarah" else "History"
-        findViewById<Button>(R.id.bottomSettingsButton).text = if (languageMs) "Tetapan" else "Settings"
-        findViewById<Button>(R.id.bottomMoreButton).text = if (languageMs) "Lainnya" else "More"
-        findViewById<Button>(R.id.promoButton).contentDescription = if (languageMs) "Maklumat Pro" else "Pro information"
-        findViewById<Button>(R.id.flashButton).text = if (torchOn) t("Flash ON", "Flash ON") else t("Lampu Suluh", "Flashlight")
-        findViewById<Button>(R.id.galleryButton).text = if (languageMs) "Galeri" else "Gallery"
-        findViewById<Button>(R.id.scanAgainButton).text = if (languageMs) "Imbas Lagi" else "Scan Again"
-        findViewById<TextView>(R.id.promoTitle).text = if (languageMs) "Naik taraf ke Pro" else "Upgrade to Pro"
-        findViewById<TextView>(R.id.promoSubtitle).text = if (languageMs) "Imbas tanpa had & tanpa iklan" else "Unlimited scans & no ads"
-        findViewById<Button>(R.id.zoomOneButton).text = "1x"
-        findViewById<Button>(R.id.zoomTwoButton).text = "2x"
-        findViewById<Button>(R.id.settingsButton).contentDescription = if (languageMs) "Menu tetapan" else "Settings menu"
-        findViewById<TextView>(R.id.resultTitle).text = if (languageMs) "Hasil Scan" else "Scan Result"
-        findViewById<TextView>(R.id.resultInfoTitle).text = if (languageMs) "Maklumat" else "Information"
-        findViewById<Button>(R.id.openButton).text = if (languageMs) "Buka Link" else "Open Link"
-        findViewById<Button>(R.id.copyButton).text = if (languageMs) "Salin Kandungan" else "Copy Content"
-        findViewById<Button>(R.id.shareButton).text = if (languageMs) "Kongsi" else "Share"
-        findViewById<Button>(R.id.saveHistoryButton).text = if (languageMs) "Simpan ke Sejarah" else "Save to History"
-        findViewById<Button>(R.id.resultScanAgainButton).text = if (languageMs) "Scan Lagi" else "Scan Again"
-        findViewById<TextView>(R.id.welcomeSubtitle).text = if (languageMs) "Pengimbas QR & Barcode Pantas" else "Fast QR & Barcode Scanner"
-        findViewById<Button>(R.id.startScanButton).apply {
-            text = if (languageMs) "Mula Scan" else "Start Scan"
-            isAllCaps = false
+        // One global language pass for every fixed label in every screen.
+        fun label(id: Int, ms: String, en: String) {
+            findViewById<TextView>(id)?.text = t(ms, en)
         }
-        findViewById<TextView>(R.id.welcomeTagline).text = if (languageMs) "Imbas Dunia Dengan Lebih Bijak" else "Scan a Smarter World"
-        findViewById<TextView>(R.id.welcomeFeatureTitle).text = if (languageMs) "Satu imbasan, lebih banyak maklumat" else "One scan, more information"
-        findViewById<TextView>(R.id.welcomeFeatureDesc).text = if (languageMs) "Kenal pasti kandungan kod dengan lebih mudah" else "Understand scanned codes at a glance"
-        findViewById<TextView>(R.id.welcomeLinkLabel).text = if (languageMs) "Pautan" else "Links"
-        findViewById<TextView>(R.id.welcomePhoneLabel).text = if (languageMs) "Telefon" else "Phone"
-        findViewById<TextView>(R.id.welcomeProductLabel).text = if (languageMs) "Produk" else "Products"
-        findViewById<TextView>(R.id.welcomeFooter).text = if (languageMs) "Pantas  •  Mudah  •  Selamat" else "Fast  •  Simple  •  Secure"
-
+        fun button(id: Int, ms: String, en: String) {
+            findViewById<Button>(id)?.apply { text = t(ms, en); isAllCaps = false }
+        }
+        button(R.id.flashHeaderButton, "BM", "EN")
+        button(R.id.startScanButton, "Mula Imbas", "Start Scanning")
+        label(R.id.cameraMessage, "Letakkan QR atau barcode di dalam bingkai", "Place a QR code or barcode inside the frame")
+        button(R.id.bottomScanButton, "Imbas", "Scan")
+        button(R.id.bottomHistoryButton, "Sejarah", "History")
+        button(R.id.bottomSettingsButton, "Tetapan", "Settings")
+        button(R.id.bottomMoreButton, "Lain-lain", "More")
+        button(R.id.flashButton, if (torchOn) "Flash: Hidup" else "Lampu Suluh", if (torchOn) "Flash: On" else "Flashlight")
+        button(R.id.galleryButton, "Galeri", "Gallery")
+        button(R.id.scanAgainButton, "Imbas Sekarang", "Scan Now")
+        button(R.id.permissionButton, "Benarkan Kamera", "Allow Camera")
+        button(R.id.zoomOneButton, "1x", "1x")
+        button(R.id.zoomTwoButton, "2x", "2x")
+        button(R.id.promoButton, "›", "›")
+        label(R.id.promoTitle, "Naik Taraf ke Pro", "Upgrade to Pro")
+        label(R.id.promoSubtitle, "Imbas tanpa had, tanpa iklan", "Unlimited scans, no ads")
+        label(R.id.statusText, "Sedia untuk mengimbas", "Ready to scan")
+        label(R.id.welcomeSubtitle, "Pengimbas QR & Barcode Pantas", "Fast QR & Barcode Scanner")
+        label(R.id.welcomeTagline, "Imbas dengan lebih bijak", "Scan a Smarter World")
+        label(R.id.welcomeFeatureTitle, "Satu imbasan, lebih banyak maklumat", "One scan, more information")
+        label(R.id.welcomeFeatureDesc, "Kenal pasti kandungan kod dengan mudah", "Understand scanned codes at a glance")
+        label(R.id.welcomeLinkLabel, "Pautan", "Links")
+        label(R.id.welcomePhoneLabel, "Telefon", "Phone")
+        label(R.id.welcomeProductLabel, "Produk", "Products")
+        label(R.id.welcomeFooter, "Pantas  •  Mudah  •  Selamat", "Fast  •  Simple  •  Secure")
+        label(R.id.welcomeAdLabel, "Iklan", "Ad")
+        label(R.id.scannerAdLabel, "Iklan", "Ad")
+        label(R.id.resultAdLabel, "Iklan", "Ad")
+        label(R.id.resultTitle, "Hasil Imbasan", "Scan Result")
+        label(R.id.resultInfoTitle, "Maklumat Kod", "Code Information")
+        button(R.id.openButton, "Buka Pautan", "Open Link")
+        button(R.id.copyButton, "Salin", "Copy")
+        button(R.id.shareButton, "Kongsi", "Share")
+        button(R.id.saveHistoryButton, "Simpan ke Sejarah", "Save to History")
+        button(R.id.resultScanAgainButton, "Imbas Lagi", "Scan Again")
+        findViewById<Button>(R.id.settingsButton)?.contentDescription = t("Buka menu tetapan", "Open settings menu")
+        findViewById<Button>(R.id.promoButton)?.contentDescription = t("Maklumat dan naik taraf Pro", "Pro information and upgrade")
+        // Refresh content currently visible so switching language never leaves stale text.
+        if (::preview.isInitialized && findViewById<View>(R.id.resultScreen).visibility == View.VISIBLE && currentResultValue.isNotBlank()) {
+            val format = currentResultFormat
+            val value = currentResultValue
+            showResult(value, format)
+        }
     }
 
     private var introAdFlowStarted = false
