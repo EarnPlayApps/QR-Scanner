@@ -846,9 +846,12 @@ class MainActivity : AppCompatActivity() {
             isEmail -> t("Hantar e-mel", "Send email")
             isSms -> t("Hantar SMS", "Send SMS")
             lower.startsWith("geo:") -> t("Buka lokasi", "Open location")
+            lower.startsWith("wifi:") -> t("Salin maklumat Wi-Fi", "Copy Wi-Fi details")
+            isVcard -> t("Simpan kenalan", "Save contact")
+            isCalendar -> t("Tambah ke kalendar", "Add to calendar")
             else -> t("Tiada tindakan tersedia", "No action available")
         }
-        open.isEnabled = isWebUrl(value) || isPhone || isEmail || isSms || lower.startsWith("geo:")
+        open.isEnabled = isWebUrl(value) || isPhone || isEmail || isSms || lower.startsWith("geo:") || lower.startsWith("wifi:") || isVcard || isCalendar
         open.alpha = if (open.isEnabled) 1f else .45f
 
         open.setOnClickListener {
@@ -858,10 +861,18 @@ class MainActivity : AppCompatActivity() {
                 isEmail -> Intent(Intent.ACTION_SENDTO, Uri.parse(if (lower.startsWith("mailto:")) value else "mailto:$value"))
                 isSms -> Intent(Intent.ACTION_SENDTO, Uri.parse(value.replaceFirst(Regex("^sms:"), "smsto:")))
                 lower.startsWith("geo:") -> Intent(Intent.ACTION_VIEW, Uri.parse(value))
+                isVcard -> contactInsertIntent(value)
+                isCalendar -> calendarInsertIntent(value)
                 else -> null
             }
-            if (action != null) runCatching { startActivity(action) }
-                .onFailure { Toast.makeText(this, t("Tindakan tidak dapat dibuka.", "Could not open this action."), Toast.LENGTH_SHORT).show() }
+            if (lower.startsWith("wifi:")) {
+                runCatching {
+                    (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                        .setPrimaryClip(ClipData.newPlainText("Wi-Fi QR", value))
+                    Toast.makeText(this, t("Maklumat Wi-Fi disalin. Buka Tetapan Wi-Fi untuk sambung.", "Wi-Fi details copied. Open Wi-Fi Settings to connect."), Toast.LENGTH_LONG).show()
+                }
+            } else if (action != null) runCatching { startActivity(action) }
+                .onFailure { Toast.makeText(this, t("Tiada aplikasi sesuai atau tindakan tidak dapat dibuka.", "No compatible app found or action could not be opened."), Toast.LENGTH_SHORT).show() }
         }
 
         findViewById<Button>(R.id.copyButton).setOnClickListener {
@@ -891,6 +902,30 @@ class MainActivity : AppCompatActivity() {
                 }
             }, 350)
 
+    }
+
+    private fun contactInsertIntent(vcard: String): Intent {
+        fun field(key: String): String? = Regex("(?im)^\${key}(?:;[^:]*)?:(.*)$")
+            .find(vcard)?.groupValues?.getOrNull(1)?.trim()
+            ?.replace("\\n", " ")?.takeIf { it.isNotBlank() }
+        return Intent(android.provider.ContactsContract.Intents.Insert.ACTION).apply {
+            type = android.provider.ContactsContract.RawContacts.CONTENT_TYPE
+            field("FN")?.let { putExtra(android.provider.ContactsContract.Intents.Insert.NAME, it) }
+            field("N")?.let { if (!hasExtra(android.provider.ContactsContract.Intents.Insert.NAME)) putExtra(android.provider.ContactsContract.Intents.Insert.NAME, it.replace(";", " ").trim()) }
+            field("TEL")?.let { putExtra(android.provider.ContactsContract.Intents.Insert.PHONE, it) }
+            field("EMAIL")?.let { putExtra(android.provider.ContactsContract.Intents.Insert.EMAIL, it) }
+        }
+    }
+
+    private fun calendarInsertIntent(event: String): Intent {
+        fun field(key: String): String? = Regex("(?im)^\${key}(?:;[^:]*)?:(.*)$")
+            .find(event)?.groupValues?.getOrNull(1)?.trim()?.takeIf { it.isNotBlank() }
+        return Intent(Intent.ACTION_INSERT).apply {
+            data = android.provider.CalendarContract.Events.CONTENT_URI
+            field("SUMMARY")?.let { putExtra(android.provider.CalendarContract.Events.TITLE, it) }
+            field("DESCRIPTION")?.let { putExtra(android.provider.CalendarContract.Events.DESCRIPTION, it) }
+            field("LOCATION")?.let { putExtra(android.provider.CalendarContract.Events.EVENT_LOCATION, it) }
+        }
     }
 
     private fun maybeShowInterstitial() {
