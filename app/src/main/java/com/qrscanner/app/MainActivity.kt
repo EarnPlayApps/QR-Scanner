@@ -1391,10 +1391,10 @@ class MainActivity : AppCompatActivity() {
         heading(t("Pelan & perbezaan", "Plans & benefits"), 16f)
         val isMalaysia = Locale.getDefault().country.equals("MY", ignoreCase = true)
         val plans = listOf(
-            Triple(t("Mingguan", "Weekly"), "RM3.90", t("Cuba ciri Pro untuk tempoh singkat", "Try Pro features for a short period")),
-            Triple(t("Bulanan", "Monthly"), "RM9.90", t("Sesuai untuk penggunaan berkala", "For regular everyday use")),
-            Triple(t("Tahunan", "Yearly"), "RM59.90", t("Nilai terbaik untuk pengguna aktif", "Best value for frequent users")),
-            Triple("Lifetime", "RM129.90", t("Bayar sekali, akses seumur hidup", "One payment, lifetime access"))
+            Triple(t("Mingguan", "Weekly"), "RM2.90", t("Akses Pro selama 7 hari", "7 days of Pro access")),
+            Triple(t("Bulanan", "Monthly"), "RM4.90", t("Akses Pro selama sebulan", "One month of Pro access")),
+            Triple(t("Tahunan", "Yearly"), "RM29.90", t("Jimat berbanding bayaran bulanan", "Save compared with monthly billing")),
+            Triple("Lifetime", "RM59.90", t("Bayar sekali, akses seumur hidup", "One payment, lifetime access"))
         )
         plans.forEachIndexed { index, plan ->
             val name = plan.first
@@ -1420,13 +1420,13 @@ class MainActivity : AppCompatActivity() {
                 background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_icon_soft)
             })
             card.addView(TextView(this).apply {
-                text = if (index == 2) "$name  •  " + t("Paling berbaloi", "Best value") else name
+                text = if (index == 2) "$name  •  " + t("Paling berbaloi", "Best value") else if (index == 3) "$name  •  " + t("Harga pelancaran", "Launch offer") else name
                 textSize = 14f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             })
             card.addView(TextView(this).apply {
-                text = if (isMalaysia) localPrice else t("Harga tempatan belum tersedia", "Local price not available yet")
+                text = if (isMalaysia) (if (index == 3) "RM39.90" else localPrice) else t("Harga tempatan ditetapkan melalui Google Play", "Local pricing is set through Google Play")
                 textSize = 19f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.orange_dark))
@@ -1879,6 +1879,18 @@ class MainActivity : AppCompatActivity() {
         addSwitch(t("Scan semula automatik", "Auto rescan"), autoScanEnabled) { autoScanEnabled = it }
         addSwitch(t("Simpan sejarah scan", "Save scan history"), saveHistoryEnabled) { saveHistoryEnabled = it }
 
+        box.addView(Button(this).apply {
+            text = t("Tema Warna  •  Oren (Free)", "Color Theme  •  Orange (Free)")
+            setVectorIcon(this, R.drawable.ic_info)
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            isAllCaps = false
+            minHeight = 52
+            setPadding(16, 8, 16, 8)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 52).apply { setMargins(0, 8, 0, 8) }
+            setOnClickListener { showThemeOptions() }
+        })
+
         val cameraButton = Button(this).apply {
             text = if (useFrontCamera) t("Kamera: Depan", "Camera: Front") else t("Kamera: Belakang", "Camera: Rear")
             setVectorIcon(this, R.drawable.ic_camera)
@@ -1977,6 +1989,36 @@ class MainActivity : AppCompatActivity() {
         settingsDialog.show()
         applyDialogActionIcons(settingsDialog)
         settingsDialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    private fun showThemeOptions() {
+        val choices = arrayOf(
+            "Oren + Putih  •  Free",
+            "Merah + Putih  •  PRO",
+            "Ungu + Putih  •  PRO",
+            "Hijau + Putih  •  PRO",
+            "Biru + Putih  •  PRO"
+        )
+        AlertDialog.Builder(this)
+            .setTitle(t("Pilih Tema Warna", "Choose Color Theme"))
+            .setSingleChoiceItems(choices, 0) { dialog, which ->
+                dialog.dismiss()
+                if (which == 0) {
+                    Toast.makeText(this, t("Tema Oren sedang digunakan.", "Orange theme is active."), Toast.LENGTH_SHORT).show()
+                } else {
+                    AlertDialog.Builder(this)
+                        .setTitle(t("Tema PRO dikunci", "PRO theme locked"))
+                        .setMessage(t(
+                            "Tema merah, ungu, hijau dan biru ialah ciri PRO. Pembelian dalam aplikasi belum diaktifkan lagi.",
+                            "Red, purple, green and blue themes are PRO features. In-app purchases are not enabled yet."
+                        ))
+                        .setPositiveButton(t("Lihat Pelan PRO", "View PRO Plans")) { _, _ -> showProPage() }
+                        .setNegativeButton(t("Batal", "Cancel"), null)
+                        .show().also { applyDialogActionIcons(it) }
+                }
+            }
+            .setNegativeButton(t("Tutup", "Close"), null)
+            .show().also { applyDialogActionIcons(it) }
     }
 
     private fun showPrivacyPolicy() {
