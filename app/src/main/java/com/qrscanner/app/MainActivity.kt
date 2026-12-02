@@ -28,6 +28,10 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.gms.ads.appopen.AppOpenAd
+import com.google.android.gms.ads.appopen.AppOpenAdLoadCallback
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdView
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
@@ -42,6 +46,11 @@ class MainActivity : AppCompatActivity() {
     private var activeCamera: androidx.camera.core.Camera? = null
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
+    private var nativeAd: NativeAd? = null
+    private var appOpenAd: AppOpenAd? = null
+    private var appOpenCount = 0
+    private var lastAppOpenAt = 0L
+    private var firstResume = true
     private var scans = 0
     private var handling = false
     private var torch = false
@@ -57,6 +66,8 @@ class MainActivity : AppCompatActivity() {
         MobileAds.initialize(this) {}
         loadInterstitial()
         loadRewarded()
+        loadNativeAd()
+        loadAppOpenAd()
         showHome()
     }
 
@@ -77,7 +88,13 @@ class MainActivity : AppCompatActivity() {
     private fun base(title: String) {
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(18), dp(20), dp(12)); setBackgroundColor(BG) }
         setContentView(root)
-        root.addView(text("QR SCANNER", 12f, ORANGE, true))
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        brand.addView(ImageView(this).apply { setImageResource(R.drawable.ic_qr_logo); contentDescription = "QR Scanner logo" }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0) }
+        brandText.addView(text("QR SCANNER", 16f, INK, true))
+        brandText.addView(text("MULTI FUNGSI", 10f, ORANGE, true))
+        brand.addView(brandText)
+        root.addView(brand)
         root.addView(text(title, 27f, INK, true).apply { setPadding(0, dp(5), 0, dp(14)) })
     }
     private fun showHome() {
@@ -90,6 +107,7 @@ class MainActivity : AppCompatActivity() {
         card.addView(button(if (isMalay()) "Sejarah Imbasan" else "Scan History") { showHistory() })
         card.addView(button(if (isMalay()) "Tetapan" else "Settings") { showSettings() })
         root.addView(card, LinearLayout.LayoutParams(-1, -2))\n        root.addView(text(if (isMalay()) "Semua fungsi dalam satu aplikasi" else "Everything you need in one scanner", 12f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) })
+        addNativeAd(root)
         addBanner()
     }
     private fun panel() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18)); background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(22).toFloat(); setStroke(dp(1), 0xFFFFE2D0.toInt()) }; elevation = dp(3).toFloat() }
@@ -99,7 +117,13 @@ class MainActivity : AppCompatActivity() {
         }
         val launch = { showScanner() }
         if (!isPro() && scans > 0 && scans % 5 == 0 && interstitial != null) {
-            interstitial?.show(this); interstitial = null; loadInterstitial(); launch()
+            val ad = interstitial
+            interstitial = null
+            ad?.fullScreenContentCallback = object : FullScreenContentCallback() {
+                override fun onAdDismissedFullScreenContent() { loadInterstitial(); launch() }
+                override fun onAdFailedToShowFullScreenContent(error: AdError) { loadInterstitial(); launch() }
+            }
+            ad?.show(this) ?: launch()
         } else launch()
     }
     private fun showScanner() {
@@ -219,6 +243,50 @@ class MainActivity : AppCompatActivity() {
             override fun onAdLoaded(ad: InterstitialAd) { interstitial = ad }
         })
     }
+    private fun loadNativeAd() {
+        if (isPro()) return
+        NativeAd.load(this, AdsConfig.NATIVE, AdRequest.Builder().build(), object : com.google.android.gms.ads.nativead.NativeAd.OnNativeAdLoadedListener {
+            override fun onNativeAdLoaded(ad: NativeAd) { nativeAd?.destroy(); nativeAd = ad }
+        })
+    }
+    private fun addNativeAd(parent: LinearLayout) {
+        if (isPro()) return
+        val ad = nativeAd ?: return
+        val view = NativeAdView(this)
+        val card = panel()
+        val headline = text(ad.headline ?: "Cadangan untuk anda", 15f, INK, true)
+        val body = text(ad.body.orEmpty(), 12f, MUTED)
+        val cta = button(ad.callToAction ?: "Ketahui lanjut") {}
+        card.addView(text("IKLAN PILIHAN", 10f, ORANGE, true))
+        card.addView(headline); card.addView(body); card.addView(cta)
+        view.addView(card)
+        view.headlineView = headline; view.bodyView = body; view.callToActionView = cta
+        view.setNativeAd(ad)
+        parent.addView(view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        nativeAd = null
+        loadNativeAd()
+    }
+    private fun loadAppOpenAd() {
+        if (isPro()) return
+        AppOpenAd.load(this, AdsConfig.APP_OPEN, AdRequest.Builder().build(),
+            AppOpenAd.APP_OPEN_AD_ORIENTATION_PORTRAIT, object : AppOpenAdLoadCallback() {
+                override fun onAdLoaded(ad: AppOpenAd) { appOpenAd = ad }
+            })
+    }
+    private fun showAppOpenIfReady() {
+        if (isPro() || firstResume) { firstResume = false; return }
+        val now = System.currentTimeMillis()
+        if (appOpenCount >= 3 || now - lastAppOpenAt < 30_000L) return
+        val ad = appOpenAd ?: run { loadAppOpenAd(); return }
+        appOpenAd = null
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() { loadAppOpenAd() }
+            override fun onAdFailedToShowFullScreenContent(error: AdError) { loadAppOpenAd() }
+        }
+        lastAppOpenAt = now; appOpenCount++
+        ad.show(this)
+    }
+    override fun onResume() { super.onResume(); showAppOpenIfReady() }
     private fun loadRewarded() {
         if (isPro()) return
         RewardedAd.load(this, AdsConfig.REWARDED, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
@@ -232,7 +300,7 @@ class MainActivity : AppCompatActivity() {
     private fun isMalay() = !prefs.getBoolean("english", false)
     private fun isPro() = prefs.getBoolean("pro_entitled", false)
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-    override fun onDestroy() { cameraProvider?.unbindAll(); executor.shutdown(); super.onDestroy() }
+    override fun onDestroy() { cameraProvider?.unbindAll(); nativeAd?.destroy(); executor.shutdown(); super.onDestroy() }
 
     companion object {
         private const val ORANGE = 0xFFF07824.toInt()
