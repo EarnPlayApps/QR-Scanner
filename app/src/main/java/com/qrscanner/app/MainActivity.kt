@@ -1370,7 +1370,7 @@ class MainActivity : AppCompatActivity() {
         fun shareQr() {
             val bitmap = qrBitmap ?: return
             runCatching {
-                val file = File(cacheDir, "qr-generator-share.png")
+                val file = File(cacheDir, "qr-generator-share-${System.currentTimeMillis()}.png")
                 FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 val uri = FileProvider.getUriForFile(this, packageName + ".fileprovider", file)
                 val send = Intent(Intent.ACTION_SEND).apply {
@@ -1381,13 +1381,40 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent.createChooser(send, t("Kongsi QR", "Share QR")))
             }.onFailure { Toast.makeText(this, t("Tidak dapat berkongsi QR.", "Unable to share QR."), Toast.LENGTH_LONG).show() }
         }
+        fun saveQrToGallery() {
+            val bitmap = qrBitmap ?: return
+            runCatching {
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "QR-${System.currentTimeMillis()}.png")
+                    put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                    put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/QR Scanner")
+                    put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
+                }
+                val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                    ?: error("Unable to create image")
+                contentResolver.openOutputStream(uri)?.use { output ->
+                    if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) error("Unable to encode image")
+                } ?: error("Unable to open image output")
+                values.clear()
+                values.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0)
+                contentResolver.update(uri, values, null, null)
+                Toast.makeText(this, t("QR disimpan dalam Galeri > Pictures/QR Scanner.", "QR saved to Gallery > Pictures/QR Scanner."), Toast.LENGTH_LONG).show()
+            }.onFailure { Toast.makeText(this, t("Gagal menyimpan QR ke galeri.", "Could not save QR to gallery."), Toast.LENGTH_LONG).show() }
+        }
         actions.addView(Button(this).apply {
-            text = t("Simpan / Kongsi", "Save / Share")
+            text = t("Simpan ke Galeri", "Save to Gallery")
+            isAllCaps = false
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+            setOnClickListener { saveQrToGallery() }
+        }, LinearLayout.LayoutParams(0, 48, 1f).apply { setMargins(4, 4, 4, 4) })
+        actions.addView(Button(this).apply {
+            text = t("Kongsi", "Share")
             isAllCaps = false
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setOnClickListener { shareQr() }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 48))
+        }, LinearLayout.LayoutParams(0, 48, 1f).apply { setMargins(4, 4, 4, 4) })
         generate.setOnClickListener {
             val i = spinner.selectedItemPosition
             val payload = when (i) {
