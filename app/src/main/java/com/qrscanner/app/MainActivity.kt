@@ -107,6 +107,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingRewardedShow = false
     private var nativeAdLoaded = false
     private var scannerBannerLoaded = false
+    private var welcomeBannerLoaded = false
     private var resultBannerLoaded = false
     private var freeScanCredits = 0
     private var firstLaunch = true
@@ -520,6 +521,7 @@ class MainActivity : AppCompatActivity() {
         val scannerBanner = findViewById<AdView>(R.id.bannerAd)
         welcomeBanner.adListener = object : AdListener() {
             override fun onAdLoaded() {
+                welcomeBannerLoaded = true
                 android.util.Log.i("QRScannerAds", "Welcome banner loaded successfully")
                 val visible = findViewById<View>(R.id.welcomeScreen).visibility == View.VISIBLE
                 welcomeBanner.visibility = if (visible) View.VISIBLE else View.GONE
@@ -527,6 +529,7 @@ class MainActivity : AppCompatActivity() {
                 findViewById<View>(R.id.welcomeScreen).setPadding(0, 0, 0, if (visible) (90 * resources.displayMetrics.density).toInt() else (12 * resources.displayMetrics.density).toInt())
             }
             override fun onAdFailedToLoad(error: LoadAdError) {
+                welcomeBannerLoaded = false
                 welcomeBanner.visibility = View.GONE
                 findViewById<View>(R.id.welcomeAdLabel).visibility = View.GONE
                 findViewById<View>(R.id.welcomeScreen).setPadding(0, 0, 0, (12 * resources.displayMetrics.density).toInt())
@@ -749,7 +752,7 @@ class MainActivity : AppCompatActivity() {
                             }
                             locked = true
                             val value = candidate.rawValue.orEmpty()
-                            val format = formatName(first.format)
+                            val format = formatName(candidate.format)
                             if (isFinishing || isDestroyed) {
                                 locked = false
                                 return@addOnSuccessListener
