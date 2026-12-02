@@ -225,6 +225,21 @@ class MainActivity : AppCompatActivity() {
 
     // Apply vector icons only to programmatically-created buttons. XML buttons keep
     // their own drawableStart/drawableTop so icons never overlap their labels.
+    private fun applyDialogActionIcons(dialog: AlertDialog) {
+        val iconSize = (18 * resources.displayMetrics.density).toInt()
+        fun apply(button: Button?, drawableId: Int) {
+            button ?: return
+            val icon = ContextCompat.getDrawable(this, drawableId)?.mutate() ?: return
+            icon.setBounds(0, 0, iconSize, iconSize)
+            button.setCompoundDrawablesRelative(icon, null, null, null)
+            button.compoundDrawablePadding = (8 * resources.displayMetrics.density).toInt()
+            button.gravity = android.view.Gravity.CENTER
+        }
+        apply(dialog.getButton(AlertDialog.BUTTON_POSITIVE), R.drawable.ic_info)
+        apply(dialog.getButton(AlertDialog.BUTTON_NEGATIVE), R.drawable.ic_back)
+        apply(dialog.getButton(AlertDialog.BUTTON_NEUTRAL), R.drawable.ic_more)
+    }
+
     private fun setVectorIcon(button: Button, drawableId: Int) {
         val icon = ContextCompat.getDrawable(this, drawableId)?.mutate() ?: return
         val size = (18 * resources.displayMetrics.density).toInt()
@@ -1271,6 +1286,7 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton(t("Tutup", "Close"), null)
             .create()
         dialog.show()
+        applyDialogActionIcons(dialog)
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
@@ -1298,14 +1314,14 @@ class MainActivity : AppCompatActivity() {
                                 if (scanningStarted && ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startCamera()
                                 dialog.dismiss()
                             }
-                            .setNegativeButton(t("Batal", "Cancel"), null).show()
+                            .setNegativeButton(t("Batal", "Cancel"), null).show().also { applyDialogActionIcons(it) }
                     }
                     3 -> showRewardedAd()
                     4 -> { maybeShowInterstitial(); beginScanning() }
                 }
             }
             .setNegativeButton(t("Tutup", "Close"), null)
-            .show()
+            .show().also { applyDialogActionIcons(it) }
     }
 
     private fun showProPage() {
@@ -1422,7 +1438,7 @@ class MainActivity : AppCompatActivity() {
                             "These are proposed prices. Real payments require subscription and one-time products to be configured in Google Play Console and connected to the app. You will not be charged now."
                         ))
                         .setPositiveButton(t("Faham", "Got it"), null)
-                        .show()
+                        .show().also { applyDialogActionIcons(it) }.also { applyDialogActionIcons(it) }
                 }
             })
             panel.addView(card)
@@ -1457,6 +1473,7 @@ class MainActivity : AppCompatActivity() {
             .setNeutralButton(t("Ganjaran • langkau 1 iklan", "Reward • skip 1 interstitial")) { _, _ -> showRewardedAd() }
             .create()
         dialog.show()
+        applyDialogActionIcons(dialog)
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
@@ -1703,6 +1720,7 @@ class MainActivity : AppCompatActivity() {
             .setNegativeButton(t("Tutup", "Close"), null)
             .create()
         dialog.show()
+        applyDialogActionIcons(dialog)
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
@@ -1711,7 +1729,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle(t("Tentang QR Scanner", "About QR Scanner"))
             .setMessage("QR Scanner\\nEarnPlayApps\\n\\n" + t("Pengimbas QR dan barcode untuk kegunaan harian.", "A QR and barcode scanner for everyday use."))
             .setPositiveButton("OK", null)
-            .show()
+            .show().also { applyDialogActionIcons(it) }
     }
 
     private fun showHistory() {
@@ -1790,10 +1808,11 @@ class MainActivity : AppCompatActivity() {
                         history.clear()
                         saveHistoryToPrefs()
                         Toast.makeText(this, t("Sejarah dipadam.", "History cleared."), Toast.LENGTH_SHORT).show()
-                    }.show()
+                    }.show().also { applyDialogActionIcons(it) }
             }
             .create()
         dialog.show()
+        applyDialogActionIcons(dialog)
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
@@ -1867,7 +1886,7 @@ class MainActivity : AppCompatActivity() {
                         dialog.dismiss()
                     }
                     .setNegativeButton(t("Batal", "Cancel"), null)
-                    .show()
+                    .show().also { applyDialogActionIcons(it) }
             }
         }
         val cameraSpace = Space(this).apply {
@@ -1936,6 +1955,7 @@ class MainActivity : AppCompatActivity() {
             .setNeutralButton(t("Privasi & Tentang", "Privacy & About")) { _, _ -> showPrivacyPolicy() }
             .create()
         settingsDialog.show()
+        applyDialogActionIcons(settingsDialog)
         settingsDialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     }
 
@@ -1972,7 +1992,7 @@ class MainActivity : AppCompatActivity() {
                 .setTitle(t("Privasi iklan", "Ad privacy"))
                 .setMessage(t("Google tidak memerlukan borang pilihan privasi tambahan pada masa ini. Tetapan iklan mungkin masih boleh diurus melalui tetapan Google pada peranti anda.", "Google does not currently require an additional privacy-options form for this app. You may still manage ad settings through Google settings on your device."))
                 .setPositiveButton("OK", null)
-                .show()
+                .show().also { applyDialogActionIcons(it) }
         }
     }
 
