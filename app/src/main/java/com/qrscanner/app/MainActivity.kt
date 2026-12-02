@@ -1218,53 +1218,69 @@ class MainActivity : AppCompatActivity() {
             setPadding(20, 18, 20, 18)
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_aurora)
         }
+
         panel.addView(TextView(this).apply {
-            text = "PREMIUM"
+            text = "✦  QR SCANNER PRO"
             textSize = 12f
-            letterSpacing = 0.28f
+            letterSpacing = 0.22f
             gravity = android.view.Gravity.CENTER
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.orange))
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.orange_dark))
             setPadding(0, 10, 0, 6)
         })
         panel.addView(TextView(this).apply {
-            text = "QR Scanner Pro"
-            textSize = 27f
+            text = t("Pengalaman imbasan premium", "A premium scanning experience")
+            textSize = 23f
             gravity = android.view.Gravity.CENTER
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
-            setPadding(0, 2, 0, 18)
+            setPadding(0, 2, 0, 16)
         })
+
         val benefits = listOf(
-            t("✓  Imbas tanpa had", "✓  Unlimited scans"),
-            t("✓  Tiada iklan", "✓  No ads"),
-            t("✓  Sejarah imbasan tanpa had", "✓  Unlimited scan history"),
-            t("✓  Buka pautan dengan pantas", "✓  Quick link actions"),
-            t("✓  Ciri eksklusif akan datang", "✓  Exclusive features coming soon")
+            t("Imbasan tanpa had", "Unlimited scans"),
+            t("Pengalaman tanpa iklan", "Ad-free experience"),
+            t("Sejarah imbasan tanpa had", "Unlimited scan history"),
+            t("Akses ciri premium", "Access to premium features")
         )
         benefits.forEach { value ->
             panel.addView(TextView(this).apply {
-                text = value
+                text = "✧   $value"
                 textSize = 15f
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
                 background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
                 setPadding(16, 14, 16, 14)
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 5, 0, 5) }
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(0, 5, 0, 5) }
             })
         }
+
         panel.addView(TextView(this).apply {
-            text = t("Pelan Pro akan dibuka apabila pembayaran rasmi tersedia.", "Pro plans will be available when official payment is ready.")
-            textSize = 12f
+            text = t(
+                "Langganan Pro belum dibuka. Harga dan pilihan bulanan/tahunan akan dipaparkan di sini selepas pembayaran Google Play disediakan. Tiada caj dibuat sekarang.",
+                "Pro subscriptions are not open yet. Monthly/yearly plans and prices will appear here after Google Play billing is configured. You will not be charged now."
+            )
+            textSize = 13f
             gravity = android.view.Gravity.CENTER
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
-            setPadding(8, 18, 8, 12)
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_card)
+            setPadding(16, 16, 16, 16)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 14, 0, 8) }
         })
+
         val scroll = ScrollView(this).apply { addView(panel) }
         val dialog = AlertDialog.Builder(this)
-            .setTitle(t("QR Scanner Pro", "QR Scanner Pro"))
+            .setTitle("QR Scanner Pro")
             .setView(scroll)
-            .setPositiveButton(t("Tonton Iklan • +1 Scan", "Watch Ad • +1 Scan")) { _, _ -> showRewardedAd() }
-            .setNegativeButton(t("Kembali", "Back"), null)
+            .setPositiveButton(t("Tutup", "Close"), null)
+            .setNeutralButton(t("Iklan ganjaran • +1 imbasan", "Rewarded ad • +1 scan")) { _, _ ->
+                showRewardedAd()
+            }
             .create()
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
