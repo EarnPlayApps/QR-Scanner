@@ -223,6 +223,17 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    // Apply vector icons only to programmatically-created buttons. XML buttons keep
+    // their own drawableStart/drawableTop so icons never overlap their labels.
+    private fun setVectorIcon(button: Button, drawableId: Int) {
+        val icon = ContextCompat.getDrawable(this, drawableId)?.mutate() ?: return
+        val size = (18 * resources.displayMetrics.density).toInt()
+        icon.setBounds(0, 0, size, size)
+        button.compoundDrawablePadding = (9 * resources.displayMetrics.density).toInt()
+        button.setCompoundDrawablesRelative(icon, null, null, null)
+        button.gravity = android.view.Gravity.CENTER_VERTICAL
+    }
+
     private fun showWelcomeScreen() {
         provider?.unbindAll()
         provider = null
@@ -1400,6 +1411,7 @@ class MainActivity : AppCompatActivity() {
             card.addView(Button(this).apply {
                 text = t("Pilih pelan", "Choose plan")
                 isAllCaps = false
+                setVectorIcon(this, R.drawable.ic_crown)
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
                 background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
                 setOnClickListener {
@@ -1433,6 +1445,7 @@ class MainActivity : AppCompatActivity() {
         panel.addView(Button(this).apply {
             text = t("Buka QR Generator (pratonton)", "Open QR Generator (preview)")
             isAllCaps = false
+            setVectorIcon(this, R.drawable.ic_qr_small)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setOnClickListener { showQrGenerator() }
@@ -1558,6 +1571,7 @@ class MainActivity : AppCompatActivity() {
         val generate = Button(this).apply {
             text = t("Jana QR", "Generate QR")
             isAllCaps = false
+            setVectorIcon(this, R.drawable.ic_qr_small)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
         }
@@ -1605,6 +1619,7 @@ class MainActivity : AppCompatActivity() {
         actions.addView(Button(this).apply {
             text = t("Simpan ke Galeri", "Save to Gallery")
             isAllCaps = false
+            setVectorIcon(this, R.drawable.ic_gallery)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setOnClickListener { saveQrToGallery() }
@@ -1612,6 +1627,7 @@ class MainActivity : AppCompatActivity() {
         actions.addView(Button(this).apply {
             text = t("Kongsi", "Share")
             isAllCaps = false
+            setVectorIcon(this, R.drawable.ic_share)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setOnClickListener { shareQr() }
@@ -1803,7 +1819,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         val languageButton = Button(this).apply {
-            text = if (languageMs) "◎  Bahasa / Language     BM" else "◎  Language / Bahasa     EN"
+            text = if (languageMs) "Bahasa / Language     BM" else "Language / Bahasa     EN"
+            setVectorIcon(this, R.drawable.ic_language)
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             isAllCaps = false
@@ -1825,6 +1842,7 @@ class MainActivity : AppCompatActivity() {
 
         val cameraButton = Button(this).apply {
             text = if (useFrontCamera) t("Kamera: Depan", "Camera: Front") else t("Kamera: Belakang", "Camera: Rear")
+            setVectorIcon(this, R.drawable.ic_camera)
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             isAllCaps = false
@@ -1863,6 +1881,7 @@ class MainActivity : AppCompatActivity() {
 
         val historyButton = Button(this).apply {
             text = t("Padam Semua Sejarah", "Clear All History")
+            setVectorIcon(this, R.drawable.ic_clock)
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             isAllCaps = false
@@ -1889,6 +1908,7 @@ class MainActivity : AppCompatActivity() {
 
         val adPrivacyButton = Button(this).apply {
             text = t("Pilihan Privasi Iklan", "Ad Privacy Options")
+            setVectorIcon(this, R.drawable.ic_info)
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             isAllCaps = false
