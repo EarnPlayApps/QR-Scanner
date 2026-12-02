@@ -140,7 +140,7 @@ class MainActivity : AppCompatActivity() {
             isFillViewport = true
             clipToPadding = false
             setPadding(0, 0, 0, dp(18))
-            addView(root, ScrollView.LayoutParams(-1, -2))
+            addView(root, FrameLayout.LayoutParams(-1, -2))
         }
         setContentView(scroll)
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
