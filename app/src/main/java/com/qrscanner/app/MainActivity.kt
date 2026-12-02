@@ -794,6 +794,7 @@ class MainActivity : AppCompatActivity() {
         val country: String? get() = fields["58"]?.trim()
         val currency: String? get() = fields["53"]?.trim()
         val amount: String? get() = fields["54"]?.trim()?.takeIf { it.isNotBlank() }
+        val currencyLabel: String? get() = when (currency) { "458" -> "MYR"; else -> currency }
         val isMalaysiaPaymentQr: Boolean
             get() = country.equals("MY", true) && currency == "458" &&
                 merchantName != null && merchantAccount.isNotBlank()
@@ -893,7 +894,7 @@ class MainActivity : AppCompatActivity() {
         resultText.text = if (isDuitNow || isMalaysiaPaymentQr) {
             buildString {
                 append(emvQr?.merchantName ?: t("Nama peniaga tidak tersedia", "Merchant name unavailable"))
-                emvQr?.amount?.let { append("\\n").append(t("Amaun: ", "Amount: ")).append(it).append(" ").append(emvQr.currency ?: "") }
+                emvQr?.amount?.let { append("\\n").append(t("Amaun: ", "Amount: ")).append(it).append(" ").append(emvQr.currencyLabel ?: "") }
                 emvQr?.merchantCity?.let { append("\\n").append(it) }
             }
         } else value
