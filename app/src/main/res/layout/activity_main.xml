@@ -134,11 +134,10 @@
             android:elevation="5dp"
             android:background="@drawable/bg_primary"
             android:drawableStart="@drawable/ic_scan"
-            android:drawableTint="#FFFFFFFF"
             android:drawablePadding="10dp"
             android:gravity="center"
             android:text="Mula Scan"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/ink"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textAllCaps="false"
@@ -198,7 +197,6 @@
                         android:layout_height="34dp"
                         android:padding="7dp"
                         android:src="@drawable/ic_link"
-                        android:tint="@color/orange_dark"
                         android:background="@drawable/bg_icon_soft"
                         android:contentDescription="Pautan"/>
                     <TextView
@@ -223,7 +221,6 @@
                         android:layout_height="34dp"
                         android:padding="7dp"
                         android:src="@drawable/ic_phone"
-                        android:tint="@color/orange_dark"
                         android:background="@drawable/bg_icon_soft"
                         android:contentDescription="Telefon"/>
                     <TextView
@@ -248,7 +245,6 @@
                         android:layout_height="34dp"
                         android:padding="7dp"
                         android:src="@drawable/ic_barcode"
-                        android:tint="@color/orange_dark"
                         android:background="@drawable/bg_icon_soft"
                         android:contentDescription="Barcode produk"/>
                     <TextView
@@ -280,7 +276,7 @@
 
 
 
-    <TextView android:id="@+id/welcomeAdLabel" android:layout_width="wrap_content" android:layout_height="24dp" android:layout_gravity="bottom|end" android:layout_marginEnd="8dp" android:layout_marginBottom="58dp" android:drawableStart="@drawable/ic_ad" android:drawableTint="@color/orange" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="Iklan / Ad" android:textColor="#8D672F" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
+    <TextView android:id="@+id/welcomeAdLabel" android:layout_width="wrap_content" android:layout_height="24dp" android:layout_gravity="bottom|end" android:layout_marginEnd="8dp" android:layout_marginBottom="58dp" android:drawableStart="@drawable/ic_ad" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="Iklan / Ad" android:textColor="#8D672F" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
 
     <!-- Welcome banner: shown only on launch screen. -->
     <com.google.android.gms.ads.AdView
@@ -321,7 +317,6 @@
                 android:minHeight="0dp"
                 android:text=""
                 android:drawableTop="@drawable/ic_menu"
-                android:drawableTint="#8D672F"
                 android:gravity="center"
                 android:padding="9dp"
                 android:contentDescription="Menu"
@@ -437,7 +432,7 @@
                     android:textAllCaps="false"
                     android:textColor="#25283A"
                     android:textStyle="bold"
-                    android:background="@drawable/bg_control"
+                    android:background="@drawable/bg_zoom"
                     android:backgroundTint="@null"/>
                 <Button
                     android:id="@+id/zoomTwoButton"
@@ -540,7 +535,6 @@
                 android:layout_height="34dp"
                 android:padding="5dp"
                 android:src="@drawable/ic_crown"
-                android:tint="#8D672F"
                 android:contentDescription="Pro"/>
             <LinearLayout
                 android:layout_width="0dp"
@@ -599,7 +593,6 @@
             android:visibility="gone"
             android:text="Allow Camera"
             android:drawableStart="@drawable/ic_scan"
-            android:drawableTint="#8D672F"
             android:drawablePadding="8dp"
             android:textColor="#25283A"
             android:textSize="14sp"
@@ -616,7 +609,6 @@
             android:layout_height="22dp"
             android:layout_gravity="end"
             android:drawableStart="@drawable/ic_ad"
-            android:drawableTint="@color/orange"
             android:drawablePadding="4dp"
             android:gravity="center"
             android:paddingStart="7dp"
@@ -645,17 +637,17 @@
             android:layout_height="72dp"
             android:paddingStart="7dp"
             android:paddingEnd="7dp"
-            android:background="@drawable/bg_card"
+            android:background="@drawable/bg_bottom_nav"
             android:gravity="center"
             android:orientation="horizontal"
-            android:elevation="8dp">
+            android:elevation="5dp">
             <Button
                 android:id="@+id/bottomScanButton"
                 style="@style/BottomNavButton"
                 android:text="Scan"
                 android:drawableTop="@drawable/ic_scan"
                 android:textColor="#25283A"
-                android:background="@android:color/transparent"
+                android:background="@drawable/bg_nav_button"
                 android:backgroundTint="@null"/>
             <Button
                 android:id="@+id/bottomHistoryButton"
@@ -766,7 +758,6 @@
                     android:layout_height="54dp"
                     android:padding="13dp"
                     android:src="@drawable/ic_qr_small"
-                    android:tint="@color/white"
                     android:background="@drawable/bg_button"
                     android:contentDescription="QR"/>
 
@@ -893,7 +884,7 @@
                     android:layout_height="wrap_content"/>
             </FrameLayout>
 
-            <TextView android:id="@+id/resultAdLabel" android:layout_width="wrap_content" android:layout_height="22dp" android:layout_gravity="end" android:layout_marginTop="8dp" android:drawableStart="@drawable/ic_ad" android:drawableTint="@color/orange" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:text="Iklan / Ad" android:textColor="#8D672F" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
+            <TextView android:id="@+id/resultAdLabel" android:layout_width="wrap_content" android:layout_height="22dp" android:layout_gravity="end" android:layout_marginTop="8dp" android:drawableStart="@drawable/ic_ad" android:drawablePadding="4dp" android:gravity="center" android:paddingStart="7dp" android:paddingEnd="7dp" android:text="Iklan / Ad" android:textColor="#8D672F" android:textSize="10sp" android:textStyle="bold" android:background="@drawable/bg_ad_badge" android:visibility="gone"/>
 
             <com.google.android.gms.ads.AdView
                 android:id="@+id/resultBannerAd"
@@ -915,7 +906,6 @@
                 android:layout_marginTop="6dp"
                 android:text="Scan Lagi"
                 android:drawableStart="@drawable/ic_scan"
-                android:drawableTint="#25283A"
                 android:drawablePadding="7dp"
                 android:gravity="center"
                 android:textAllCaps="false"
