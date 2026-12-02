@@ -847,7 +847,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.resultScreen).visibility = View.VISIBLE
         findViewById<Button>(R.id.saveHistoryButton).visibility = if (saveHistoryEnabled) View.GONE else View.VISIBLE
         findViewById<View>(R.id.resultAdLabel).visibility = View.GONE
-        findViewById<View>(R.id.nativeAdContainer).visibility = View.GONE // Keep scan results focused; ads stay off the primary result card.
+        findViewById<View>(R.id.nativeAdContainer).visibility = if (nativeAdLoaded) View.VISIBLE else View.GONE // Show only after a native ad has actually loaded.
         findViewById<AdView>(R.id.resultBannerAd).visibility = View.GONE
         findViewById<AdView>(R.id.bannerAd).visibility = View.GONE
 
@@ -1339,7 +1339,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle("QR Scanner Pro")
             .setView(ScrollView(this).apply { isFillViewport = true; addView(panel) })
             .setPositiveButton(t("Tutup", "Close"), null)
-            .setNeutralButton(t("Iklan ganjaran • +1 imbasan", "Rewarded ad • +1 scan")) { _, _ -> showRewardedAd() }
+            .setNeutralButton(t("Ganjaran • langkau 1 iklan", "Reward • skip 1 interstitial")) { _, _ -> showRewardedAd() }
             .create()
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
