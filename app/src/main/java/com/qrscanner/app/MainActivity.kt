@@ -836,7 +836,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.resultScreen).visibility = View.VISIBLE
         findViewById<Button>(R.id.saveHistoryButton).visibility = if (saveHistoryEnabled) View.GONE else View.VISIBLE
         findViewById<View>(R.id.resultAdLabel).visibility = View.GONE
-        findViewById<View>(R.id.nativeAdContainer).visibility = if (nativeAdLoaded) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.nativeAdContainer).visibility = View.GONE // Keep scan results focused; ads stay off the primary result card.
         findViewById<AdView>(R.id.resultBannerAd).visibility = View.GONE
         findViewById<AdView>(R.id.bannerAd).visibility = View.GONE
 
