@@ -1224,60 +1224,120 @@ class MainActivity : AppCompatActivity() {
     private fun showProPage() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
-            setPadding(20, 18, 20, 18)
+            setPadding(18, 16, 18, 18)
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_aurora)
         }
-        panel.addView(TextView(this).apply {
-            text = "QR SCANNER PRO"
-            textSize = 14f
-            gravity = android.view.Gravity.CENTER
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.orange_dark))
-            setPadding(0, 10, 0, 8)
-        })
-        panel.addView(TextView(this).apply {
-            text = t("Lebih daripada pengimbas QR", "More than a QR scanner")
-            textSize = 23f
-            gravity = android.view.Gravity.CENTER
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
-            setPadding(0, 2, 0, 16)
-        })
-        val benefits = listOf(
-            t("Imbasan tanpa had", "Unlimited scans"),
-            t("Pengalaman tanpa iklan", "Ad-free experience"),
-            t("Sejarah imbasan tanpa had", "Unlimited scan history"),
-            t("QR Generator: WhatsApp, website, telefon, borang order, Wi-Fi, contact dan banyak lagi", "QR Generator: WhatsApp, websites, phone, order forms, Wi-Fi, contacts and more")
-        )
-        benefits.forEach { value ->
+        fun heading(value: String, size: Float, color: Int = R.color.ink) {
             panel.addView(TextView(this).apply {
-                text = "✧   " + value
-                textSize = 14f
-                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
-                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
-                setPadding(16, 14, 16, 14)
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 5, 0, 5) }
+                text = value
+                textSize = size
+                gravity = android.view.Gravity.CENTER
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, color))
+                setPadding(4, 8, 4, 8)
             })
         }
+        heading("QR SCANNER PRO", 13f, R.color.orange_dark)
+        heading(t("Pilih pelan yang sesuai", "Choose the plan that suits you"), 23f)
+        panel.addView(TextView(this).apply {
+            text = t(
+                "Versi Percuma: imbas QR & barcode, lihat hasil, simpan sejarah asas dan gunakan tetapan utama. Dengan iklan.",
+                "Free: scan QR & barcodes, view results, keep basic history and use core settings. Ad-supported."
+            )
+            textSize = 13f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+            setPadding(14, 14, 14, 14)
+        })
+        heading(t("Kelebihan Pro", "Pro benefits"), 16f)
+        listOf(
+            t("Pengalaman tanpa iklan", "Ad-free experience"),
+            t("Sejarah imbasan tanpa had", "Unlimited scan history"),
+            t("QR Generator: WhatsApp, website, telefon, SMS, emel, Wi-Fi dan vCard", "QR Generator: WhatsApp, websites, phone, SMS, email, Wi-Fi and vCard"),
+            t("Simpan QR ke galeri atau kongsi terus", "Save QR to gallery or share directly")
+        ).forEach { benefit ->
+            panel.addView(TextView(this).apply {
+                text = "✓   $benefit"
+                textSize = 13f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+                setPadding(14, 12, 14, 12)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 4, 0, 4) }
+            })
+        }
+        heading(t("Harga Malaysia", "Malaysia pricing"), 16f)
+        val plans = listOf(
+            Triple(t("Mingguan", "Weekly"), "RM3.90", "US$0.99"),
+            Triple(t("Bulanan", "Monthly"), "RM9.90", "US$2.99"),
+            Triple(t("Tahunan", "Yearly"), "RM59.90", "US$14.99"),
+            Triple("Lifetime", "RM129.90", "US$29.99")
+        )
+        plans.forEachIndexed { index, plan ->
+            val name = plan.first
+            val localPrice = plan.second
+            val globalPrice = plan.third
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+                setPadding(14, 10, 14, 10)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 4, 0, 4) }
+            }
+            card.addView(TextView(this).apply {
+                text = if (index == 2) "$name  •  " + t("Jimat berbanding bulanan", "Best annual value") else name
+                textSize = 14f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            })
+            card.addView(TextView(this).apply {
+                text = "$localPrice  |  $globalPrice"
+                textSize = 19f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.orange_dark))
+                setPadding(0, 4, 0, 2)
+            })
+            card.addView(TextView(this).apply {
+                text = if (index == 3) t("Bayaran sekali sahaja • akses seumur hidup", "One-time payment • lifetime access")
+                else t("Diperbaharui secara automatik sehingga dibatalkan", "Automatically renews until cancelled")
+                textSize = 11f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            })
+            card.addView(Button(this).apply {
+                text = t("Pilih pelan", "Choose plan")
+                isAllCaps = false
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+                setOnClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(t("Pelan belum dibuka untuk pembelian", "Purchases are not enabled yet"))
+                        .setMessage(t(
+                            "Harga ini ialah harga cadangan. Pembayaran sebenar memerlukan produk langganan dan pembelian sekali bayar didaftarkan dalam Google Play Console serta disambungkan kepada aplikasi. Tiada caj akan dikenakan sekarang.",
+                            "These are proposed prices. Real payments require subscription and one-time products to be configured in Google Play Console and connected to the app. You will not be charged now."
+                        ))
+                        .setPositiveButton(t("Faham", "Got it"), null)
+                        .show()
+                }
+            })
+            panel.addView(card)
+        }
+        panel.addView(TextView(this).apply {
+            text = t(
+                "Harga antarabangsa dipaparkan sebagai rujukan USD. Google Play boleh melaras harga mengikut negara, cukai dan mata wang tempatan. Langganan boleh dibatalkan melalui Google Play; Lifetime tiada pembaharuan.",
+                "International prices are shown as USD reference prices. Google Play may adjust local prices, taxes and currencies by country. Subscriptions can be cancelled through Google Play; Lifetime does not renew."
+            )
+            textSize = 11f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+            setPadding(4, 10, 4, 10)
+        })
         panel.addView(Button(this).apply {
-            text = t("Buka QR Generator", "Open QR Generator")
+            text = t("Buka QR Generator (pratonton)", "Open QR Generator (preview)")
             isAllCaps = false
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setOnClickListener { showQrGenerator() }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 52).apply { setMargins(0, 14, 0, 8) })
-        panel.addView(TextView(this).apply {
-            text = t("Nota: pembayaran Google Play belum disambungkan. Generator ini boleh diuji melalui pratonton; akses Pro berbayar hanya diaktifkan selepas Billing disediakan.", "Note: Google Play billing is not connected yet. This generator can be tested in preview; paid Pro access will only activate after Billing is configured.")
-            textSize = 12f
-            gravity = android.view.Gravity.CENTER
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
-            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_card)
-            setPadding(16, 14, 16, 14)
-        })
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 52).apply { setMargins(0, 10, 0, 8) })
         val dialog = AlertDialog.Builder(this)
             .setTitle("QR Scanner Pro")
-            .setView(ScrollView(this).apply { addView(panel) })
+            .setView(ScrollView(this).apply { isFillViewport = true; addView(panel) })
             .setPositiveButton(t("Tutup", "Close"), null)
             .setNeutralButton(t("Iklan ganjaran • +1 imbasan", "Rewarded ad • +1 scan")) { _, _ -> showRewardedAd() }
             .create()
