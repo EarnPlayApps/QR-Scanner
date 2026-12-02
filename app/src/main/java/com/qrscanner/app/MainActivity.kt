@@ -784,6 +784,50 @@ class MainActivity : AppCompatActivity() {
         preview.post { if (!isFinishing && !isDestroyed) startCamera() }
     }
 
+
+    private data class EmvQrData(
+        val fields: Map<String, String>,
+        val merchantAccount: String
+    ) {
+        val merchantName: String? get() = fields["59"]?.trim()?.takeIf { it.isNotBlank() }
+        val merchantCity: String? get() = fields["60"]?.trim()?.takeIf { it.isNotBlank() }
+        val country: String? get() = fields["58"]?.trim()
+        val currency: String? get() = fields["53"]?.trim()
+        val amount: String? get() = fields["54"]?.trim()?.takeIf { it.isNotBlank() }
+        val isMalaysiaPaymentQr: Boolean
+            get() = country.equals("MY", true) && currency == "458" &&
+                merchantName != null && merchantAccount.isNotBlank()
+        val isDuitNow: Boolean
+            get() = isMalaysiaPaymentQr &&
+                (merchantAccount.contains("A0000006150001", true) ||
+                 merchantAccount.contains("0000006150001", true))
+    }
+
+    private fun parseEmvFields(payload: String): Map<String, String> {
+        val fields = linkedMapOf<String, String>()
+        var index = 0
+        while (index + 4 <= payload.length) {
+            val tag = payload.substring(index, index + 2)
+            val lengthText = payload.substring(index + 2, index + 4)
+            if (!tag.all { it.isDigit() } || !lengthText.all { it.isDigit() }) break
+            val length = lengthText.toIntOrNull() ?: break
+            val valueStart = index + 4
+            val valueEnd = valueStart + length
+            if (length < 0 || valueEnd > payload.length) break
+            fields[tag] = payload.substring(valueStart, valueEnd)
+            index = valueEnd
+        }
+        return fields
+    }
+
+    private fun parseEmvQr(payload: String): EmvQrData? {
+        val fields = parseEmvFields(payload.trim())
+        if (fields.isEmpty() || fields["00"] != "01") return null
+        val accountTemplates = fields.filterKeys { it in "26".."51" }.values
+        val accountData = accountTemplates.joinToString("")
+        return EmvQrData(fields, accountData)
+    }
+
     private fun showResult(value: String, format: String) {
         if (isFinishing || isDestroyed) return
 
@@ -810,7 +854,12 @@ class MainActivity : AppCompatActivity() {
         val isDownload = isWebUrl(value) && Regex("\\.(apk|zip|pdf|docx?|xlsx?|pptx?|jpg|png|mp4)(?:[?#].*)?$", RegexOption.IGNORE_CASE).containsMatchIn(value)
         val isVcard = lower.startsWith("begin:vcard")
         val isCalendar = lower.startsWith("begin:vevent")
+        val emvQr = if (format == "QR_CODE") parseEmvQr(value) else null
+        val isDuitNow = emvQr?.isDuitNow == true
+        val isMalaysiaPaymentQr = emvQr?.isMalaysiaPaymentQr == true
         val contentType = when {
+            isDuitNow -> t("DuitNow QR • Maklumat peniaga", "DuitNow QR • Merchant details")
+            isMalaysiaPaymentQr -> t("QR Pembayaran Malaysia", "Malaysia payment QR")
             isDownload -> t("Pautan muat turun", "Download link")
             isWebUrl(value) -> t("Pautan laman web", "Website link")
             isEmail -> t("Alamat e-mel", "Email address")
@@ -825,6 +874,8 @@ class MainActivity : AppCompatActivity() {
             else -> t("Teks atau data biasa", "Plain text or data")
         }
         val explanation = when {
+            isDuitNow -> t("Maklumat QR pembayaran Malaysia dikenal pasti. Semak nama peniaga dan amaun sebelum membuat bayaran. Imbasan ini tidak membuat bayaran.", "Malaysia payment QR data detected. Verify the merchant and amount before paying. Scanning does not make a payment.")
+            isMalaysiaPaymentQr -> t("Format QR pembayaran Malaysia dikesan, tetapi rangkaian DuitNow tidak dapat disahkan sepenuhnya.", "A Malaysian payment QR format was detected, but the DuitNow network could not be fully verified.")
             isDownload -> t("Pautan ini mungkin memuat turun fail. Semak sumber sebelum memuat turun.", "This link may download a file. Verify the source before downloading.")
             isWebUrl(value) -> t("Membuka laman web dalam pelayar. Pastikan alamat dipercayai.", "Opens a website in your browser. Check that the address is trusted.")
             isEmail -> t("Alamat untuk menghantar e-mel.", "An address used to send an email.")
@@ -839,9 +890,25 @@ class MainActivity : AppCompatActivity() {
             else -> t("Kod ini menyimpan nombor atau teks; maksud khusus bergantung pada sistem yang menggunakannya.", "This code stores a number or text; its exact meaning depends on the system using it.")
         }
         val scannedAt = SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault()).format(Date())
-        resultText.text = value
+        resultText.text = if (isDuitNow || isMalaysiaPaymentQr) {
+            buildString {
+                append(emvQr?.merchantName ?: t("Nama peniaga tidak tersedia", "Merchant name unavailable"))
+                emvQr?.amount?.let { append("\\n").append(t("Amaun: ", "Amount: ")).append(it).append(" ").append(emvQr.currency ?: "") }
+                emvQr?.merchantCity?.let { append("\\n").append(it) }
+            }
+        } else value
         resultType.text = contentType
-        resultInfo.text = t("Format kod: $format\nMaksud: $explanation\nDiimbas: $scannedAt", "Code format: $format\nWhat it means: $explanation\nScanned: $scannedAt")
+        resultInfo.text = if (isDuitNow || isMalaysiaPaymentQr) {
+            buildString {
+                append(t("Format kod: ", "Code format: ")).append(format)
+                emvQr?.merchantName?.let { append("\\n").append(t("Peniaga: ", "Merchant: ")).append(it) }
+                emvQr?.merchantCity?.let { append("\\n").append(t("Bandar: ", "City: ")).append(it) }
+                emvQr?.amount?.let { append("\\n").append(t("Amaun: ", "Amount: ")).append(it).append(" ").append(emvQr.currency ?: "") }
+                append("\\n").append(t("Negara: Malaysia", "Country: Malaysia"))
+                append("\\n").append(explanation)
+                append("\\n").append(t("Diimbas: ", "Scanned: ")).append(scannedAt)
+            }
+        } else t("Format kod: $format\\nMaksud: $explanation\\nDiimbas: $scannedAt", "Code format: $format\\nWhat it means: $explanation\\nScanned: $scannedAt")
         open.text = when {
             isDownload -> t("Semak pautan muat turun", "Review download link")
             isWebUrl(value) -> t("Buka pautan", "Open link")
@@ -854,7 +921,7 @@ class MainActivity : AppCompatActivity() {
             isCalendar -> t("Tambah ke kalendar", "Add to calendar")
             else -> t("Tiada tindakan tersedia", "No action available")
         }
-        open.isEnabled = isWebUrl(value) || isPhone || isEmail || isSms || lower.startsWith("geo:") || lower.startsWith("wifi:") || isVcard || isCalendar
+        open.isEnabled = !isDuitNow && !isMalaysiaPaymentQr && (isWebUrl(value) || isPhone || isEmail || isSms || lower.startsWith("geo:") || lower.startsWith("wifi:") || isVcard || isCalendar)
         open.alpha = if (open.isEnabled) 1f else .45f
 
         open.setOnClickListener {
