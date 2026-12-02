@@ -251,6 +251,38 @@ class MainActivity : AppCompatActivity() {
         icons.forEach { (viewId, drawableId) ->
             findViewById<Button>(viewId)?.let { setVectorIcon(it, drawableId) }
         }
+        listOf(
+            R.id.flashButton to R.drawable.ic_flash,
+            R.id.galleryButton to R.drawable.ic_gallery,
+            R.id.bottomHistoryButton to R.drawable.ic_clock,
+            R.id.bottomSettingsButton to R.drawable.ic_settings,
+            R.id.bottomMoreButton to R.drawable.ic_more
+        ).forEach { (viewId, drawableId) ->
+            findViewById<Button>(viewId)?.let { setStackedVectorIcon(it, drawableId) }
+        }
+        findViewById<Button>(R.id.scanAgainButton)?.let { button ->
+            val icon = ContextCompat.getDrawable(this, R.drawable.ic_scan)?.mutate()
+            icon?.setTint(android.graphics.Color.WHITE)
+            val size = (22 * resources.displayMetrics.density).toInt()
+            icon?.setBounds(0, 0, size, size)
+            button.setCompoundDrawablesRelative(null, icon, null, null)
+            button.compoundDrawablePadding = (3 * resources.displayMetrics.density).toInt()
+            button.gravity = android.view.Gravity.CENTER
+            button.setTextColor(android.graphics.Color.WHITE)
+        }
+    }
+
+    private fun setStackedVectorIcon(button: Button, drawableId: Int) {
+        val icon = ContextCompat.getDrawable(this, drawableId)?.mutate() ?: return
+        icon.setTint(android.graphics.Color.parseColor("#25283A"))
+        val size = (21 * resources.displayMetrics.density).toInt()
+        icon.setBounds(0, 0, size, size)
+        button.setCompoundDrawablesRelative(null, icon, null, null)
+        button.compoundDrawablePadding = (2 * resources.displayMetrics.density).toInt()
+        button.gravity = android.view.Gravity.CENTER
+        button.isAllCaps = false
+        button.textSize = 10f
+        button.setPadding(2, 2, 2, 2)
     }
 
     private fun applyDialogActionIcons(dialog: AlertDialog) {
@@ -291,26 +323,23 @@ class MainActivity : AppCompatActivity() {
         val widthDp = resources.configuration.screenWidthDp
         val compact = heightDp < 700 || widthDp < 360
         val veryCompact = heightDp < 620
-        val main = findViewById<LinearLayout>(R.id.mainContent)
-        // Reduce fixed chrome on short/narrow phones so the camera keeps usable space.
-        (main.getChildAt(0).layoutParams as LinearLayout.LayoutParams).height = dp(if (compact) 56 else 68)
-        (main.getChildAt(3).layoutParams as LinearLayout.LayoutParams).height = dp(if (veryCompact) 76 else if (compact) 84 else 96)
-        (main.getChildAt(4).layoutParams as LinearLayout.LayoutParams).height = dp(if (veryCompact) 46 else if (compact) 52 else 58)
-        (main.getChildAt(9).layoutParams as LinearLayout.LayoutParams).height = dp(if (compact) 62 else 72)
-        val actions = main.getChildAt(3) as LinearLayout
-        for (index in 0 until actions.childCount) {
-            val button = actions.getChildAt(index)
-            val params = button.layoutParams as LinearLayout.LayoutParams
-            params.height = dp(if (veryCompact) 54 else if (compact) 58 else if (index == 1) 68 else 62)
-            button.layoutParams = params
-            (button as? Button)?.textSize = if (compact) 10f else 11f
+        val stage = findViewById<FrameLayout>(R.id.cameraStage)
+        stage.layoutParams = stage.layoutParams.apply {
+            height = dp(if (veryCompact) 190 else if (compact) 212 else 238)
         }
-        val promo = main.getChildAt(4) as LinearLayout
-        promo.setPadding(dp(10), 0, dp(8), 0)
+        val scanButton = findViewById<Button>(R.id.scanAgainButton)
+        scanButton.layoutParams = scanButton.layoutParams.apply {
+            height = dp(if (compact) 56 else 62)
+        }
         val cameraHint = findViewById<TextView>(R.id.cameraMessage)
         cameraHint.textSize = if (widthDp < 340) 10f else 12f
         cameraHint.setPadding(dp(12), dp(7), dp(12), dp(7))
-        main.requestLayout()
+        findViewById<AdView>(R.id.bannerAd).layoutParams =
+            findViewById<AdView>(R.id.bannerAd).layoutParams.apply {
+                width = dp(300)
+                height = dp(250)
+            }
+        findViewById<View>(R.id.mainContent).requestLayout()
     }
 
     private fun updateScanArea() {
@@ -472,9 +501,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.welcomeAdLabel).visibility = View.GONE
         findViewById<View>(R.id.resultScreen).visibility = View.GONE
         findViewById<View>(R.id.mainContent).visibility = View.VISIBLE
-        val allowBanner = resources.configuration.screenHeightDp >= 500
-        findViewById<AdView>(R.id.bannerAd).visibility = if (scannerBannerLoaded && allowBanner) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.scannerAdLabel).visibility = if (scannerBannerLoaded && allowBanner) View.VISIBLE else View.GONE
+        findViewById<AdView>(R.id.bannerAd).visibility = if (scannerBannerLoaded) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.scannerAdLabel).visibility = if (scannerBannerLoaded) View.VISIBLE else View.GONE
         findViewById<View>(R.id.nativeAdContainer).visibility = View.GONE
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             permissionButton.visibility = View.GONE
@@ -545,10 +573,14 @@ class MainActivity : AppCompatActivity() {
         if (isFinishing || isDestroyed || !adsInitializationStarted) return
         android.util.Log.i("QRScannerAds", "Requesting $slot banner")
         runCatching {
-            // Responsive anchored adaptive banner: width follows the actual phone screen.
-            val metrics = resources.displayMetrics
-            val widthDp = ((metrics.widthPixels / metrics.density).toInt() - 20).coerceAtLeast(1)
-            adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp))
+            if (slot == "scanner") {
+                // Standard MREC placement: 300 x 250 dp below the primary Scan button.
+                adView.setAdSize(AdSize.MEDIUM_RECTANGLE)
+            } else {
+                val metrics = resources.displayMetrics
+                val widthDp = ((metrics.widthPixels / metrics.density).toInt() - 20).coerceAtLeast(1)
+                adView.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp))
+            }
             adView.loadAd(AdRequest.Builder().build())
         }.onFailure {
             android.util.Log.e("QRScannerAds", "Could not request $slot banner", it)
@@ -589,9 +621,8 @@ class MainActivity : AppCompatActivity() {
                 scannerBannerLoaded = true
                 android.util.Log.i("QRScannerAds", "Scanner banner loaded successfully")
                 val visible = findViewById<View>(R.id.mainContent).visibility == View.VISIBLE
-                val allowBanner = resources.configuration.screenHeightDp >= 500
-                scannerBanner.visibility = if (visible && allowBanner) View.VISIBLE else View.GONE
-                findViewById<View>(R.id.scannerAdLabel).visibility = if (visible && allowBanner) View.VISIBLE else View.GONE
+                scannerBanner.visibility = if (visible) View.VISIBLE else View.GONE
+                findViewById<View>(R.id.scannerAdLabel).visibility = if (visible) View.VISIBLE else View.GONE
             }
             override fun onAdFailedToLoad(error: LoadAdError) {
                 scannerBannerLoaded = false
