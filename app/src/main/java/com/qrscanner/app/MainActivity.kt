@@ -426,7 +426,6 @@ class MainActivity : AppCompatActivity() {
                 // Load the welcome banner as soon as consent permits; it fills the reserved launch-screen ad slot.
                 requestBanner(findViewById(R.id.welcomeBannerAd), "welcome")
                 requestBanner(findViewById(R.id.bannerAd), "scanner")
-                requestBanner(findViewById(R.id.resultBannerAd), "result")
                 loadInterstitial()
                 loadAppOpenAd()
                 loadNativeAd()
@@ -460,17 +459,18 @@ class MainActivity : AppCompatActivity() {
     private fun configureBannerAds() {
         val welcomeBanner = findViewById<AdView>(R.id.welcomeBannerAd)
         val scannerBanner = findViewById<AdView>(R.id.bannerAd)
-        val resultBanner = findViewById<AdView>(R.id.resultBannerAd)
         welcomeBanner.adListener = object : AdListener() {
             override fun onAdLoaded() {
                 android.util.Log.i("QRScannerAds", "Welcome banner loaded successfully")
                 val visible = findViewById<View>(R.id.welcomeScreen).visibility == View.VISIBLE
                 welcomeBanner.visibility = if (visible) View.VISIBLE else View.GONE
                 findViewById<View>(R.id.welcomeAdLabel).visibility = if (visible) View.VISIBLE else View.GONE
+                findViewById<View>(R.id.welcomeScreen).setPadding(0, 0, 0, if (visible) (90 * resources.displayMetrics.density).toInt() else (12 * resources.displayMetrics.density).toInt())
             }
             override fun onAdFailedToLoad(error: LoadAdError) {
                 welcomeBanner.visibility = View.GONE
                 findViewById<View>(R.id.welcomeAdLabel).visibility = View.GONE
+                findViewById<View>(R.id.welcomeScreen).setPadding(0, 0, 0, (12 * resources.displayMetrics.density).toInt())
                 android.util.Log.w("QRScannerAds", "Welcome banner failed: code=" + error.code + ", domain=" + error.domain + ", message=" + error.message)
                 retryAdsLater { requestBanner(welcomeBanner, "welcome") }
             }
@@ -491,22 +491,7 @@ class MainActivity : AppCompatActivity() {
                 retryAdsLater { requestBanner(scannerBanner, "scanner") }
             }
         }
-        resultBanner.adListener = object : AdListener() {
-            override fun onAdLoaded() {
-                resultBannerLoaded = true
-                android.util.Log.i("QRScannerAds", "Result banner loaded successfully")
-                val visible = findViewById<View>(R.id.resultScreen).visibility == View.VISIBLE
-                resultBanner.visibility = if (visible) View.VISIBLE else View.GONE
-                findViewById<View>(R.id.resultAdLabel).visibility = if (visible) View.VISIBLE else View.GONE
-            }
-            override fun onAdFailedToLoad(error: LoadAdError) {
-                resultBannerLoaded = false
-                resultBanner.visibility = View.GONE
-                findViewById<View>(R.id.resultAdLabel).visibility = View.GONE
-                android.util.Log.w("QRScannerAds", "Result banner failed: code=${error.code}, domain=${error.domain}, message=${error.message}, response=${error.responseInfo}")
-                retryAdsLater { requestBanner(resultBanner, "result") }
-            }
-        }
+
     }
 
     private fun loadNativeAd() {
