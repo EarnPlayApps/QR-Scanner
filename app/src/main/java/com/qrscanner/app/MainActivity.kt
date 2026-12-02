@@ -402,8 +402,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.welcomeAdLabel).visibility = View.GONE
         findViewById<View>(R.id.resultScreen).visibility = View.GONE
         findViewById<View>(R.id.mainContent).visibility = View.VISIBLE
-        findViewById<AdView>(R.id.bannerAd).visibility = if (scannerBannerLoaded) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.scannerAdLabel).visibility = if (scannerBannerLoaded) View.VISIBLE else View.GONE
+        val allowBanner = resources.configuration.screenHeightDp >= 500
+        findViewById<AdView>(R.id.bannerAd).visibility = if (scannerBannerLoaded && allowBanner) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.scannerAdLabel).visibility = if (scannerBannerLoaded && allowBanner) View.VISIBLE else View.GONE
         findViewById<View>(R.id.nativeAdContainer).visibility = View.GONE
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             permissionButton.visibility = View.GONE
@@ -516,8 +517,9 @@ class MainActivity : AppCompatActivity() {
                 scannerBannerLoaded = true
                 android.util.Log.i("QRScannerAds", "Scanner banner loaded successfully")
                 val visible = findViewById<View>(R.id.mainContent).visibility == View.VISIBLE
-                scannerBanner.visibility = if (visible) View.VISIBLE else View.GONE
-                findViewById<View>(R.id.scannerAdLabel).visibility = if (visible) View.VISIBLE else View.GONE
+                val allowBanner = resources.configuration.screenHeightDp >= 500
+                scannerBanner.visibility = if (visible && allowBanner) View.VISIBLE else View.GONE
+                findViewById<View>(R.id.scannerAdLabel).visibility = if (visible && allowBanner) View.VISIBLE else View.GONE
             }
             override fun onAdFailedToLoad(error: LoadAdError) {
                 scannerBannerLoaded = false
