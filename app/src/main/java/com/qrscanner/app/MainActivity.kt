@@ -85,16 +85,30 @@ class MainActivity : AppCompatActivity() {
         Button(this).apply {
             text = label; isAllCaps = false; textSize = 14f
             setTextColor(Color.WHITE)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(ORANGE); cornerRadius = dp(15).toFloat()
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFFFFA34D.toInt(), 0xFFF07824.toInt(), 0xFFD95F12.toInt())
+            ).apply {
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), 0x66FFFFFF)
             }
-            elevation = dp(2).toFloat()
+            elevation = dp(5).toFloat()
             setPadding(dp(14), dp(9), dp(14), dp(9))
             setOnClickListener { action() }
         }
     private fun base(title: String) {
         homeVisible = false
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(18), dp(20), dp(12)); setBackgroundColor(BG) }
+        window.statusBarColor = BG
+        window.navigationBarColor = BG
+        if (Build.VERSION.SDK_INT >= 23) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(12))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFFFFF8F2.toInt(), 0xFFF4F7FC.toInt(), 0xFFFFF2E9.toInt())
+            )
+        }
         setContentView(root)
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         brand.addView(ImageView(this).apply { setImageResource(R.drawable.ic_qr_logo); contentDescription = "QR Scanner logo" }, LinearLayout.LayoutParams(dp(46), dp(46)))
@@ -122,7 +136,18 @@ class MainActivity : AppCompatActivity() {
         addNativeAd(root)
         addBanner()
     }
-    private fun panel() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18)); background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(22).toFloat(); setStroke(dp(1), 0xFFFFE2D0.toInt()) }; elevation = dp(3).toFloat() }
+    private fun panel() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(18), dp(18), dp(18), dp(18))
+        background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xF7FFFFFF.toInt(), 0xEFFFFFFF.toInt(), 0xF5FFF8F3.toInt())
+        ).apply {
+            cornerRadius = dp(25).toFloat()
+            setStroke(dp(1), 0xBFFFFFFF.toInt())
+        }
+        elevation = dp(8).toFloat()
+    }
     private fun openScanner() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             cameraPermission.launch(Manifest.permission.CAMERA); return
