@@ -34,6 +34,16 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import com.google.zxing.BarcodeFormat as ZxingFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.widget.ImageView
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.concurrent.Executors
@@ -1218,69 +1228,209 @@ class MainActivity : AppCompatActivity() {
             setPadding(20, 18, 20, 18)
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_aurora)
         }
-
         panel.addView(TextView(this).apply {
-            text = "✦  QR SCANNER PRO"
-            textSize = 12f
-            letterSpacing = 0.22f
+            text = "QR SCANNER PRO"
+            textSize = 14f
             gravity = android.view.Gravity.CENTER
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.orange_dark))
-            setPadding(0, 10, 0, 6)
+            setPadding(0, 10, 0, 8)
         })
         panel.addView(TextView(this).apply {
-            text = t("Pengalaman imbasan premium", "A premium scanning experience")
+            text = t("Lebih daripada pengimbas QR", "More than a QR scanner")
             textSize = 23f
             gravity = android.view.Gravity.CENTER
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             setPadding(0, 2, 0, 16)
         })
-
         val benefits = listOf(
             t("Imbasan tanpa had", "Unlimited scans"),
             t("Pengalaman tanpa iklan", "Ad-free experience"),
             t("Sejarah imbasan tanpa had", "Unlimited scan history"),
-            t("Akses ciri premium", "Access to premium features")
+            t("QR Generator: WhatsApp, website, telefon, borang order, Wi-Fi, contact dan banyak lagi", "QR Generator: WhatsApp, websites, phone, order forms, Wi-Fi, contacts and more")
         )
         benefits.forEach { value ->
             panel.addView(TextView(this).apply {
-                text = "✧   $value"
-                textSize = 15f
+                text = "✧   " + value
+                textSize = 14f
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
                 background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
                 setPadding(16, 14, 16, 14)
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-                ).apply { setMargins(0, 5, 0, 5) }
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 5, 0, 5) }
             })
         }
-
+        panel.addView(Button(this).apply {
+            text = t("Buka QR Generator", "Open QR Generator")
+            isAllCaps = false
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+            setOnClickListener { showQrGenerator() }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 52).apply { setMargins(0, 14, 0, 8) })
         panel.addView(TextView(this).apply {
-            text = t(
-                "Langganan Pro belum dibuka. Harga dan pilihan bulanan/tahunan akan dipaparkan di sini selepas pembayaran Google Play disediakan. Tiada caj dibuat sekarang.",
-                "Pro subscriptions are not open yet. Monthly/yearly plans and prices will appear here after Google Play billing is configured. You will not be charged now."
-            )
-            textSize = 13f
+            text = t("Nota: pembayaran Google Play belum disambungkan. Generator ini boleh diuji melalui pratonton; akses Pro berbayar hanya diaktifkan selepas Billing disediakan.", "Note: Google Play billing is not connected yet. This generator can be tested in preview; paid Pro access will only activate after Billing is configured.")
+            textSize = 12f
             gravity = android.view.Gravity.CENTER
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_card)
-            setPadding(16, 16, 16, 16)
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { setMargins(0, 14, 0, 8) }
+            setPadding(16, 14, 16, 14)
         })
-
-        val scroll = ScrollView(this).apply { addView(panel) }
         val dialog = AlertDialog.Builder(this)
             .setTitle("QR Scanner Pro")
-            .setView(scroll)
+            .setView(ScrollView(this).apply { addView(panel) })
             .setPositiveButton(t("Tutup", "Close"), null)
-            .setNeutralButton(t("Iklan ganjaran • +1 imbasan", "Rewarded ad • +1 scan")) { _, _ ->
-                showRewardedAd()
+            .setNeutralButton(t("Iklan ganjaran • +1 imbasan", "Rewarded ad • +1 scan")) { _, _ -> showRewardedAd() }
+            .create()
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    private fun showQrGenerator() {
+        val types = listOf(
+            t("Website / Pautan", "Website / URL"), "WhatsApp",
+            t("Nombor Telefon", "Phone Number"), "SMS",
+            t("Emel", "Email"), t("Teks Biasa", "Plain Text"),
+            "Wi-Fi", t("Kad Kenalan (vCard)", "Contact Card (vCard)"),
+            t("Borang Pesanan / Order", "Order Form"), t("Pautan Pembayaran", "Payment Link")
+        )
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16, 12, 16, 12)
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_aurora)
+        }
+        panel.addView(TextView(this).apply {
+            text = t("Pilih jenis QR", "Choose QR type")
+            textSize = 14f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+        })
+        val spinner = Spinner(this)
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, types)
+        panel.addView(spinner)
+        val fields = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        panel.addView(fields)
+        val image = ImageView(this).apply {
+            visibility = View.GONE
+            adjustViewBounds = true
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(12, 12, 12, 12)
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+        }
+        panel.addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 250).apply { setMargins(0, 12, 0, 8) })
+        val actions = LinearLayout(this).apply { visibility = View.GONE }
+        panel.addView(actions)
+        val inputs = mutableListOf<EditText>()
+        var qrBitmap: Bitmap? = null
+        fun addInput(label: String, hint: String, input: Int = android.text.InputType.TYPE_CLASS_TEXT) {
+            fields.addView(TextView(this).apply {
+                text = label
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                setPadding(2, 8, 2, 3)
+            })
+            val edit = EditText(this).apply {
+                this.hint = hint
+                inputType = input
+                textSize = 14f
+                setSingleLine(true)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+                setPadding(12, 8, 12, 8)
+                minHeight = 48
             }
+            fields.addView(edit)
+            inputs.add(edit)
+        }
+        fun renderFields(index: Int) {
+            fields.removeAllViews()
+            inputs.clear()
+            image.visibility = View.GONE
+            actions.visibility = View.GONE
+            val phone = android.text.InputType.TYPE_CLASS_PHONE
+            val email = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            when (index) {
+                0, 8, 9 -> addInput(t("Pautan", "URL"), "https://example.com")
+                1 -> { addInput(t("Nombor WhatsApp dengan kod negara", "WhatsApp number with country code"), "60123456789", phone); addInput(t("Mesej automatik (pilihan)", "Prefilled message (optional)"), t("Hai, saya berminat", "Hi, I'm interested")) }
+                2 -> addInput(t("Nombor telefon", "Phone number"), "+60123456789", phone)
+                3 -> { addInput(t("Nombor telefon", "Phone number"), "+60123456789", phone); addInput(t("Mesej SMS", "SMS message"), "") }
+                4 -> { addInput(t("Alamat emel", "Email address"), "hello@example.com", email); addInput(t("Subjek", "Subject"), ""); addInput(t("Mesej", "Message"), "") }
+                5 -> addInput(t("Teks", "Text"), t("Taip teks di sini", "Type your text"))
+                6 -> { addInput("SSID", t("Nama Wi-Fi", "Wi-Fi name")); addInput(t("Kata laluan", "Password"), ""); addInput(t("Keselamatan WPA/WEP/NOPASS", "Security WPA/WEP/NOPASS"), "WPA") }
+                7 -> { addInput(t("Nama penuh", "Full name"), ""); addInput(t("Nombor telefon", "Phone number"), "", phone); addInput(t("Alamat emel", "Email"), "", email); addInput(t("Organisasi", "Organization"), "") }
+            }
+        }
+        fun value(i: Int) = inputs.getOrNull(i)?.text?.toString()?.trim().orEmpty()
+        val generate = Button(this).apply {
+            text = t("Jana QR", "Generate QR")
+            isAllCaps = false
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+        }
+        panel.addView(generate, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 50).apply { setMargins(0, 12, 0, 4) })
+        fun shareQr() {
+            val bitmap = qrBitmap ?: return
+            runCatching {
+                val file = File(cacheDir, "qr-generator-share.png")
+                FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                val uri = FileProvider.getUriForFile(this, packageName + ".fileprovider", file)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startActivity(Intent.createChooser(send, t("Kongsi QR", "Share QR")))
+            }.onFailure { Toast.makeText(this, t("Tidak dapat berkongsi QR.", "Unable to share QR."), Toast.LENGTH_LONG).show() }
+        }
+        actions.addView(Button(this).apply {
+            text = t("Simpan / Kongsi", "Save / Share")
+            isAllCaps = false
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+            setOnClickListener { shareQr() }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 48))
+        generate.setOnClickListener {
+            val i = spinner.selectedItemPosition
+            val payload = when (i) {
+                0, 8, 9 -> value(0).let { if (it.startsWith("http://") || it.startsWith("https://")) it else "https://" + it }
+                1 -> {
+                    val number = value(0).filter { it.isDigit() }
+                    "https://wa.me/" + number + if (value(1).isNotBlank()) "?text=" + Uri.encode(value(1)) else ""
+                }
+                2 -> "tel:" + value(0)
+                3 -> "SMSTO:" + value(0) + ":" + value(1)
+                4 -> "mailto:" + value(0) + "?subject=" + Uri.encode(value(1)) + "&body=" + Uri.encode(value(2))
+                5 -> value(0)
+                6 -> "WIFI:T:" + value(2).ifBlank { "WPA" } + ";S:" + value(0) + ";P:" + value(1) + ";;"
+                7 -> "BEGIN:VCARD\nVERSION:3.0\nFN:" + value(0) + "\nTEL:" + value(1) + "\nEMAIL:" + value(2) + "\nORG:" + value(3) + "\nEND:VCARD"
+                else -> ""
+            }
+            if (payload.isBlank() || (i == 1 && value(0).filter { it.isDigit() }.length < 8)) {
+                Toast.makeText(this, t("Sila lengkapkan maklumat dengan betul.", "Please enter valid details."), Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            runCatching {
+                val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 2)
+                val matrix = QRCodeWriter().encode(payload, ZxingFormat.QR_CODE, 900, 900, hints)
+                val bitmap = Bitmap.createBitmap(900, 900, Bitmap.Config.ARGB_8888)
+                for (x in 0 until 900) for (y in 0 until 900) bitmap.setPixel(x, y, if (matrix[x, y]) Color.BLACK else Color.WHITE)
+                qrBitmap = bitmap
+                image.setImageBitmap(bitmap)
+                image.visibility = View.VISIBLE
+                actions.visibility = View.VISIBLE
+                Toast.makeText(this, t("QR berjaya dijana.", "QR generated successfully."), Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(this, t("Gagal menjana QR. Semak maklumat.", "Could not generate QR. Check the details."), Toast.LENGTH_LONG).show()
+            }
+        }
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) { renderFields(position) }
+        }
+        renderFields(0)
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(t("QR Generator Pro", "QR Generator Pro"))
+            .setView(ScrollView(this).apply { addView(panel); isFillViewport = true })
+            .setNegativeButton(t("Tutup", "Close"), null)
             .create()
         dialog.show()
         dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
