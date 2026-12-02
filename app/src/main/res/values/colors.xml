@@ -1,11 +1,11 @@
 <resources>
-    <color name="bg">#F7F8FC</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="ink">#202334</color>
-    <color name="muted">#707586</color>
-    <color name="orange">#A87535</color>
-    <color name="orange_dark">#8D612B</color>
-    <color name="line">#E4E7EF</color>
-    <color name="white">#FFFFFF</color>
-    <color name="camera_dark">#10121A</color>
+    <color name="bg">#FFF8F5EF</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="ink">#24252B</color>
+    <color name="muted">#77736D</color>
+    <color name="orange">#E87524</color>
+    <color name="orange_dark">#A9652A</color>
+    <color name="line">#E9DED0</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="camera_dark">#17191D</color>
 </resources>
