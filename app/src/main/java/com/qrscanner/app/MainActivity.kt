@@ -139,6 +139,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         setContentView(R.layout.activity_main)
+        adaptScannerLayout()
         preview = findViewById(R.id.preview)
         permissionButton = findViewById(R.id.permissionButton)
         cameraMessage = findViewById(R.id.cameraMessage)
@@ -212,13 +213,46 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+    private fun adaptScannerLayout() {
+        val density = resources.displayMetrics.density
+        val dp = { value: Int -> (value * density).toInt() }
+        val heightDp = resources.configuration.screenHeightDp
+        val widthDp = resources.configuration.screenWidthDp
+        val compact = heightDp < 700 || widthDp < 360
+        val veryCompact = heightDp < 620
+        val main = findViewById<LinearLayout>(R.id.mainContent)
+        // Reduce fixed chrome on short/narrow phones so the camera keeps usable space.
+        (main.getChildAt(0).layoutParams as LinearLayout.LayoutParams).height = dp(if (compact) 56 else 68)
+        (main.getChildAt(3).layoutParams as LinearLayout.LayoutParams).height = dp(if (veryCompact) 76 else if (compact) 84 else 96)
+        (main.getChildAt(4).layoutParams as LinearLayout.LayoutParams).height = dp(if (veryCompact) 46 else if (compact) 52 else 58)
+        (main.getChildAt(9).layoutParams as LinearLayout.LayoutParams).height = dp(if (compact) 62 else 72)
+        val actions = main.getChildAt(3) as LinearLayout
+        for (index in 0 until actions.childCount) {
+            val button = actions.getChildAt(index)
+            val params = button.layoutParams as LinearLayout.LayoutParams
+            params.height = dp(if (veryCompact) 54 else if (compact) 58 else if (index == 1) 68 else 62)
+            button.layoutParams = params
+            (button as? Button)?.textSize = if (compact) 10f else 11f
+        }
+        val promo = main.getChildAt(4) as LinearLayout
+        promo.setPadding(dp(10), 0, dp(8), 0)
+        val cameraHint = findViewById<TextView>(R.id.cameraMessage)
+        cameraHint.textSize = if (widthDp < 340) 10f else 12f
+        cameraHint.setPadding(dp(12), dp(7), dp(12), dp(7))
+        main.requestLayout()
+    }
+
     private fun updateScanArea() {
         val stage = findViewById<FrameLayout>(R.id.cameraStage)
         val container = findViewById<FrameLayout>(R.id.scanPreviewContainer)
         if (stage.width <= 0 || stage.height <= 0) return
         val density = resources.displayMetrics.density
         val dp = { value: Int -> (value * density).toInt() }
-        val size = minOf(stage.width - dp(32), stage.height - dp(150), dp(320)).coerceAtLeast(dp(180))
+        val compact = resources.configuration.screenHeightDp < 700 || resources.configuration.screenWidthDp < 360
+        val verticalReserve = dp(if (compact) 84 else 112)
+        val availableWidth = (stage.width - dp(24)).coerceAtLeast(dp(112))
+        val availableHeight = (stage.height - verticalReserve).coerceAtLeast(dp(112))
+        val size = minOf(availableWidth, availableHeight, dp(320))
         container.layoutParams = (container.layoutParams as FrameLayout.LayoutParams).apply {
             width = size
             height = size
@@ -229,7 +263,9 @@ class MainActivity : AppCompatActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT
         )
         findViewById<View>(R.id.scanFrame).layoutParams = FrameLayout.LayoutParams(
-            size - dp(16), size - dp(16), android.view.Gravity.CENTER
+            (size - dp(16)).coerceAtLeast(dp(96)),
+            (size - dp(16)).coerceAtLeast(dp(96)),
+            android.view.Gravity.CENTER
         )
     }
 
