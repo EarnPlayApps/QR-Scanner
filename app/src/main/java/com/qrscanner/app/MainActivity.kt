@@ -128,6 +128,12 @@ class MainActivity : AppCompatActivity() {
             cameraPermission.launch(Manifest.permission.CAMERA); return
         }
         val launch = { showScanner() }
+        val bonus = prefs.getInt("bonus_scans", 0)
+        if (bonus > 0) {
+            prefs.edit().putInt("bonus_scans", bonus - 1).apply()
+            launch()
+            return
+        }
         if (!isPro() && scans > 0 && scans % 5 == 0 && interstitial != null) {
             val ad = interstitial
             interstitial = null
@@ -246,7 +252,19 @@ class MainActivity : AppCompatActivity() {
         root.addView(text("Status PRO hanya aktif selepas pengesahan langganan sebenar.", 13f, MUTED))
         root.addView(button("Tonton iklan untuk 1 imbasan bonus") {
             if (rewarded == null) { toast("Iklan belum tersedia."); loadRewarded() }
-            else { rewarded?.show(this) { toast("Imbasan bonus diberikan.") }; rewarded = null; loadRewarded() }
+            else {
+                val ad = rewarded
+                rewarded = null
+                ad?.fullScreenContentCallback = object : FullScreenContentCallback() {
+                    override fun onAdDismissedFullScreenContent() { loadRewarded() }
+                    override fun onAdFailedToShowFullScreenContent(error: AdError) { loadRewarded() }
+                }
+                ad?.show(this) {
+                    val credits = prefs.getInt("bonus_scans", 0) + 1
+                    prefs.edit().putInt("bonus_scans", credits).apply()
+                    toast("1 imbasan bonus telah ditambah.")
+                } ?: loadRewarded()
+            }
         })
         root.addView(button("Kembali") { showSettings() })
     }
@@ -288,9 +306,9 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showQrTypes() {
         base("QR Generator")
-        root.addView(text("Pilih jenis kandungan QR. Fungsi jana QR memerlukan akses PRO.", 13f, MUTED))
+        root.addView(text("Pilih jenis kandungan untuk menjana kod QR.", 13f, MUTED))
         listOf("URL", "Text", "vCard", "Wi-Fi", "Email", "Phone", "SMS", "Location", "Calendar", "Social media", "Payment").forEach { type ->
-            root.addView(button(type) { if (isPro()) showGenerator(type) else showPro() })
+            root.addView(button(type) { showGenerator(type) })
         }
         root.addView(button("Kembali") { showHome() })
     }
