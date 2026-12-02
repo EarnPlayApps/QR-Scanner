@@ -142,7 +142,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         setContentView(R.layout.activity_main)
-        applyVectorButtonIcons()
         adaptScannerLayout()
         preview = findViewById(R.id.preview)
         permissionButton = findViewById(R.id.permissionButton)
@@ -222,41 +221,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
-    }
-
-    private fun applyVectorButtonIcons() {
-        // Install vector assets directly as compound drawables with explicit bounds.
-        // This avoids platform Button/theme drawable tint differences on Android devices.
-        fun apply(buttonId: Int, iconId: Int, atStart: Boolean, sizeDp: Int = 24) {
-            val button = findViewById<Button>(buttonId) ?: return
-            val drawable = ContextCompat.getDrawable(this, iconId)?.mutate() ?: return
-            val size = (sizeDp * resources.displayMetrics.density).toInt()
-            drawable.setBounds(0, 0, size, size)
-            val tinted = androidx.core.graphics.drawable.DrawableCompat.wrap(drawable)
-            androidx.core.graphics.drawable.DrawableCompat.setTint(tinted, Color.rgb(217, 119, 36))
-            if (atStart) {
-                button.setCompoundDrawablesRelative(tinted, null, null, null)
-                button.compoundDrawablePadding = (7 * resources.displayMetrics.density).toInt()
-            } else {
-                button.setCompoundDrawables(null, tinted, null, null)
-                button.compoundDrawablePadding = (3 * resources.displayMetrics.density).toInt()
-            }
-        }
-
-        apply(R.id.startScanButton, R.drawable.ic_scan, true, 25)
-        apply(R.id.settingsButton, R.drawable.ic_menu, false, 23)
-        apply(R.id.flashHeaderButton, R.drawable.ic_language, false, 19)
-        apply(R.id.flashButton, R.drawable.ic_flash, false, 25)
-        apply(R.id.galleryButton, R.drawable.ic_gallery, false, 25)
-        apply(R.id.scanAgainButton, R.drawable.ic_scan, false, 26)
-        apply(R.id.promoButton, R.drawable.ic_info, false, 20)
-        apply(R.id.permissionButton, R.drawable.ic_scan, true, 22)
-        apply(R.id.resultBackButton, R.drawable.ic_back, false, 23)
-        apply(R.id.resultTopShareButton, R.drawable.ic_share, false, 23)
-        apply(R.id.copyButton, R.drawable.ic_copy, true, 21)
-        apply(R.id.shareButton, R.drawable.ic_share, true, 21)
-        apply(R.id.saveHistoryButton, R.drawable.ic_clock, true, 21)
-        apply(R.id.resultScanAgainButton, R.drawable.ic_scan, true, 22)
     }
 
     private fun showWelcomeScreen() {
