@@ -116,6 +116,7 @@ class MainActivity : AppCompatActivity() {
     private var scansSinceInterstitial = 0
     private var adsInitializationStarted = false
     private var scanningStarted = false
+    private var autoZoomApplied = false
     private var currentResultValue = ""
     private var currentResultFormat = ""
     private val history = mutableListOf<HistoryItem>()
@@ -172,8 +173,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.flashButton).setOnClickListener { toggleFlash() }
         findViewById<Button>(R.id.flashHeaderButton).setOnClickListener { toggleLanguage() }
         findViewById<Button>(R.id.promoButton).setOnClickListener { showProPage() }
-        findViewById<Button>(R.id.zoomOneButton).setOnClickListener { setCameraZoom(1f) }
-        findViewById<Button>(R.id.zoomTwoButton).setOnClickListener { setCameraZoom(2f) }
         findViewById<Button>(R.id.saveHistoryButton).setOnClickListener {
             if (currentResultValue.isBlank()) {
                 Toast.makeText(this, t("Tiada keputusan untuk disimpan.", "No result to save."), Toast.LENGTH_SHORT).show()
@@ -211,6 +210,30 @@ class MainActivity : AppCompatActivity() {
         findViewById<AdView>(R.id.welcomeBannerAd).visibility = View.GONE
         findViewById<View>(R.id.welcomeAdLabel).visibility = View.GONE
 
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when {
+                    findViewById<View>(R.id.resultScreen).visibility == View.VISIBLE -> beginScanning()
+                    findViewById<View>(R.id.mainContent).visibility == View.VISIBLE -> showWelcomeScreen()
+                    else -> finish()
+                }
+            }
+        })
+    }
+
+    private fun showWelcomeScreen() {
+        provider?.unbindAll()
+        provider = null
+        camera = null
+        scanningStarted = false
+        torchOn = false
+        findViewById<View>(R.id.mainContent).visibility = View.GONE
+        findViewById<View>(R.id.resultScreen).visibility = View.GONE
+        findViewById<View>(R.id.welcomeScreen).visibility = View.VISIBLE
+        findViewById<AdView>(R.id.bannerAd).visibility = View.GONE
+        findViewById<View>(R.id.scannerAdLabel).visibility = View.GONE
+        findViewById<AdView>(R.id.welcomeBannerAd).visibility = if (welcomeBannerLoaded) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.welcomeAdLabel).visibility = if (welcomeBannerLoaded) View.VISIBLE else View.GONE
     }
 
     private fun adaptScannerLayout() {
@@ -299,9 +322,7 @@ class MainActivity : AppCompatActivity() {
         button(R.id.galleryButton, "Galeri", "Gallery")
         button(R.id.scanAgainButton, "Imbas Sekarang", "Scan Now")
         button(R.id.permissionButton, "Benarkan Kamera", "Allow Camera")
-        button(R.id.zoomOneButton, "1x", "1x")
-        button(R.id.zoomTwoButton, "2x", "2x")
-        button(R.id.promoButton, "›", "›")
+        button(R.id.promoButton, "Info", "Info")
         label(R.id.promoTitle, "Naik Taraf ke Pro", "Upgrade to Pro")
         label(R.id.promoSubtitle, "Imbas tanpa had, tanpa iklan", "Unlimited scans, no ads")
         label(R.id.statusText, "Sedia untuk mengimbas", "Ready to scan")
@@ -395,6 +416,7 @@ class MainActivity : AppCompatActivity() {
     private fun beginScanning() {
         if (isFinishing || isDestroyed) return
         scanningStarted = true
+        autoZoomApplied = false
         findViewById<Button>(R.id.startScanButton).isEnabled = true
         findViewById<Button>(R.id.startScanButton).alpha = 1f
         findViewById<View>(R.id.welcomeScreen).visibility = View.GONE
@@ -688,6 +710,7 @@ class MainActivity : AppCompatActivity() {
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
 
+                autoZoomApplied = false
                 analysis.setAnalyzer(executor) { proxy ->
                     if (locked || isFinishing || isDestroyed) { runCatching { proxy.close() }; return@setAnalyzer }
                     val image = proxy.image
@@ -698,6 +721,32 @@ class MainActivity : AppCompatActivity() {
                         .addOnSuccessListener { codes ->
                             val first = codes.firstOrNull { !it.rawValue.isNullOrBlank() } ?: return@addOnSuccessListener
                             if (locked || isFinishing || isDestroyed) return@addOnSuccessListener
+                            // Automatically assist with distant/small codes; no manual 1x/2x controls.
+                            val bounds = first.boundingBox
+                            if (!autoZoomApplied && bounds != null && input.width > 0 && input.height > 0) {
+                                val areaRatio = (bounds.width().toFloat() * bounds.height().toFloat()) /
+                                    (input.width.toFloat() * input.height.toFloat())
+                                if (areaRatio in 0.0001f..0.045f) {
+                                    val zoomState = camera?.cameraInfo?.zoomState?.value
+                                    val targetZoom = minOf(2.0f, zoomState?.maxZoomRatio ?: 1f)
+                                    if (targetZoom > 1.05f) {
+                                        autoZoomApplied = true
+                                        camera?.cameraControl?.setZoomRatio(targetZoom)
+                                    }
+                                }
+                            }
+                            // Refocus the centre of the scan window when a code is detected.
+                            runOnUiThread {
+                                runCatching {
+                                    val point = preview.meteringPointFactory.createPoint(
+                                        preview.width / 2f, preview.height / 2f
+                                    )
+                                    val action = FocusMeteringAction.Builder(point)
+                                        .setAutoCancelDuration(2, java.util.concurrent.TimeUnit.SECONDS)
+                                        .build()
+                                    camera?.cameraControl?.startFocusAndMetering(action)
+                                }
+                            }
                             locked = true
                             val value = first.rawValue.orEmpty()
                             val format = formatName(first.format)
@@ -1288,39 +1337,59 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 4, 0, 4) }
             })
         }
-        heading(t("Harga Malaysia", "Malaysia pricing"), 16f)
+        heading(t("Pelan & perbezaan", "Plans & benefits"), 16f)
+        val isMalaysia = Locale.getDefault().country.equals("MY", ignoreCase = true)
         val plans = listOf(
-            Triple(t("Mingguan", "Weekly"), "RM3.90", "US$0.99"),
-            Triple(t("Bulanan", "Monthly"), "RM9.90", "US$2.99"),
-            Triple(t("Tahunan", "Yearly"), "RM59.90", "US$14.99"),
-            Triple("Lifetime", "RM129.90", "US$29.99")
+            Triple(t("Mingguan", "Weekly"), "RM3.90", t("Cuba ciri Pro untuk tempoh singkat", "Try Pro features for a short period")),
+            Triple(t("Bulanan", "Monthly"), "RM9.90", t("Sesuai untuk penggunaan berkala", "For regular everyday use")),
+            Triple(t("Tahunan", "Yearly"), "RM59.90", t("Nilai terbaik untuk pengguna aktif", "Best value for frequent users")),
+            Triple("Lifetime", "RM129.90", t("Bayar sekali, akses seumur hidup", "One payment, lifetime access"))
         )
         plans.forEachIndexed { index, plan ->
             val name = plan.first
             val localPrice = plan.second
-            val globalPrice = plan.third
+            val planDescription = plan.third
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
                 setPadding(14, 10, 14, 10)
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 4, 0, 4) }
             }
+            val planIcon = when (index) {
+                0 -> R.drawable.ic_clock
+                1 -> R.drawable.ic_scan
+                2 -> R.drawable.ic_crown
+                else -> R.drawable.ic_qr_small
+            }
+            card.addView(ImageView(this).apply {
+                setImageResource(planIcon)
+                contentDescription = name
+                layoutParams = LinearLayout.LayoutParams(42, 42).apply { bottomMargin = 6 }
+                setPadding(8, 8, 8, 8)
+                background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_icon_soft)
+            })
             card.addView(TextView(this).apply {
-                text = if (index == 2) "$name  •  " + t("Jimat berbanding bulanan", "Best annual value") else name
+                text = if (index == 2) "$name  •  " + t("Paling berbaloi", "Best value") else name
                 textSize = 14f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
             })
             card.addView(TextView(this).apply {
-                text = "$localPrice  |  $globalPrice"
+                text = if (isMalaysia) localPrice else t("Harga tempatan belum tersedia", "Local price not available yet")
                 textSize = 19f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.orange_dark))
                 setPadding(0, 4, 0, 2)
             })
             card.addView(TextView(this).apply {
+                text = planDescription
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
+                setPadding(0, 2, 0, 5)
+            })
+            card.addView(TextView(this).apply {
                 text = if (index == 3) t("Bayaran sekali sahaja • akses seumur hidup", "One-time payment • lifetime access")
-                else t("Diperbaharui secara automatik sehingga dibatalkan", "Automatically renews until cancelled")
+                else t("Langganan berkala • boleh dibatalkan", "Recurring subscription • cancellable")
                 textSize = 11f
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
             })
@@ -1344,8 +1413,14 @@ class MainActivity : AppCompatActivity() {
         }
         panel.addView(TextView(this).apply {
             text = t(
-                "Harga antarabangsa dipaparkan sebagai rujukan USD. Google Play boleh melaras harga mengikut negara, cukai dan mata wang tempatan. Langganan boleh dibatalkan melalui Google Play; Lifetime tiada pembaharuan.",
-                "International prices are shown as USD reference prices. Google Play may adjust local prices, taxes and currencies by country. Subscriptions can be cancelled through Google Play; Lifetime does not renew."
+                if (isMalaysia)
+                    "Harga dipaparkan dalam MYR untuk Malaysia. Pembelian belum diaktifkan; harga ini belum boleh dicaj."
+                else
+                    "Harga negara dan mata wang tempatan akan dipaparkan selepas Google Play Billing diaktifkan. Tiada caj boleh dibuat sekarang.",
+                if (isMalaysia)
+                    "Prices are shown in MYR for Malaysia. Purchases are not enabled; these prices cannot be charged yet."
+                else
+                    "Your country's local currency and price will be shown after Google Play Billing is enabled. No charge can be made now."
             )
             textSize = 11f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
