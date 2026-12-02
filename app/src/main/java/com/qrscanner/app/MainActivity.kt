@@ -142,6 +142,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         setContentView(R.layout.activity_main)
+        applyLayoutButtonIcons()
         adaptScannerLayout()
         preview = findViewById(R.id.preview)
         permissionButton = findViewById(R.id.permissionButton)
@@ -223,8 +224,35 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    // Apply vector icons only to programmatically-created buttons. XML buttons keep
-    // their own drawableStart/drawableTop so icons never overlap their labels.
+    // Apply vector icons dynamically to dialog actions.
+    // One icon system for every XML button: icons are assigned dynamically here.
+    private fun applyLayoutButtonIcons() {
+        val icons = listOf(
+            R.id.startScanButton to R.drawable.ic_scan,
+            R.id.settingsButton to R.drawable.ic_settings,
+            R.id.flashHeaderButton to R.drawable.ic_language,
+            R.id.flashButton to R.drawable.ic_flash,
+            R.id.scanAgainButton to R.drawable.ic_scan,
+            R.id.galleryButton to R.drawable.ic_gallery,
+            R.id.promoButton to R.drawable.ic_info,
+            R.id.permissionButton to R.drawable.ic_camera,
+            R.id.bottomScanButton to R.drawable.ic_scan,
+            R.id.bottomHistoryButton to R.drawable.ic_clock,
+            R.id.bottomSettingsButton to R.drawable.ic_settings,
+            R.id.bottomMoreButton to R.drawable.ic_more,
+            R.id.resultBackButton to R.drawable.ic_back,
+            R.id.resultTopShareButton to R.drawable.ic_share,
+            R.id.openButton to R.drawable.ic_link,
+            R.id.copyButton to R.drawable.ic_copy,
+            R.id.shareButton to R.drawable.ic_share,
+            R.id.saveHistoryButton to R.drawable.ic_clock,
+            R.id.resultScanAgainButton to R.drawable.ic_scan
+        )
+        icons.forEach { (viewId, drawableId) ->
+            findViewById<Button>(viewId)?.let { setVectorIcon(it, drawableId) }
+        }
+    }
+
     private fun applyDialogActionIcons(dialog: AlertDialog) {
         val iconSize = (18 * resources.displayMetrics.density).toInt()
         fun apply(button: Button?, drawableId: Int) {
@@ -242,6 +270,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setVectorIcon(button: Button, drawableId: Int) {
         val icon = ContextCompat.getDrawable(this, drawableId)?.mutate() ?: return
+        icon.setTint(android.graphics.Color.parseColor("#25283A"))
         val size = (18 * resources.displayMetrics.density).toInt()
         icon.setBounds(0, 0, size, size)
         button.compoundDrawablePadding = (9 * resources.displayMetrics.density).toInt()
