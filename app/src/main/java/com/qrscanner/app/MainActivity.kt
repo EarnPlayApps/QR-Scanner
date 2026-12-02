@@ -134,6 +134,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(card, LinearLayout.LayoutParams(-1, -2))
         root.addView(text(if (isMalay()) "Semua fungsi dalam satu aplikasi" else "Everything you need in one scanner", 12f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) })
         addNativeAd(root)
+        if (nativeAd == null) loadNativeAd()
         addBanner()
     }
     private fun panel() = LinearLayout(this).apply {
