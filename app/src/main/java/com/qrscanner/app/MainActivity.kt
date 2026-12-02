@@ -1438,7 +1438,7 @@ class MainActivity : AppCompatActivity() {
                             "These are proposed prices. Real payments require subscription and one-time products to be configured in Google Play Console and connected to the app. You will not be charged now."
                         ))
                         .setPositiveButton(t("Faham", "Got it"), null)
-                        .show().also { applyDialogActionIcons(it) }.also { applyDialogActionIcons(it) }
+                        .show().also { applyDialogActionIcons(it) }
                 }
             })
             panel.addView(card)
@@ -1920,7 +1920,7 @@ class MainActivity : AppCompatActivity() {
                         history.clear()
                         saveHistoryToPrefs()
                         Toast.makeText(this@MainActivity, "Sejarah scan telah dipadam.", Toast.LENGTH_SHORT).show()
-                    }.show()
+                    }.show().also { applyDialogActionIcons(it) }
             }
         }
         box.addView(historyButton)
@@ -1973,7 +1973,7 @@ class MainActivity : AppCompatActivity() {
             .setNeutralButton(t("Terma Penggunaan", "Terms of Use")) { _, _ ->
                 openPolicyUrl("https://github.com/EarnPlayApps/QR-Scanner/blob/main/TERMS_OF_USE.md")
             }
-            .show()
+            .show().also { applyDialogActionIcons(it) }
     }
 
     private fun openPolicyUrl(url: String) {
