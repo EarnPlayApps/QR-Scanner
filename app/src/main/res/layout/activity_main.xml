@@ -28,7 +28,7 @@
             android:paddingStart="22dp"
             android:paddingEnd="22dp"
             android:paddingTop="18dp"
-            android:paddingBottom="82dp">
+            android:paddingBottom="12dp">
 
         <Space android:layout_width="1dp" android:layout_height="4dp"/>
 
