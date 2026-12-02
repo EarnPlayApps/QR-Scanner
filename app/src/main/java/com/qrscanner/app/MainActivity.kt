@@ -1192,7 +1192,7 @@ class MainActivity : AppCompatActivity() {
             t("Pilih gambar dari galeri", "Choose image from Gallery"),
             t("Lampu suluh", "Flashlight"),
             t("Kamera depan / belakang", "Front / rear camera"),
-            t("Tonton iklan untuk +1 imbasan percuma", "Watch ad for +1 free scan"),
+            t("Tonton iklan untuk langkau 1 iklan penuh skrin", "Watch an ad to skip 1 full-screen ad"),
             t("Imbas semula", "Scan again")
         )
         AlertDialog.Builder(this)
@@ -1784,6 +1784,21 @@ class MainActivity : AppCompatActivity() {
             }
         }
         box.addView(historyButton)
+
+        val adPrivacyButton = Button(this).apply {
+            text = t("Pilihan Privasi Iklan", "Ad Privacy Options")
+            background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+            isAllCaps = false
+            minHeight = 48
+            setPadding(18, 8, 18, 8)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                48
+            ).apply { setMargins(0, 4, 0, 4) }
+            setOnClickListener { showAdPrivacyOptions() }
+        }
+        box.addView(adPrivacyButton)
 
         val settingsScroll = ScrollView(this).apply {
             isFillViewport = true
