@@ -32,6 +32,7 @@ import com.google.android.gms.ads.appopen.AppOpenAd
 import com.google.android.gms.ads.appopen.AppOpenAdLoadCallback
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.gms.ads.nativead.NativeAdLoadCallback
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
@@ -51,6 +52,7 @@ class MainActivity : AppCompatActivity() {
     private var appOpenCount = 0
     private var lastAppOpenAt = 0L
     private var firstResume = true
+    private var homeVisible = false
     private var scans = 0
     private var handling = false
     private var torch = false
@@ -86,6 +88,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { action() }
         }
     private fun base(title: String) {
+        homeVisible = false
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(18), dp(20), dp(12)); setBackgroundColor(BG) }
         setContentView(root)
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -99,6 +102,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showHome() {
         base(if (isMalay()) "Pengimbas QR & Barcode" else "QR & Barcode Scanner")
+        homeVisible = true
         val card = panel()
         card.addView(text(if (isMalay()) "Imbas dengan pantas" else "Scan instantly", 19f, INK, true))
         card.addView(text(if (isMalay()) "Halakan kamera pada kod QR atau barcode." else "Point your camera at a QR code or barcode.", 14f, MUTED).apply { setPadding(0, dp(8), 0, dp(16)) })
@@ -245,8 +249,8 @@ class MainActivity : AppCompatActivity() {
     }
     private fun loadNativeAd() {
         if (isPro()) return
-        NativeAd.load(this, AdsConfig.NATIVE, AdRequest.Builder().build(), object : com.google.android.gms.ads.nativead.NativeAd.OnNativeAdLoadedListener {
-            override fun onNativeAdLoaded(ad: NativeAd) { nativeAd?.destroy(); nativeAd = ad }
+        NativeAd.load(this, AdsConfig.NATIVE, AdRequest.Builder().build(), object : NativeAdLoadCallback() {
+            override fun onNativeAdLoaded(ad: NativeAd) { nativeAd?.destroy(); nativeAd = ad; if (homeVisible) runOnUiThread { addNativeAd(root) } }
         })
     }
     private fun addNativeAd(parent: LinearLayout) {
@@ -256,7 +260,7 @@ class MainActivity : AppCompatActivity() {
         val card = panel()
         val headline = text(ad.headline ?: "Cadangan untuk anda", 15f, INK, true)
         val body = text(ad.body.orEmpty(), 12f, MUTED)
-        val cta = button(ad.callToAction ?: "Ketahui lanjut") {}
+        val cta = text(ad.callToAction ?: "Ketahui lanjut", 13f, ORANGE, true)
         card.addView(text("IKLAN PILIHAN", 10f, ORANGE, true))
         card.addView(headline); card.addView(body); card.addView(cta)
         view.addView(card)
