@@ -49,12 +49,13 @@ import java.util.*
 import java.util.concurrent.Executors
 
 private object AdMobIds {
-    // Production AdMob ad unit IDs only. No Google demo/test ad IDs.
-    const val BANNER = "ca-app-pub-9940728659432865/2764564944"
-    const val INTERSTITIAL = "ca-app-pub-9940728659432865/6512238262"
-    const val REWARDED = "ca-app-pub-9940728659432865/7753257039"
-    const val NATIVE = "ca-app-pub-9940728659432865/2572993259"
-    const val APP_OPEN = "ca-app-pub-9940728659432865/9951869956"
+    // Use Google's official test inventory in debug builds so ad placement can be
+    // verified on-device. Release builds always use the app owner's production units.
+    val BANNER: String get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/6300978111" else "ca-app-pub-9940728659432865/2764564944"
+    val INTERSTITIAL: String get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/1033173712" else "ca-app-pub-9940728659432865/6512238262"
+    val REWARDED: String get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/5224354917" else "ca-app-pub-9940728659432865/7753257039"
+    val NATIVE: String get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/2247696110" else "ca-app-pub-9940728659432865/2572993259"
+    val APP_OPEN: String get() = if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/9257395921" else "ca-app-pub-9940728659432865/9951869956"
 }
 
 class MainActivity : AppCompatActivity() {
@@ -141,6 +142,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         setContentView(R.layout.activity_main)
+        applyVectorButtonIcons()
         adaptScannerLayout()
         preview = findViewById(R.id.preview)
         permissionButton = findViewById(R.id.permissionButton)
@@ -220,6 +222,41 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    private fun applyVectorButtonIcons() {
+        // Install vector assets directly as compound drawables with explicit bounds.
+        // This avoids platform Button/theme drawable tint differences on Android devices.
+        fun apply(buttonId: Int, iconId: Int, atStart: Boolean, sizeDp: Int = 24) {
+            val button = findViewById<Button>(buttonId) ?: return
+            val drawable = ContextCompat.getDrawable(this, iconId)?.mutate() ?: return
+            val size = (sizeDp * resources.displayMetrics.density).toInt()
+            drawable.setBounds(0, 0, size, size)
+            val tinted = androidx.core.graphics.drawable.DrawableCompat.wrap(drawable)
+            androidx.core.graphics.drawable.DrawableCompat.setTint(tinted, Color.rgb(217, 119, 36))
+            if (atStart) {
+                button.setCompoundDrawablesRelative(tinted, null, null, null)
+                button.compoundDrawablePadding = (7 * resources.displayMetrics.density).toInt()
+            } else {
+                button.setCompoundDrawables(null, tinted, null, null)
+                button.compoundDrawablePadding = (3 * resources.displayMetrics.density).toInt()
+            }
+        }
+
+        apply(R.id.startScanButton, R.drawable.ic_scan, true, 25)
+        apply(R.id.settingsButton, R.drawable.ic_menu, false, 23)
+        apply(R.id.flashHeaderButton, R.drawable.ic_language, false, 19)
+        apply(R.id.flashButton, R.drawable.ic_flash, false, 25)
+        apply(R.id.galleryButton, R.drawable.ic_gallery, false, 25)
+        apply(R.id.scanAgainButton, R.drawable.ic_scan, false, 26)
+        apply(R.id.promoButton, R.drawable.ic_info, false, 20)
+        apply(R.id.permissionButton, R.drawable.ic_scan, true, 22)
+        apply(R.id.resultBackButton, R.drawable.ic_back, false, 23)
+        apply(R.id.resultTopShareButton, R.drawable.ic_share, false, 23)
+        apply(R.id.copyButton, R.drawable.ic_copy, true, 21)
+        apply(R.id.shareButton, R.drawable.ic_share, true, 21)
+        apply(R.id.saveHistoryButton, R.drawable.ic_clock, true, 21)
+        apply(R.id.resultScanAgainButton, R.drawable.ic_scan, true, 22)
     }
 
     private fun showWelcomeScreen() {
