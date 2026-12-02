@@ -254,18 +254,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyDialogActionIcons(dialog: AlertDialog) {
-        val iconSize = (18 * resources.displayMetrics.density).toInt()
-        fun apply(button: Button?, drawableId: Int) {
-            button ?: return
-            val icon = ContextCompat.getDrawable(this, drawableId)?.mutate() ?: return
-            icon.setBounds(0, 0, iconSize, iconSize)
-            button.setCompoundDrawablesRelative(icon, null, null, null)
-            button.compoundDrawablePadding = (8 * resources.displayMetrics.density).toInt()
-            button.gravity = android.view.Gravity.CENTER
-        }
-        apply(dialog.getButton(AlertDialog.BUTTON_POSITIVE), R.drawable.ic_info)
-        apply(dialog.getButton(AlertDialog.BUTTON_NEGATIVE), R.drawable.ic_back)
-        apply(dialog.getButton(AlertDialog.BUTTON_NEUTRAL), R.drawable.ic_more)
+        setVectorIcon(dialog.getButton(AlertDialog.BUTTON_POSITIVE), R.drawable.ic_info)
+        setVectorIcon(dialog.getButton(AlertDialog.BUTTON_NEGATIVE), R.drawable.ic_back)
+        setVectorIcon(dialog.getButton(AlertDialog.BUTTON_NEUTRAL), R.drawable.ic_more)
     }
 
     private fun setVectorIcon(button: Button, drawableId: Int) {
