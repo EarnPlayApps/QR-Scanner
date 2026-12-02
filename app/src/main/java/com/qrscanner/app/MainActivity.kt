@@ -294,9 +294,18 @@ class MainActivity : AppCompatActivity() {
         base(if (isMalay()) "Hasil imbasan" else "Scan result")
         val card = panel()
         val detected = detectType(value)
-        card.addView(text(detected.first, 13f, ORANGE, true))
-        card.addView(text(value, 16f, INK, true))
-        card.addView(text("Format: " + detected.second, 12f, MUTED))
+        val logoRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        logoRow.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_qr_logo)
+            contentDescription = "QR Scanner logo"
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }, LinearLayout.LayoutParams(dp(54), dp(54)).apply { marginEnd = dp(12) })
+        val detectedText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        detectedText.addView(text(detected.first, 15f, INK, true))
+        detectedText.addView(text("Format: " + detected.second, 12f, MUTED))
+        logoRow.addView(detectedText)
+        card.addView(logoRow)
+        card.addView(text(value, 14f, INK, true).apply { setPadding(0, dp(12), 0, dp(4)) })
         card.addView(button("Maklumat terperinci") { showDetails(value) })
         card.addView(button(if (isMalay()) "Salin" else "Copy") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR result", value)); toast("Disalin") })
         card.addView(button(if (isMalay()) "Kongsi" else "Share") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, value), "Share")) })
@@ -363,7 +372,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun detectType(raw: String): Pair<String, String> {
-        val v = raw.trim()
+        val v = raw.trim().removePrefix("\uFEFF").trim()
         return when {
             v.startsWith("WIFI:", true) -> "Rangkaian Wi-Fi" to "Wi-Fi QR"
             v.startsWith("BEGIN:VCARD", true) -> "Kad Kenalan" to "vCard"
@@ -373,7 +382,7 @@ class MainActivity : AppCompatActivity() {
             v.startsWith("tel:", true) || v.matches(Regex("^\\+?[0-9][0-9() .-]{6,}$")) -> "Nombor Telefon" to "Telefon"
             v.startsWith("smsto:", true) || v.startsWith("sms:", true) -> "Mesej SMS" to "SMS"
             v.startsWith("geo:", true) -> "Lokasi / Koordinat" to "Geo URI"
-            v.startsWith("bitcoin:", true) || v.startsWith("upi:", true) || v.startsWith("payto:", true) || v.startsWith("000201") -> "Bayaran / Resit Digital" to "QR Pembayaran"
+            v.startsWith("bitcoin:", true) || v.startsWith("upi:", true) || v.startsWith("payto:", true) || v.startsWith("000201") || v.startsWith("000202") -> "Malaysia National QR / DuitNow" to "DuitNow QR"
             v.matches(Regex("^[0-9]{13}$")) -> "Kod Produk" to "EAN-13"
             v.matches(Regex("^[0-9]{8}$")) -> "Kod Produk" to "EAN-8"
             v.matches(Regex("^[0-9]{12}$")) -> "Kod Produk" to "UPC-A"
@@ -455,6 +464,11 @@ class MainActivity : AppCompatActivity() {
         base("Maklumat Terperinci")
         val card = panel()
         val info = detectType(raw)
+        card.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_qr_logo)
+            contentDescription = "QR Scanner logo"
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }, LinearLayout.LayoutParams(dp(64), dp(64)).apply { bottomMargin = dp(8) })
         card.addView(text("JENIS KANDUNGAN DIKESAN", 11f, ORANGE, true))
         card.addView(text(info.first, 21f, INK, true))
         card.addView(text("Format: " + info.second, 13f, MUTED, true))
@@ -480,7 +494,7 @@ class MainActivity : AppCompatActivity() {
             raw.startsWith("tel:", true) -> listOf("Nombor telefon: " + raw.removePrefix("tel:"))
             raw.startsWith("smsto:", true) || raw.startsWith("sms:", true) -> listOf("Kandungan SMS: " + raw)
             raw.startsWith("https://", true) || raw.startsWith("http://", true) -> listOf("Pautan penuh: $raw", "Domain: " + Uri.parse(raw).host.orEmpty())
-            raw.startsWith("000201") -> paymentFields(raw).ifEmpty { listOf("Data pembayaran: $raw") }
+            raw.trim().removePrefix("\uFEFF").startsWith("000201") || raw.trim().removePrefix("\uFEFF").startsWith("000202") -> paymentFields(raw.trim().removePrefix("\uFEFF")).ifEmpty { listOf("Data pembayaran: $raw") }
             else -> listOf("Nilai yang diimbas: $raw")
         }
         fields.forEach { field ->
