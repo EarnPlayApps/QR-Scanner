@@ -719,36 +719,36 @@ class MainActivity : AppCompatActivity() {
                     if (input == null) { proxy.close(); return@setAnalyzer }
                     scanner.process(input)
                         .addOnSuccessListener { codes ->
-                            val first = codes.firstOrNull { !it.rawValue.isNullOrBlank() } ?: return@addOnSuccessListener
+                            val candidate = codes.firstOrNull { it.boundingBox != null || !it.rawValue.isNullOrBlank() }
+                                ?: return@addOnSuccessListener
                             if (locked || isFinishing || isDestroyed) return@addOnSuccessListener
-                            // Automatically assist with distant/small codes; no manual 1x/2x controls.
-                            val bounds = first.boundingBox
-                            if (!autoZoomApplied && bounds != null && input.width > 0 && input.height > 0) {
-                                val areaRatio = (bounds.width().toFloat() * bounds.height().toFloat()) /
-                                    (input.width.toFloat() * input.height.toFloat())
-                                if (areaRatio in 0.0001f..0.045f) {
-                                    val zoomState = camera?.cameraInfo?.zoomState?.value
-                                    val targetZoom = minOf(2.0f, zoomState?.maxZoomRatio ?: 1f)
-                                    if (targetZoom > 1.05f) {
-                                        autoZoomApplied = true
-                                        camera?.cameraControl?.setZoomRatio(targetZoom)
+                            val bounds = candidate.boundingBox
+                            // If ML Kit sees a small/soft code but cannot decode it yet, zoom once and let the next frames retry.
+                            if (candidate.rawValue.isNullOrBlank()) {
+                                if (!autoZoomApplied && bounds != null && input.width > 0 && input.height > 0) {
+                                    val areaRatio = (bounds.width().toFloat() * bounds.height().toFloat()) /
+                                        (input.width.toFloat() * input.height.toFloat())
+                                    if (areaRatio in 0.0001f..0.045f) {
+                                        val zoomState = camera?.cameraInfo?.zoomState?.value
+                                        val targetZoom = minOf(2.0f, zoomState?.maxZoomRatio ?: 1f)
+                                        if (targetZoom > 1.05f) {
+                                            autoZoomApplied = true
+                                            camera?.cameraControl?.setZoomRatio(targetZoom)
+                                        }
                                     }
                                 }
-                            }
-                            // Refocus the centre of the scan window when a code is detected.
-                            runOnUiThread {
-                                runCatching {
-                                    val point = preview.meteringPointFactory.createPoint(
-                                        preview.width / 2f, preview.height / 2f
-                                    )
-                                    val action = FocusMeteringAction.Builder(point)
-                                        .setAutoCancelDuration(2, java.util.concurrent.TimeUnit.SECONDS)
-                                        .build()
-                                    camera?.cameraControl?.startFocusAndMetering(action)
+                                runOnUiThread {
+                                    runCatching {
+                                        val point = preview.meteringPointFactory.createPoint(preview.width / 2f, preview.height / 2f)
+                                        val action = FocusMeteringAction.Builder(point)
+                                            .setAutoCancelDuration(2, java.util.concurrent.TimeUnit.SECONDS).build()
+                                        camera?.cameraControl?.startFocusAndMetering(action)
+                                    }
                                 }
+                                return@addOnSuccessListener
                             }
                             locked = true
-                            val value = first.rawValue.orEmpty()
+                            val value = candidate.rawValue.orEmpty()
                             val format = formatName(first.format)
                             if (isFinishing || isDestroyed) {
                                 locked = false
