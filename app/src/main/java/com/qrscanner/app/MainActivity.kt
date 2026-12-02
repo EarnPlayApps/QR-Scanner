@@ -136,7 +136,13 @@ class MainActivity : AppCompatActivity() {
                 intArrayOf(0xFFFFF8F2.toInt(), 0xFFF4F7FC.toInt(), 0xFFFFF2E9.toInt())
             )
         }
-        setContentView(root)
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            setPadding(0, 0, 0, dp(18))
+            addView(root, ScrollView.LayoutParams(-1, -2))
+        }
+        setContentView(scroll)
         val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         brand.addView(ImageView(this).apply { setImageResource(R.drawable.ic_qr_logo); contentDescription = "QR Scanner logo" }, LinearLayout.LayoutParams(dp(46), dp(46)))
         val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0) }
@@ -149,21 +155,55 @@ class MainActivity : AppCompatActivity() {
     private fun showHome() {
         base(if (isMalay()) "Pengimbas QR & Barcode" else "QR & Barcode Scanner")
         homeVisible = true
-        val card = panel()
-        card.addView(text(if (isMalay()) "Imbas dengan pantas" else "Scan instantly", 19f, INK, true))
-        card.addView(text(if (isMalay()) "Halakan kamera pada kod QR atau barcode." else "Point your camera at a QR code or barcode.", 14f, MUTED).apply { setPadding(0, dp(8), 0, dp(16)) })
-        card.addView(button(if (isMalay()) "MULA IMBAS" else "START SCANNING") { openScanner() })
-        card.addView(button("QR Generator / Jenis QR") { showQrTypes() })
-        card.addView(button(if (isMalay()) "Pilih daripada Galeri" else "Choose from Gallery") { picker.launch("image/*") })
-        card.addView(button(if (isMalay()) "Sejarah Imbasan" else "Scan History") { showHistory() })
-        card.addView(button(if (isMalay()) "Tetapan" else "Settings") { showSettings() })
-        card.addView(text("Dibangunkan oleh EarnPlayApps", 11f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
-        root.addView(card, LinearLayout.LayoutParams(-1, -2))
-        root.addView(text(if (isMalay()) "Semua fungsi dalam satu aplikasi" else "Everything you need in one scanner", 12f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) })
+        val hero = panel().apply {
+            setPadding(dp(20), dp(20), dp(20), dp(20))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFFFFFFFF.toInt(), 0xFFFDF1E8.toInt(), 0xFFF4F7FF.toInt())
+            ).apply { cornerRadius = dp(28).toFloat(); setStroke(dp(1), 0xFFFFFFFF.toInt()) }
+        }
+        hero.addView(text(if (isMalay()) "Imbas. Kenal pasti. Selesai." else "Scan. Identify. Done.", 20f, INK, true))
+        hero.addView(text(if (isMalay()) "Pengimbas pintar QR & barcode dalam satu ruang." else "Your smart QR & barcode scanner in one place.", 13f, MUTED).apply { setPadding(0, dp(6), 0, dp(16)) })
+        hero.addView(button(if (isMalay()) "MULA IMBAS SEKARANG" else "START SCANNING") { openScanner() })
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
+        root.addView(text(if (isMalay()) "AKSES PANTAS" else "QUICK ACCESS", 11f, ORANGE, true).apply { setPadding(dp(4), 0, 0, dp(9)) })
+        fun tileRow(left: Pair<String, Int>, right: Pair<String, Int>, leftAction: () -> Unit, rightAction: () -> Unit) {
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            row.addView(homeTile(left.first, left.second, leftAction), LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = dp(7) })
+            row.addView(homeTile(right.first, right.second, rightAction), LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginStart = dp(7) })
+            root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        }
+        tileRow((if (isMalay()) "Jana QR" else "QR Generator") to android.R.drawable.ic_menu_edit,
+            (if (isMalay()) "Dari Galeri" else "From Gallery") to android.R.drawable.ic_menu_gallery,
+            { showQrTypes() }, { picker.launch("image/*") })
+        tileRow((if (isMalay()) "Sejarah" else "History") to android.R.drawable.ic_menu_recent_history,
+            (if (isMalay()) "Tetapan" else "Settings") to android.R.drawable.ic_menu_preferences,
+            { showHistory() }, { showSettings() })
+        root.addView(text("DIBANGUNKAN OLEH EARNPLAYAPPS", 10f, MUTED, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(5), 0, dp(10)) })
+        root.addView(text(if (isMalay()) "Pengalaman imbasan yang ringkas dan lancar." else "A clean, smooth scanning experience.", 11f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(8)) })
         addNativeAd(root)
         if (nativeAd == null) loadNativeAd()
         addBanner()
     }
+    private fun homeTile(label: String, iconRes: Int, action: () -> Unit): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xF9FFFFFF.toInt(), 0xEFFFFFFF.toInt(), 0xF7F5F9FF.toInt())
+            ).apply { cornerRadius = dp(23).toFloat(); setStroke(dp(1), 0xFFFFFFFF.toInt()) }
+            elevation = dp(5).toFloat()
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(iconRes); setColorFilter(ORANGE); contentDescription = label
+            }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { bottomMargin = dp(8) })
+            addView(text(label, 13f, INK, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+
     private fun panel() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(18), dp(18), dp(18), dp(18))
