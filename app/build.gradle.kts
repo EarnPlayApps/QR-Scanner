@@ -7,6 +7,10 @@ android {
     namespace = "com.qrscanner.app"
     compileSdk = 36
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.qrscanner.app"
         minSdk = 23
