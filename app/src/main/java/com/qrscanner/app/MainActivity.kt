@@ -29,10 +29,8 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.google.android.gms.ads.appopen.AppOpenAd
-import com.google.android.gms.ads.appopen.AppOpenAdLoadCallback
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
-import com.google.android.gms.ads.nativead.NativeAdLoadCallback
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
@@ -110,7 +108,8 @@ class MainActivity : AppCompatActivity() {
         card.addView(button(if (isMalay()) "Pilih daripada Galeri" else "Choose from Gallery") { picker.launch("image/*") })
         card.addView(button(if (isMalay()) "Sejarah Imbasan" else "Scan History") { showHistory() })
         card.addView(button(if (isMalay()) "Tetapan" else "Settings") { showSettings() })
-        root.addView(card, LinearLayout.LayoutParams(-1, -2))\n        root.addView(text(if (isMalay()) "Semua fungsi dalam satu aplikasi" else "Everything you need in one scanner", 12f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) })
+        root.addView(card, LinearLayout.LayoutParams(-1, -2))
+        root.addView(text(if (isMalay()) "Semua fungsi dalam satu aplikasi" else "Everything you need in one scanner", 12f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) })
         addNativeAd(root)
         addBanner()
     }
@@ -249,9 +248,17 @@ class MainActivity : AppCompatActivity() {
     }
     private fun loadNativeAd() {
         if (isPro()) return
-        NativeAd.load(this, AdsConfig.NATIVE, AdRequest.Builder().build(), object : NativeAdLoadCallback() {
-            override fun onNativeAdLoaded(ad: NativeAd) { nativeAd?.destroy(); nativeAd = ad; if (homeVisible) runOnUiThread { addNativeAd(root) } }
-        })
+        val loader = AdLoader.Builder(this, AdsConfig.NATIVE)
+            .forNativeAd { ad ->
+                nativeAd?.destroy()
+                nativeAd = ad
+                if (homeVisible) runOnUiThread { addNativeAd(root) }
+            }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(error: LoadAdError) { nativeAd = null }
+            })
+            .build()
+        loader.loadAd(AdRequest.Builder().build())
     }
     private fun addNativeAd(parent: LinearLayout) {
         if (isPro()) return
@@ -268,12 +275,11 @@ class MainActivity : AppCompatActivity() {
         view.setNativeAd(ad)
         parent.addView(view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         nativeAd = null
-        loadNativeAd()
     }
     private fun loadAppOpenAd() {
         if (isPro()) return
         AppOpenAd.load(this, AdsConfig.APP_OPEN, AdRequest.Builder().build(),
-            AppOpenAd.APP_OPEN_AD_ORIENTATION_PORTRAIT, object : AppOpenAdLoadCallback() {
+            object : AppOpenAd.AppOpenAdLoadCallback() {
                 override fun onAdLoaded(ad: AppOpenAd) { appOpenAd = ad }
             })
     }
