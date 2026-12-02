@@ -75,4 +75,5 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:24.7.0")
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     implementation("com.google.guava:guava:33.3.1-android")
+    implementation("com.google.zxing:core:3.5.3")
 }
