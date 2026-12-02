@@ -1,34 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.QRScanner" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.QRScanner" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#F07824</item>
+        <item name="colorPrimaryVariant">#D95F12</item>
+        <item name="colorSecondary">#F07824</item>
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:statusBarColor">#FFF8F6F1</item>
-        <item name="android:navigationBarDividerColor">#FFE6DCCD</item>
-        <item name="android:navigationBarColor">#FFF8F6F1</item>
-        <item name="android:windowBackground">@color/bg</item>
-        <item name="android:colorAccent">@color/orange</item>
-        <item name="colorPrimary">@color/orange</item>
-        <item name="colorOnPrimary">#FF25283A</item>
-        <item name="colorSecondary">#FFB8753D</item>
-        <item name="colorSurface">#FFFFFEFC</item>
-        <item name="colorOnSurface">@color/ink</item>
-    </style>
-    <style name="BottomNavButton" parent="@android:style/Widget.Material.Button.Borderless">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">64dp</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:minWidth">0dp</item>
-        <item name="android:minHeight">0dp</item>
-        <item name="android:paddingLeft">2dp</item>
-        <item name="android:paddingRight">2dp</item>
-        <item name="android:paddingTop">5dp</item>
-        <item name="android:paddingBottom">5dp</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textSize">10sp</item>
-        <item name="android:textColor">@color/ink</item>
-        <item name="android:fontFamily">sans</item>
-        <item name="android:background">@drawable/bg_nav_button</item>
-        <item name="android:drawablePadding">3dp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:statusBarColor">#F7F8FA</item>
+        <item name="android:navigationBarColor">#F7F8FA</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>
