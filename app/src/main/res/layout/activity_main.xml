@@ -657,7 +657,7 @@
                 android:text="History"
                 android:gravity="center"
                 android:textColor="#25283A"
-                android:background="@android:color/transparent"
+                android:background="@drawable/bg_nav_button"
                 android:backgroundTint="@null"/>
             <Button
                 android:id="@+id/bottomSettingsButton"
@@ -667,7 +667,7 @@
                 android:text="Settings"
                 android:gravity="center"
                 android:textColor="#25283A"
-                android:background="@android:color/transparent"
+                android:background="@drawable/bg_nav_button"
                 android:backgroundTint="@null"/>
             <Button
                 android:id="@+id/bottomMoreButton"
@@ -677,7 +677,7 @@
                 android:text="More"
                 android:gravity="center"
                 android:textColor="#25283A"
-                android:background="@android:color/transparent"
+                android:background="@drawable/bg_nav_button"
                 android:backgroundTint="@null"/>
         </LinearLayout>
     </LinearLayout>
