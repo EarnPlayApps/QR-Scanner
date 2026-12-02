@@ -144,7 +144,7 @@
             android:minWidth="0dp"
             android:minHeight="0dp"
             android:paddingStart="24dp"
-            android:paddingEnd="24dp"/>
+            android:paddingEnd="24dp" android:drawableTint="#D97724"/>
 
         <Space
             android:layout_width="1dp"
@@ -323,7 +323,7 @@
                 android:background="@drawable/bg_control"
                 android:backgroundTint="@null"
                 android:elevation="3dp"
-                android:stateListAnimator="@null"/>
+                android:stateListAnimator="@null" android:drawableTint="#D97724"/>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -362,7 +362,7 @@
                 android:background="@drawable/bg_control"
                 android:backgroundTint="@null"
                 android:padding="0dp"
-                android:contentDescription="Tukar bahasa"/>
+                android:contentDescription="Tukar bahasa" android:drawableTint="#D97724"/>
         </LinearLayout>
 
         <TextView
@@ -446,7 +446,7 @@
                 android:textColor="#25283A"
                 android:textSize="11sp"
                 android:background="@drawable/bg_icon_soft" android:elevation="3dp"
-                android:backgroundTint="@null"/>
+                android:backgroundTint="@null" android:drawableTint="#D97724"/>
 
             <Button
                 android:id="@+id/scanAgainButton"
@@ -466,7 +466,7 @@
                 android:textSize="12sp"
                 android:textStyle="normal"
                 android:background="@drawable/bg_icon_soft" android:elevation="3dp"
-                android:backgroundTint="@null"/>
+                android:backgroundTint="@null" android:drawableTint="#D97724"/>
 
             <Button
                 android:id="@+id/galleryButton"
@@ -484,7 +484,7 @@
                 android:textColor="#25283A"
                 android:textSize="11sp"
                 android:background="@drawable/bg_icon_soft" android:elevation="3dp"
-                android:backgroundTint="@null"/>
+                android:backgroundTint="@null" android:drawableTint="#D97724"/>
         </LinearLayout>
 
         <LinearLayout
@@ -541,7 +541,7 @@
                 android:gravity="center"
                 android:padding="0dp"
                 android:background="@drawable/bg_control"
-                android:backgroundTint="@null"/>
+                android:backgroundTint="@null" android:drawableTint="#D97724"/>
         </LinearLayout>
 
         <TextView
@@ -570,7 +570,7 @@
             android:background="@drawable/bg_button"
             android:backgroundTint="@null"
             android:minWidth="0dp"
-            android:minHeight="0dp"/>
+            android:minHeight="0dp" android:drawableTint="#D97724"/>
 
         <TextView
             android:id="@+id/scannerAdLabel"
@@ -617,7 +617,7 @@
                 android:drawableTop="@drawable/ic_scan"
                 android:textColor="#25283A"
                 android:background="@drawable/bg_nav_button"
-                android:backgroundTint="@null"/>
+                android:backgroundTint="@null" android:drawableTint="#D97724"/>
             <Button
                 android:id="@+id/bottomHistoryButton"
                 style="@style/BottomNavButton"
@@ -627,7 +627,7 @@
                 android:gravity="center"
                 android:textColor="#25283A"
                 android:background="@drawable/bg_nav_button"
-                android:backgroundTint="@null"/>
+                android:backgroundTint="@null" android:drawableTint="#D97724"/>
             <Button
                 android:id="@+id/bottomSettingsButton"
                 style="@style/BottomNavButton"
@@ -637,7 +637,7 @@
                 android:gravity="center"
                 android:textColor="#25283A"
                 android:background="@drawable/bg_nav_button"
-                android:backgroundTint="@null"/>
+                android:backgroundTint="@null" android:drawableTint="#D97724"/>
             <Button
                 android:id="@+id/bottomMoreButton"
                 style="@style/BottomNavButton"
@@ -647,7 +647,7 @@
                 android:gravity="center"
                 android:textColor="#25283A"
                 android:background="@drawable/bg_nav_button"
-                android:backgroundTint="@null"/>
+                android:backgroundTint="@null" android:drawableTint="#D97724"/>
         </LinearLayout>
     </LinearLayout>
 
@@ -684,7 +684,7 @@
                     android:drawableTop="@drawable/ic_back"
                     android:padding="9dp"
                     android:background="@drawable/bg_control"
-                    android:backgroundTint="@null"/>
+                    android:backgroundTint="@null" android:drawableTint="#D97724"/>
 
                 <TextView
                     android:layout_width="0dp"
@@ -708,7 +708,7 @@
                     android:padding="9dp"
                     android:background="@drawable/bg_control"
                     android:backgroundTint="@null"
-                    android:contentDescription="Share result"/>
+                    android:contentDescription="Share result" android:drawableTint="#D97724"/>
 
             </LinearLayout>
 
@@ -765,7 +765,7 @@
                     android:textColor="#25283A"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:background="@drawable/bg_icon_soft" android:backgroundTint="@null"/>
+                    android:background="@drawable/bg_icon_soft" android:backgroundTint="@null" android:drawableTint="#D97724"/>
 
                 <Button
                     android:id="@+id/copyButton"
@@ -779,7 +779,7 @@
                     android:textAllCaps="false"
                     android:textColor="#25283A"
                     android:textSize="15sp"
-                    android:background="@drawable/bg_icon_soft" android:backgroundTint="@null"/>
+                    android:background="@drawable/bg_icon_soft" android:backgroundTint="@null" android:drawableTint="#D97724"/>
 
                 <Button
                     android:id="@+id/shareButton"
@@ -793,7 +793,7 @@
                     android:textAllCaps="false"
                     android:textColor="#25283A"
                     android:textSize="15sp"
-                    android:background="@drawable/bg_icon_soft" android:backgroundTint="@null"/>
+                    android:background="@drawable/bg_icon_soft" android:backgroundTint="@null" android:drawableTint="#D97724"/>
 
                 <Button
                     android:id="@+id/saveHistoryButton"
@@ -807,7 +807,7 @@
                     android:textAllCaps="false"
                     android:textColor="#25283A"
                     android:textSize="15sp"
-                    android:background="@drawable/bg_icon_soft" android:backgroundTint="@null"/>
+                    android:background="@drawable/bg_icon_soft" android:backgroundTint="@null" android:drawableTint="#D97724"/>
 
             </LinearLayout>
 
@@ -881,7 +881,7 @@
                 android:textColor="#25283A"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:background="@drawable/bg_button"/>
+                android:background="@drawable/bg_button" android:drawableTint="#D97724"/>
 
         </LinearLayout>
     </ScrollView>
