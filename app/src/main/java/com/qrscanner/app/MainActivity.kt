@@ -297,34 +297,93 @@ class MainActivity : AppCompatActivity() {
     private fun detectType(raw: String): Pair<String, String> {
         val v = raw.trim()
         return when {
-            v.startsWith("WIFI:", true) -> "Wi-Fi network" to "Wi-Fi QR"
-            v.startsWith("BEGIN:VCARD", true) -> "Contact card" to "vCard"
-            v.startsWith("BEGIN:VEVENT", true) -> "Calendar event" to "iCalendar"
-            v.startsWith("https://", true) || v.startsWith("http://", true) -> "Website / URL" to "URL"
-            v.startsWith("mailto:", true) -> "Email address" to "Mail"
-            v.startsWith("tel:", true) -> "Phone number" to "Telephone"
-            v.startsWith("smsto:", true) || v.startsWith("sms:", true) -> "SMS message" to "SMS"
-            v.startsWith("geo:", true) -> "Location" to "Geo URI"
-            v.startsWith("bitcoin:", true) || v.startsWith("upi:", true) || v.startsWith("payto:", true) -> "Payment payload" to "Payment URI"
-            else -> "Text / Barcode data" to "QR or barcode"
+            v.startsWith("WIFI:", true) -> "Rangkaian Wi-Fi" to "Wi-Fi QR"
+            v.startsWith("BEGIN:VCARD", true) -> "Kad Kenalan" to "vCard"
+            v.startsWith("BEGIN:VEVENT", true) -> "Acara Kalendar" to "iCalendar"
+            v.startsWith("https://", true) || v.startsWith("http://", true) -> "Pautan Laman Web" to "URL"
+            v.startsWith("mailto:", true) || (v.contains("@") && !v.contains(" ")) -> "Alamat E-mel" to "E-mel"
+            v.startsWith("tel:", true) || v.matches(Regex("^\\+?[0-9][0-9() .-]{6,}$")) -> "Nombor Telefon" to "Telefon"
+            v.startsWith("smsto:", true) || v.startsWith("sms:", true) -> "Mesej SMS" to "SMS"
+            v.startsWith("geo:", true) -> "Lokasi / Koordinat" to "Geo URI"
+            v.startsWith("bitcoin:", true) || v.startsWith("upi:", true) || v.startsWith("payto:", true) || v.startsWith("000201") -> "Bayaran / Resit Digital" to "QR Pembayaran"
+            v.matches(Regex("^[0-9]{13}$")) -> "Kod Produk" to "EAN-13"
+            v.matches(Regex("^[0-9]{8}$")) -> "Kod Produk" to "EAN-8"
+            v.matches(Regex("^[0-9]{12}$")) -> "Kod Produk" to "UPC-A"
+            else -> "Teks / Data Barcode" to "Teks atau Barcode"
         }
     }
+    private fun paymentFields(raw: String): List<String> {
+        val result = mutableListOf<String>()
+        var i = 0
+        while (i + 4 <= raw.length) {
+            val tag = raw.substring(i, i + 2)
+            val length = raw.substring(i + 2, i + 4).toIntOrNull() ?: break
+            val start = i + 4
+            val end = start + length
+            if (end > raw.length) break
+            val value = raw.substring(start, end)
+            val label = when (tag) {
+                "00" -> "Versi format"
+                "01" -> "Jenis inisiasi"
+                "52" -> "Kod kategori peniaga"
+                "53" -> "Kod mata wang"
+                "54" -> "Jumlah bayaran"
+                "58" -> "Negara"
+                "59" -> "Nama peniaga"
+                "60" -> "Bandar"
+                "62" -> "Maklumat rujukan"
+                "63" -> "CRC / Semakan"
+                else -> "Data tambahan ($tag)"
+            }
+            if (tag != "26" && tag != "27" && tag != "28" && tag != "29" && tag != "30" && tag != "31" && tag != "32" && tag != "33" && tag != "34" && tag != "35" && tag != "36" && tag != "37" && tag != "38" && tag != "39" && tag != "40" && tag != "41" && tag != "42" && tag != "43" && tag != "44" && tag != "45" && tag != "46" && tag != "47" && tag != "48" && tag != "49" && tag != "50" && tag != "51") {
+                result.add("$label: $value")
+            } else {
+                result.add("Data akaun pembayaran ($tag): $value")
+            }
+            i = end
+            if (tag == "63") break
+        }
+        return result
+    }
     private fun showDetails(raw: String) {
-        base("Maklumat kod")
+        base("Maklumat Terperinci")
         val card = panel()
         val info = detectType(raw)
-        card.addView(text(info.first, 20f, INK, true))
-        card.addView(text("Format: " + info.second, 13f, ORANGE, true))
+        card.addView(text("JENIS KANDUNGAN DIKESAN", 11f, ORANGE, true))
+        card.addView(text(info.first, 21f, INK, true))
+        card.addView(text("Format: " + info.second, 13f, MUTED, true))
+        card.addView(text("BUTIRAN MAKLUMAT", 12f, ORANGE, true).apply { setPadding(0, dp(14), 0, dp(6)) })
         val fields = when {
-            raw.startsWith("WIFI:", true) -> raw.removePrefix("WIFI:").split(";").filter { it.contains(":") }.map { it.substringBefore(":") + ": " + it.substringAfter(":") }
-            raw.startsWith("BEGIN:VCARD", true) || raw.startsWith("BEGIN:VEVENT", true) -> raw.lines().filter { it.contains(":") }
+            raw.startsWith("WIFI:", true) -> raw.removePrefix("WIFI:").split(";").filter { it.contains(":") }.map {
+                val key = it.substringBefore(":")
+                val label = when (key) { "S" -> "Nama Wi-Fi (SSID)"; "T" -> "Keselamatan"; "P" -> "Kata laluan"; "H" -> "Rangkaian tersembunyi"; else -> key }
+                "$label: " + it.substringAfter(":")
+            }
+            raw.startsWith("BEGIN:VCARD", true) -> raw.lines().filter { it.contains(":") && !it.startsWith("BEGIN") && !it.startsWith("END") }.map {
+                val key = it.substringBefore(":").substringBefore(";")
+                val label = when (key) { "FN", "N" -> "Nama"; "TEL" -> "Nombor telefon"; "EMAIL" -> "E-mel"; "ORG" -> "Organisasi"; "ADR" -> "Alamat"; "URL" -> "Laman web"; else -> key }
+                "$label: " + it.substringAfter(":")
+            }
+            raw.startsWith("BEGIN:VEVENT", true) -> raw.lines().filter { it.contains(":") && !it.startsWith("BEGIN") && !it.startsWith("END") }.map {
+                val key = it.substringBefore(":").substringBefore(";")
+                val label = when (key) { "SUMMARY" -> "Tajuk acara"; "DTSTART" -> "Mula"; "DTEND" -> "Tamat"; "LOCATION" -> "Lokasi"; "DESCRIPTION" -> "Penerangan"; else -> key }
+                "$label: " + it.substringAfter(":")
+            }
             raw.startsWith("geo:", true) -> listOf("Koordinat: " + raw.removePrefix("geo:"))
-            raw.startsWith("mailto:", true) -> listOf("E-mel: " + raw.removePrefix("mailto:"))
-            raw.startsWith("tel:", true) -> listOf("Telefon: " + raw.removePrefix("tel:"))
-            else -> listOf(raw)
+            raw.startsWith("mailto:", true) -> listOf("Alamat e-mel: " + raw.removePrefix("mailto:"))
+            raw.startsWith("tel:", true) -> listOf("Nombor telefon: " + raw.removePrefix("tel:"))
+            raw.startsWith("smsto:", true) || raw.startsWith("sms:", true) -> listOf("Kandungan SMS: " + raw)
+            raw.startsWith("https://", true) || raw.startsWith("http://", true) -> listOf("Pautan penuh: $raw", "Domain: " + Uri.parse(raw).host.orEmpty())
+            raw.startsWith("000201") -> paymentFields(raw).ifEmpty { listOf("Data pembayaran: $raw") }
+            else -> listOf("Nilai yang diimbas: $raw")
         }
-        fields.forEach { card.addView(text(it, 14f, INK).apply { setPadding(0, dp(6), 0, dp(6)) }) }
-        card.addView(button("Salin maklumat") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR details", raw)); toast("Disalin") })
+        fields.forEach { field ->
+            val row = panel().apply { setPadding(dp(12), dp(10), dp(12), dp(10)) }
+            row.addView(text(field.substringBefore(":").ifBlank { "Maklumat" }, 11f, MUTED, true))
+            row.addView(text(field.substringAfter(":", field), 14f, INK, true))
+            card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
+        }
+        card.addView(button("Salin semua maklumat") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR details", raw)); toast("Disalin") })
         if (raw.startsWith("geo:", true)) card.addView(button("Buka peta") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(raw))) })
         card.addView(button("Kembali") { showResult(raw) })
         root.addView(card)
