@@ -81,10 +81,36 @@ class MainActivity : AppCompatActivity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun text(value: String, size: Float = 15f, color: Int = INK, bold: Boolean = false): TextView =
         TextView(this).apply { text = value; textSize = size; setTextColor(color); if (bold) setTypeface(null, 1) }
+    private fun buttonIcon(label: String): Int {
+        val s = label.lowercase()
+        return when {
+            s.contains("imbas") || s.contains("scan") || s.contains("kamera") -> android.R.drawable.ic_menu_camera
+            s.contains("generator") || s.contains("jana") || s.contains("qr") -> android.R.drawable.ic_menu_edit
+            s.contains("galeri") || s.contains("gallery") -> android.R.drawable.ic_menu_gallery
+            s.contains("sejarah") || s.contains("history") -> android.R.drawable.ic_menu_recent_history
+            s.contains("tetapan") || s.contains("settings") || s.contains("bahasa") || s.contains("theme") -> android.R.drawable.ic_menu_preferences
+            s.contains("salin") || s.contains("copy") -> android.R.drawable.ic_menu_set_as
+            s.contains("kongsi") || s.contains("share") -> android.R.drawable.ic_menu_share
+            s.contains("pautan") || s.contains("link") || s.contains("buka") -> android.R.drawable.ic_menu_view
+            s.contains("padam") || s.contains("clear") -> android.R.drawable.ic_menu_delete
+            s.contains("simpan") || s.contains("save") -> android.R.drawable.ic_menu_save
+            s.contains("maklumat") || s.contains("detail") -> android.R.drawable.ic_menu_info_details
+            s.contains("peta") || s.contains("location") -> android.R.drawable.ic_menu_mylocation
+            s.contains("lampu") || s.contains("flash") -> android.R.drawable.ic_menu_day
+            s.contains("bonus") || s.contains("iklan") || s.contains("pro") -> android.R.drawable.btn_star_big_on
+            s.contains("kembali") || s.contains("back") || s.contains("utama") || s.contains("home") -> android.R.drawable.ic_menu_revert
+            else -> android.R.drawable.ic_media_play
+        }
+    }
     private fun button(label: String, action: () -> Unit): Button =
         Button(this).apply {
             text = label; isAllCaps = false; textSize = 14f
             setTextColor(Color.WHITE)
+            val icon = ContextCompat.getDrawable(this@MainActivity, buttonIcon(label))
+            icon?.setTint(Color.WHITE)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
+            compoundDrawablePadding = dp(10)
+            gravity = Gravity.CENTER
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
                 intArrayOf(0xFFFFA34D.toInt(), 0xFFF07824.toInt(), 0xFFD95F12.toInt())
@@ -94,6 +120,7 @@ class MainActivity : AppCompatActivity() {
             }
             elevation = dp(5).toFloat()
             setPadding(dp(14), dp(9), dp(14), dp(9))
+            minHeight = dp(48)
             setOnClickListener { action() }
         }
     private fun base(title: String) {
