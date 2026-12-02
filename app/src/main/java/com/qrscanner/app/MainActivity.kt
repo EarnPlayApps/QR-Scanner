@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var preview: PreviewView
     private lateinit var status: TextView
     private var cameraProvider: ProcessCameraProvider? = null
+    private var activeCamera: androidx.camera.core.Camera? = null
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
     private var scans = 0
@@ -63,7 +64,16 @@ class MainActivity : AppCompatActivity() {
     private fun text(value: String, size: Float = 15f, color: Int = INK, bold: Boolean = false): TextView =
         TextView(this).apply { text = value; textSize = size; setTextColor(color); if (bold) setTypeface(null, 1) }
     private fun button(label: String, action: () -> Unit): Button =
-        Button(this).apply { text = label; isAllCaps = false; setTextColor(Color.WHITE); backgroundTintList = android.content.res.ColorStateList.valueOf(ORANGE); setOnClickListener { action() } }
+        Button(this).apply {
+            text = label; isAllCaps = false; textSize = 14f
+            setTextColor(Color.WHITE)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(ORANGE); cornerRadius = dp(15).toFloat()
+            }
+            elevation = dp(2).toFloat()
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            setOnClickListener { action() }
+        }
     private fun base(title: String) {
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(18), dp(20), dp(12)); setBackgroundColor(BG) }
         setContentView(root)
@@ -79,10 +89,10 @@ class MainActivity : AppCompatActivity() {
         card.addView(button(if (isMalay()) "Pilih daripada Galeri" else "Choose from Gallery") { picker.launch("image/*") })
         card.addView(button(if (isMalay()) "Sejarah Imbasan" else "Scan History") { showHistory() })
         card.addView(button(if (isMalay()) "Tetapan" else "Settings") { showSettings() })
-        root.addView(card, LinearLayout.LayoutParams(-1, -2))
+        root.addView(card, LinearLayout.LayoutParams(-1, -2))\n        root.addView(text(if (isMalay()) "Semua fungsi dalam satu aplikasi" else "Everything you need in one scanner", 12f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) })
         addBanner()
     }
-    private fun panel() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18)); background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(22).toFloat(); setStroke(dp(1), 0xFFEDEFF2.toInt()) } }
+    private fun panel() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(18)); background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(22).toFloat(); setStroke(dp(1), 0xFFFFE2D0.toInt()) }; elevation = dp(3).toFloat() }
     private fun openScanner() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             cameraPermission.launch(Manifest.permission.CAMERA); return
@@ -129,7 +139,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     }.addOnCompleteListener { proxy.close() }
             }
-            try { provider.unbindAll(); provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewUseCase, analysis) }
+            try { provider.unbindAll(); activeCamera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewUseCase, analysis) }
             catch (_: Exception) { toast("Kamera tidak dapat dimulakan.") }
         }, ContextCompat.getMainExecutor(this))
     }
@@ -217,7 +227,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun toggleTorch() {
         torch = !torch
-        cameraProvider?.boundCamera?.cameraControl?.enableTorch(torch)
+        activeCamera?.cameraControl?.enableTorch(torch)
     }
     private fun isMalay() = !prefs.getBoolean("english", false)
     private fun isPro() = prefs.getBoolean("pro_entitled", false)
