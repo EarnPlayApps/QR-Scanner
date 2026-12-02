@@ -7,6 +7,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Bitmap
+import android.content.ContentValues
+import android.os.Build
+import android.provider.MediaStore
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.EncodeHintType
 import android.net.Uri
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -105,9 +112,11 @@ class MainActivity : AppCompatActivity() {
         card.addView(text(if (isMalay()) "Imbas dengan pantas" else "Scan instantly", 19f, INK, true))
         card.addView(text(if (isMalay()) "Halakan kamera pada kod QR atau barcode." else "Point your camera at a QR code or barcode.", 14f, MUTED).apply { setPadding(0, dp(8), 0, dp(16)) })
         card.addView(button(if (isMalay()) "MULA IMBAS" else "START SCANNING") { openScanner() })
+        card.addView(button("QR Generator / Jenis QR") { showQrTypes() })
         card.addView(button(if (isMalay()) "Pilih daripada Galeri" else "Choose from Gallery") { picker.launch("image/*") })
         card.addView(button(if (isMalay()) "Sejarah Imbasan" else "Scan History") { showHistory() })
         card.addView(button(if (isMalay()) "Tetapan" else "Settings") { showSettings() })
+        card.addView(text("Dibangunkan oleh EarnPlayApps", 11f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, 0) })
         root.addView(card, LinearLayout.LayoutParams(-1, -2))
         root.addView(text(if (isMalay()) "Semua fungsi dalam satu aplikasi" else "Everything you need in one scanner", 12f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) })
         addNativeAd(root)
@@ -176,6 +185,7 @@ class MainActivity : AppCompatActivity() {
             val vib = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
             if (android.os.Build.VERSION.SDK_INT >= 26) vib.vibrate(VibrationEffect.createOneShot(90, VibrationEffect.DEFAULT_AMPLITUDE)) else @Suppress("DEPRECATION") vib.vibrate(90)
         }
+        if (prefs.getBoolean("sound", true)) try { android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 70).startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 120) } catch (_: Exception) {}
         val history = prefs.getString("history", "").orEmpty().split("\n").filter { it.isNotBlank() }.toMutableList()
         history.add(0, value); prefs.edit().putString("history", history.distinct().take(100).joinToString("\n")).apply()
         cameraProvider?.unbindAll()
@@ -184,7 +194,11 @@ class MainActivity : AppCompatActivity() {
     private fun showResult(value: String) {
         base(if (isMalay()) "Hasil imbasan" else "Scan result")
         val card = panel()
+        val detected = detectType(value)
+        card.addView(text(detected.first, 13f, ORANGE, true))
         card.addView(text(value, 16f, INK, true))
+        card.addView(text("Format: " + detected.second, 12f, MUTED))
+        card.addView(button("Maklumat terperinci") { showDetails(value) })
         card.addView(button(if (isMalay()) "Salin" else "Copy") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR result", value)); toast("Disalin") })
         card.addView(button(if (isMalay()) "Kongsi" else "Share") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, value), "Share")) })
         if (value.startsWith("https://") || value.startsWith("http://")) card.addView(button(if (isMalay()) "Buka pautan" else "Open link") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(value))) })
@@ -214,6 +228,8 @@ class MainActivity : AppCompatActivity() {
         root.addView(language)
         val vibration = Switch(this).apply { text = if (isMalay()) "Getaran" else "Vibration"; isChecked = prefs.getBoolean("vibration", true); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("vibration", b).apply() } }
         root.addView(vibration)
+        root.addView(Switch(this).apply { text = "Bunyi imbasan"; isChecked = prefs.getBoolean("sound", true); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("sound", b).apply() } })
+        root.addView(Switch(this).apply { text = "Buka pautan automatik"; isChecked = prefs.getBoolean("auto_open", false); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("auto_open", b).apply() } })
         root.addView(text(if (isMalay()) "Tema" else "Theme", 18f, INK, true).apply { setPadding(0, dp(16), 0, dp(6)) })
         listOf("Orange", "Red", "Purple", "Green", "Blue").forEach { name ->
             root.addView(button(name + if (prefs.getString("theme", "Orange") == name) " ✓" else "") {
@@ -234,6 +250,100 @@ class MainActivity : AppCompatActivity() {
         })
         root.addView(button("Kembali") { showSettings() })
     }
+
+    private fun detectType(raw: String): Pair<String, String> {
+        val v = raw.trim()
+        return when {
+            v.startsWith("WIFI:", true) -> "Wi-Fi network" to "Wi-Fi QR"
+            v.startsWith("BEGIN:VCARD", true) -> "Contact card" to "vCard"
+            v.startsWith("BEGIN:VEVENT", true) -> "Calendar event" to "iCalendar"
+            v.startsWith("https://", true) || v.startsWith("http://", true) -> "Website / URL" to "URL"
+            v.startsWith("mailto:", true) -> "Email address" to "Mail"
+            v.startsWith("tel:", true) -> "Phone number" to "Telephone"
+            v.startsWith("smsto:", true) || v.startsWith("sms:", true) -> "SMS message" to "SMS"
+            v.startsWith("geo:", true) -> "Location" to "Geo URI"
+            v.startsWith("bitcoin:", true) || v.startsWith("upi:", true) || v.startsWith("payto:", true) -> "Payment payload" to "Payment URI"
+            else -> "Text / Barcode data" to "QR or barcode"
+        }
+    }
+    private fun showDetails(raw: String) {
+        base("Maklumat kod")
+        val card = panel()
+        val info = detectType(raw)
+        card.addView(text(info.first, 20f, INK, true))
+        card.addView(text("Format: " + info.second, 13f, ORANGE, true))
+        val fields = when {
+            raw.startsWith("WIFI:", true) -> raw.removePrefix("WIFI:").split(";").filter { it.contains(":") }.map { it.substringBefore(":") + ": " + it.substringAfter(":") }
+            raw.startsWith("BEGIN:VCARD", true) || raw.startsWith("BEGIN:VEVENT", true) -> raw.lines().filter { it.contains(":") }
+            raw.startsWith("geo:", true) -> listOf("Koordinat: " + raw.removePrefix("geo:"))
+            raw.startsWith("mailto:", true) -> listOf("E-mel: " + raw.removePrefix("mailto:"))
+            raw.startsWith("tel:", true) -> listOf("Telefon: " + raw.removePrefix("tel:"))
+            else -> listOf(raw)
+        }
+        fields.forEach { card.addView(text(it, 14f, INK).apply { setPadding(0, dp(6), 0, dp(6)) }) }
+        card.addView(button("Salin maklumat") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR details", raw)); toast("Disalin") })
+        if (raw.startsWith("geo:", true)) card.addView(button("Buka peta") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(raw))) })
+        card.addView(button("Kembali") { showResult(raw) })
+        root.addView(card)
+    }
+    private fun showQrTypes() {
+        base("QR Generator")
+        root.addView(text("Pilih jenis kandungan QR. Fungsi jana QR memerlukan akses PRO.", 13f, MUTED))
+        listOf("URL", "Text", "vCard", "Wi-Fi", "Email", "Phone", "SMS", "Location", "Calendar", "Social media", "Payment").forEach { type ->
+            root.addView(button(type) { if (isPro()) showGenerator(type) else showPro() })
+        }
+        root.addView(button("Kembali") { showHome() })
+    }
+    private fun showGenerator(type: String) {
+        base("QR Generator")
+        root.addView(text("Jenis: " + type, 15f, ORANGE, true))
+        val input = EditText(this).apply { hint = "Masukkan kandungan. Untuk vCard/Wi-Fi gunakan nilai dipisahkan ;"; minLines = 3; gravity = Gravity.TOP; setPadding(dp(12), dp(12), dp(12), dp(12)) }
+        root.addView(input, LinearLayout.LayoutParams(-1, dp(110)))
+        val image = ImageView(this).apply { adjustViewBounds = true; setPadding(dp(12), dp(12), dp(12), dp(12)) }
+        root.addView(image, LinearLayout.LayoutParams(-1, dp(250)))
+        var generated: Bitmap? = null
+        root.addView(button("JANA QR") {
+            val payload = makePayload(type, input.text.toString())
+            if (payload.isBlank()) { toast("Sila isi kandungan."); return@button }
+            try {
+                val matrix = QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 600, 600, mapOf(EncodeHintType.MARGIN to 1))
+                val bmp = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
+                for (x in 0 until 600) for (y in 0 until 600) bmp.setPixel(x, y, if (matrix[x,y]) ORANGE else Color.WHITE)
+                generated = bmp
+                image.setImageBitmap(bmp)
+            } catch (_: Exception) { toast("Gagal menjana QR.") }
+        })
+        root.addView(button("SIMPAN KE GALERI") { generated?.let { saveQr(it) } ?: toast("Jana QR dahulu.") })
+        root.addView(button("Kembali") { showQrTypes() })
+    }
+    private fun makePayload(type: String, input: String): String {
+        val p = input.trim()
+        if (p.isBlank()) return ""
+        val a = p.split(";")
+        return when(type) {
+            "vCard" -> "BEGIN:VCARD\nVERSION:3.0\nFN:" + a.getOrElse(0){""} + "\nTEL:" + a.getOrElse(1){""} + "\nEMAIL:" + a.getOrElse(2){""} + "\nORG:" + a.getOrElse(3){""} + "\nEND:VCARD"
+            "Wi-Fi" -> "WIFI:T:" + a.getOrElse(2){"WPA"} + ";S:" + a.getOrElse(0){""} + ";P:" + a.getOrElse(1){""} + ";;"
+            "Email" -> "mailto:" + a.getOrElse(0){""} + "?subject=" + Uri.encode(a.getOrElse(1){""}) + "&body=" + Uri.encode(a.getOrElse(2){""})
+            "Phone" -> "tel:" + p
+            "SMS" -> "SMSTO:" + a.getOrElse(0){""} + ":" + a.getOrElse(1){""}
+            "Location" -> "geo:" + p
+            "Calendar" -> "BEGIN:VEVENT\nSUMMARY:" + a.getOrElse(0){""} + "\nDTSTART:" + a.getOrElse(1){""} + "\nDTEND:" + a.getOrElse(2){""} + "\nLOCATION:" + a.getOrElse(3){""} + "\nEND:VEVENT"
+            else -> p
+        }
+    }
+    private fun saveQr(bitmap: Bitmap) {
+        try {
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "EarnPlayApps-QR-" + System.currentTimeMillis() + ".png")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                if (Build.VERSION.SDK_INT >= 29) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/QR Scanner")
+            }
+            val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw Exception("URI")
+            contentResolver.openOutputStream(uri)?.use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            toast("QR disimpan ke galeri.")
+        } catch (_: Exception) { toast("Gagal menyimpan QR.") }
+    }
+
     private fun addBanner() {
         if (isPro()) return
         val ad = AdView(this).apply { adUnitId = AdsConfig.BANNER; setAdSize(AdSize.BANNER) }
