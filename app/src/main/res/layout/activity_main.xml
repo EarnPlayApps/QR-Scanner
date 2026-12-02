@@ -415,38 +415,7 @@
                     android:background="@drawable/scan_frame"/>
             </FrameLayout>
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|center_horizontal"
-                android:orientation="horizontal"
-                android:gravity="center"
-                android:layout_marginBottom="8dp">
-                <Button
-                    android:id="@+id/zoomOneButton"
-                    android:layout_width="58dp"
-                    android:layout_height="38dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:text="1x"
-                    android:textAllCaps="false"
-                    android:textColor="#25283A"
-                    android:textStyle="bold"
-                    android:background="@drawable/bg_zoom"
-                    android:backgroundTint="@null"/>
-                <Button
-                    android:id="@+id/zoomTwoButton"
-                    android:layout_width="58dp"
-                    android:layout_height="38dp"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:layout_marginStart="6dp"
-                    android:text="2x"
-                    android:textAllCaps="false"
-                    android:textColor="#25283A"
-                    android:background="@drawable/bg_control"
-                    android:backgroundTint="@null"/>
-            </LinearLayout>
+            
         </FrameLayout>
 
         <LinearLayout
