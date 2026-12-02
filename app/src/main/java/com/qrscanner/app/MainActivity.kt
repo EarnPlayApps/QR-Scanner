@@ -380,38 +380,76 @@ class MainActivity : AppCompatActivity() {
             else -> "Teks / Data Barcode" to "Teks atau Barcode"
         }
     }
-    private fun paymentFields(raw: String): List<String> {
-        val result = mutableListOf<String>()
+    private fun parseEmvTlv(data: String): List<Pair<String, String>> {
+        val fields = mutableListOf<Pair<String, String>>()
         var i = 0
-        while (i + 4 <= raw.length) {
-            val tag = raw.substring(i, i + 2)
-            val length = raw.substring(i + 2, i + 4).toIntOrNull() ?: break
-            val start = i + 4
-            val end = start + length
-            if (end > raw.length) break
-            val value = raw.substring(start, end)
-            val label = when (tag) {
-                "00" -> "Versi format"
-                "01" -> "Jenis inisiasi"
-                "52" -> "Kod kategori peniaga"
-                "53" -> "Kod mata wang"
-                "54" -> "Jumlah bayaran"
-                "58" -> "Negara"
-                "59" -> "Nama peniaga"
-                "60" -> "Bandar"
-                "62" -> "Maklumat rujukan"
-                "63" -> "CRC / Semakan"
-                else -> "Data tambahan ($tag)"
-            }
-            if (tag != "26" && tag != "27" && tag != "28" && tag != "29" && tag != "30" && tag != "31" && tag != "32" && tag != "33" && tag != "34" && tag != "35" && tag != "36" && tag != "37" && tag != "38" && tag != "39" && tag != "40" && tag != "41" && tag != "42" && tag != "43" && tag != "44" && tag != "45" && tag != "46" && tag != "47" && tag != "48" && tag != "49" && tag != "50" && tag != "51") {
-                result.add("$label: $value")
-            } else {
-                result.add("Data akaun pembayaran ($tag): $value")
-            }
-            i = end
+        while (i + 4 <= data.length) {
+            val tag = data.substring(i, i + 2)
+            val length = data.substring(i + 2, i + 4).toIntOrNull() ?: break
+            val valueStart = i + 4
+            val valueEnd = valueStart + length
+            if (length < 0 || valueEnd > data.length) break
+            fields.add(tag to data.substring(valueStart, valueEnd))
+            i = valueEnd
             if (tag == "63") break
         }
-        return result
+        return fields
+    }
+
+    private fun paymentFields(raw: String): List<String> {
+        val result = mutableListOf<String>()
+        val top = parseEmvTlv(raw.trim())
+        if (top.isEmpty()) return listOf("Data pembayaran: $raw")
+        top.forEach { (tag, value) ->
+            when (tag) {
+                "00" -> result.add("Versi format: $value")
+                "01" -> result.add("Jenis QR: " + when (value) {
+                    "11" -> "Statik (jumlah dimasukkan oleh pembayar)"
+                    "12" -> "Dinamik"
+                    else -> value
+                })
+                in "26".."51" -> {
+                    result.add("Maklumat akaun DuitNow: ")
+                    parseEmvTlv(value).forEach { (subTag, subValue) ->
+                        val label = when (subTag) {
+                            "00" -> "Pengenal rangkaian pembayaran (AID)"
+                            "01" -> "Kod penyedia / akaun pembayaran"
+                            "02" -> "Rujukan akaun penerima"
+                            else -> "Data akaun tambahan ($subTag)"
+                        }
+                        result.add("$label: $subValue")
+                    }
+                }
+                "52" -> result.add("Kod kategori peniaga: $value")
+                "53" -> result.add("Mata wang: " + when (value) {
+                    "458" -> "MYR – Ringgit Malaysia"
+                    else -> value
+                })
+                "54" -> result.add("Jumlah bayaran: RM $value")
+                "55" -> result.add("Jenis caj: $value")
+                "56" -> result.add("Kadar caj: $value")
+                "57" -> result.add("Jumlah caj: $value")
+                "58" -> result.add("Negara: " + if (value == "MY") "Malaysia" else value)
+                "59" -> result.add("Nama penerima / peniaga: $value")
+                "60" -> result.add("Bandar: $value")
+                "62" -> {
+                    parseEmvTlv(value).forEach { (subTag, subValue) ->
+                        val label = when (subTag) {
+                            "01" -> "Rujukan bil"
+                            "05" -> "Rujukan penerima"
+                            "07" -> "Maklumat terminal"
+                            "08" -> "Tujuan transaksi"
+                            "09" -> "Rujukan akaun"
+                            else -> "Maklumat rujukan tambahan ($subTag)"
+                        }
+                        result.add("$label: $subValue")
+                    }
+                }
+                "63" -> result.add("CRC / Semakan data: $value")
+                else -> result.add("Data tambahan ($tag): $value")
+            }
+        }
+        return result.filter { it.isNotBlank() }
     }
     private fun showDetails(raw: String) {
         base("Maklumat Terperinci")
