@@ -1375,12 +1375,14 @@ class MainActivity : AppCompatActivity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             setPadding(12, 12, 12, 12)
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
+            contentDescription = t("Pratonton kod QR", "QR code preview")
         }
-        panel.addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 250).apply { setMargins(0, 12, 0, 8) })
+        panel.addView(image, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 240).apply { setMargins(0, 12, 0, 8) })
         val actions = LinearLayout(this).apply { visibility = View.GONE }
         panel.addView(actions)
         val inputs = mutableListOf<EditText>()
         var qrBitmap: Bitmap? = null
+
         fun addInput(label: String, hint: String, input: Int = android.text.InputType.TYPE_CLASS_TEXT) {
             fields.addView(TextView(this).apply {
                 text = label
@@ -1394,6 +1396,7 @@ class MainActivity : AppCompatActivity() {
                 textSize = 14f
                 setSingleLine(true)
                 setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ink))
+                setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted))
                 background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
                 setPadding(12, 8, 12, 8)
                 minHeight = 48
@@ -1401,25 +1404,55 @@ class MainActivity : AppCompatActivity() {
             fields.addView(edit)
             inputs.add(edit)
         }
+
         fun renderFields(index: Int) {
             fields.removeAllViews()
             inputs.clear()
             image.visibility = View.GONE
             actions.visibility = View.GONE
+            qrBitmap = null
             val phone = android.text.InputType.TYPE_CLASS_PHONE
             val email = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
             when (index) {
-                0, 8, 9 -> addInput(t("Pautan", "URL"), "https://example.com")
-                1 -> { addInput(t("Nombor WhatsApp dengan kod negara", "WhatsApp number with country code"), "60123456789", phone); addInput(t("Mesej automatik (pilihan)", "Prefilled message (optional)"), t("Hai, saya berminat", "Hi, I'm interested")) }
+                0, 8, 9 -> addInput(t("Pautan URL", "URL link"), "https://example.com")
+                1 -> {
+                    addInput(t("Nombor WhatsApp dengan kod negara", "WhatsApp number with country code"), "60123456789", phone)
+                    addInput(t("Mesej automatik (pilihan)", "Prefilled message (optional)"), t("Hai, saya berminat", "Hi, I'm interested"))
+                }
                 2 -> addInput(t("Nombor telefon", "Phone number"), "+60123456789", phone)
-                3 -> { addInput(t("Nombor telefon", "Phone number"), "+60123456789", phone); addInput(t("Mesej SMS", "SMS message"), "") }
-                4 -> { addInput(t("Alamat emel", "Email address"), "hello@example.com", email); addInput(t("Subjek", "Subject"), ""); addInput(t("Mesej", "Message"), "") }
+                3 -> {
+                    addInput(t("Nombor telefon", "Phone number"), "+60123456789", phone)
+                    addInput(t("Mesej SMS (pilihan)", "SMS message (optional)"), "")
+                }
+                4 -> {
+                    addInput(t("Alamat emel", "Email address"), "hello@example.com", email)
+                    addInput(t("Subjek (pilihan)", "Subject (optional)"), "")
+                    addInput(t("Mesej (pilihan)", "Message (optional)"), "")
+                }
                 5 -> addInput(t("Teks", "Text"), t("Taip teks di sini", "Type your text"))
-                6 -> { addInput("SSID", t("Nama Wi-Fi", "Wi-Fi name")); addInput(t("Kata laluan", "Password"), ""); addInput(t("Keselamatan WPA/WEP/NOPASS", "Security WPA/WEP/NOPASS"), "WPA") }
-                7 -> { addInput(t("Nama penuh", "Full name"), ""); addInput(t("Nombor telefon", "Phone number"), "", phone); addInput(t("Alamat emel", "Email"), "", email); addInput(t("Organisasi", "Organization"), "") }
+                6 -> {
+                    addInput("SSID", t("Nama Wi-Fi", "Wi-Fi name"))
+                    addInput(t("Kata laluan", "Password"), "")
+                    addInput(t("Keselamatan: WPA, WEP atau nopass", "Security: WPA, WEP or nopass"), "WPA")
+                }
+                7 -> {
+                    addInput(t("Nama penuh", "Full name"), "")
+                    addInput(t("Nombor telefon (pilihan)", "Phone number (optional)"), "", phone)
+                    addInput(t("Alamat emel (pilihan)", "Email (optional)"), "", email)
+                    addInput(t("Organisasi (pilihan)", "Organization (optional)"), "")
+                }
             }
         }
+
         fun value(i: Int) = inputs.getOrNull(i)?.text?.toString()?.trim().orEmpty()
+        fun wifiEscape(v: String) = v.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace(":", "\\:")
+        fun vcardEscape(v: String) = v.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+        fun validUrl(raw: String): String? {
+            val candidate = raw.trim().let { if (it.startsWith("https://", true) || it.startsWith("http://", true)) it else "https://$it" }
+            val uri = Uri.parse(candidate)
+            return if ((uri.scheme == "https" || uri.scheme == "http") && !uri.host.isNullOrBlank() && uri.host!!.contains(".")) candidate else null
+        }
+
         val generate = Button(this).apply {
             text = t("Jana QR", "Generate QR")
             isAllCaps = false
@@ -1427,6 +1460,7 @@ class MainActivity : AppCompatActivity() {
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
         }
         panel.addView(generate, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 50).apply { setMargins(0, 12, 0, 4) })
+
         fun shareQr() {
             val bitmap = qrBitmap ?: return
             runCatching {
@@ -1441,8 +1475,10 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent.createChooser(send, t("Kongsi QR", "Share QR")))
             }.onFailure { Toast.makeText(this, t("Tidak dapat berkongsi QR.", "Unable to share QR."), Toast.LENGTH_LONG).show() }
         }
+
         fun saveQrToGallery() {
             val bitmap = qrBitmap ?: return
+            var uri: Uri? = null
             runCatching {
                 val values = android.content.ContentValues().apply {
                     put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "QR-${System.currentTimeMillis()}.png")
@@ -1450,17 +1486,20 @@ class MainActivity : AppCompatActivity() {
                     put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/QR Scanner")
                     put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
                 }
-                val uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+                uri = contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
                     ?: error("Unable to create image")
-                contentResolver.openOutputStream(uri)?.use { output ->
+                contentResolver.openOutputStream(uri!!)?.use { output ->
                     if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) error("Unable to encode image")
                 } ?: error("Unable to open image output")
-                values.clear()
-                values.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0)
-                contentResolver.update(uri, values, null, null)
+                val ready = android.content.ContentValues().apply { put(android.provider.MediaStore.Images.Media.IS_PENDING, 0) }
+                contentResolver.update(uri!!, ready, null, null)
                 Toast.makeText(this, t("QR disimpan dalam Galeri > Pictures/QR Scanner.", "QR saved to Gallery > Pictures/QR Scanner."), Toast.LENGTH_LONG).show()
-            }.onFailure { Toast.makeText(this, t("Gagal menyimpan QR ke galeri.", "Could not save QR to gallery."), Toast.LENGTH_LONG).show() }
+            }.onFailure {
+                uri?.let { runCatching { contentResolver.delete(it, null, null) } }
+                Toast.makeText(this, t("Gagal menyimpan QR ke galeri.", "Could not save QR to gallery."), Toast.LENGTH_LONG).show()
+            }
         }
+
         actions.addView(Button(this).apply {
             text = t("Simpan ke Galeri", "Save to Gallery")
             isAllCaps = false
@@ -1475,40 +1514,66 @@ class MainActivity : AppCompatActivity() {
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_glass)
             setOnClickListener { shareQr() }
         }, LinearLayout.LayoutParams(0, 48, 1f).apply { setMargins(4, 4, 4, 4) })
+
         generate.setOnClickListener {
-            val i = spinner.selectedItemPosition
-            val payload = when (i) {
-                0, 8, 9 -> value(0).let { if (it.startsWith("http://") || it.startsWith("https://")) it else "https://" + it }
+            val index = spinner.selectedItemPosition
+            val payload = when (index) {
+                0, 8, 9 -> validUrl(value(0)) ?: ""
                 1 -> {
                     val number = value(0).filter { it.isDigit() }
-                    "https://wa.me/" + number + if (value(1).isNotBlank()) "?text=" + Uri.encode(value(1)) else ""
+                    if (number.length < 8 || number.length > 15) "" else
+                        "https://wa.me/$number" + if (value(1).isNotBlank()) "?text=" + Uri.encode(value(1)) else ""
                 }
-                2 -> "tel:" + value(0)
-                3 -> "SMSTO:" + value(0) + ":" + value(1)
-                4 -> "mailto:" + value(0) + "?subject=" + Uri.encode(value(1)) + "&body=" + Uri.encode(value(2))
+                2 -> {
+                    val number = value(0).filter { it.isDigit() }
+                    if (number.length < 7 || number.length > 15) "" else "tel:" + value(0)
+                }
+                3 -> {
+                    val number = value(0).filter { it.isDigit() }
+                    if (number.length < 7 || number.length > 15) "" else "SMSTO:" + number + ":" + value(1)
+                }
+                4 -> if (android.util.Patterns.EMAIL_ADDRESS.matcher(value(0)).matches())
+                    "mailto:" + value(0) + "?subject=" + Uri.encode(value(1)) + "&body=" + Uri.encode(value(2)) else ""
                 5 -> value(0)
-                6 -> "WIFI:T:" + value(2).ifBlank { "WPA" } + ";S:" + value(0) + ";P:" + value(1) + ";;"
-                7 -> "BEGIN:VCARD\nVERSION:3.0\nFN:" + value(0) + "\nTEL:" + value(1) + "\nEMAIL:" + value(2) + "\nORG:" + value(3) + "\nEND:VCARD"
+                6 -> {
+                    val ssid = value(0)
+                    val security = value(2).uppercase().ifBlank { "WPA" }
+                    if (ssid.isBlank() || security !in setOf("WPA", "WEP", "NOPASS") || (security != "NOPASS" && value(1).isBlank())) ""
+                    else "WIFI:T:$security;S:${wifiEscape(ssid)};P:${wifiEscape(value(1))};;"
+                }
+                7 -> {
+                    val name = value(0)
+                    if (name.isBlank()) "" else "BEGIN:VCARD\nVERSION:3.0\nFN:${vcardEscape(name)}\n" +
+                        (if (value(1).isNotBlank()) "TEL:${vcardEscape(value(1))}\n" else "") +
+                        (if (value(2).isNotBlank()) "EMAIL:${vcardEscape(value(2))}\n" else "") +
+                        (if (value(3).isNotBlank()) "ORG:${vcardEscape(value(3))}\n" else "") + "END:VCARD"
+                }
                 else -> ""
             }
-            if (payload.isBlank() || (i == 1 && value(0).filter { it.isDigit() }.length < 8)) {
-                Toast.makeText(this, t("Sila lengkapkan maklumat dengan betul.", "Please enter valid details."), Toast.LENGTH_LONG).show()
+            if (payload.isBlank()) {
+                Toast.makeText(this, t("Maklumat tidak lengkap atau format tidak sah. Sila semak semula.", "Missing or invalid details. Please check your entries."), Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
             runCatching {
                 val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 2)
-                val matrix = QRCodeWriter().encode(payload, ZxingFormat.QR_CODE, 900, 900, hints)
-                val bitmap = Bitmap.createBitmap(900, 900, Bitmap.Config.ARGB_8888)
-                for (x in 0 until 900) for (y in 0 until 900) bitmap.setPixel(x, y, if (matrix[x, y]) Color.BLACK else Color.WHITE)
+                val size = 720
+                val matrix = QRCodeWriter().encode(payload, ZxingFormat.QR_CODE, size, size, hints)
+                val pixels = IntArray(size * size)
+                for (y in 0 until size) for (x in 0 until size) {
+                    pixels[y * size + x] = if (matrix[x, y]) Color.BLACK else Color.WHITE
+                }
+                val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+                bitmap.setPixels(pixels, 0, size, 0, 0, size, size)
                 qrBitmap = bitmap
                 image.setImageBitmap(bitmap)
                 image.visibility = View.VISIBLE
                 actions.visibility = View.VISIBLE
                 Toast.makeText(this, t("QR berjaya dijana.", "QR generated successfully."), Toast.LENGTH_SHORT).show()
             }.onFailure {
-                Toast.makeText(this, t("Gagal menjana QR. Semak maklumat.", "Could not generate QR. Check the details."), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, t("Gagal menjana QR. Semak maklumat atau pendekkan teks.", "Could not generate QR. Check the details or shorten the text."), Toast.LENGTH_LONG).show()
             }
         }
+
         spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) { renderFields(position) }
