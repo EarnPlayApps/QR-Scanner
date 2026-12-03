@@ -73,6 +73,7 @@ class MainActivity : AppCompatActivity() {
     private var scans = 0
     private var backPresses = 0
     private var lastBackAdAt = 0L
+    private var lastHomeBackAt = 0L
     private var handling = false
     private var torch = false
     private val picker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -181,6 +182,7 @@ class MainActivity : AppCompatActivity() {
             setOnClickListener { action() }
         }
     private fun base(title: String) {
+        currentPage = "page"
         homeVisible = false
         window.statusBarColor = BG
         window.navigationBarColor = BG
@@ -235,6 +237,7 @@ class MainActivity : AppCompatActivity() {
     private fun showHome() {
         currentPage = "home"
         base(if (isMalay()) "Pengimbas QR & Barcode" else "QR & Barcode Scanner")
+        currentPage = "home"
         homeVisible = true
         val hero = panel().apply {
             setPadding(dp(20), dp(20), dp(20), dp(20))
@@ -1142,7 +1145,16 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() { super.onResume(); showAppOpenIfReady() }
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        if (currentPage == "home") { super.onBackPressed(); return }
+        if (currentPage == "home") {
+            val now = System.currentTimeMillis()
+            if (now - lastHomeBackAt < 2000L) {
+                finish()
+            } else {
+                lastHomeBackAt = now
+                toast(tr("Tekan sekali lagi untuk keluar", "Press back again to exit"))
+            }
+            return
+        }
         backPresses++
         val now = System.currentTimeMillis()
         if (!isPro() && backPresses >= 3 && now - lastBackAdAt >= 60000L && interstitial != null) {
@@ -1153,7 +1165,10 @@ class MainActivity : AppCompatActivity() {
                 override fun onAdFailedToShowFullScreenContent(error: AdError) { loadInterstitial(); navigateBack() }
             }
             ad?.show(this) ?: navigateBack()
-        } else if (backPresses >= 3) { backPresses = 0; navigateBack() } else navigateBack()
+        } else {
+            backPresses = 0
+            navigateBack()
+        }
     }
     private fun navigateBack() {
         when (currentPage) {
