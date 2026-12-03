@@ -81,6 +81,7 @@ class MainActivity : AppCompatActivity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun text(value: String, size: Float = 15f, color: Int = INK, bold: Boolean = false): TextView =
         TextView(this).apply { text = value; textSize = size; setTextColor(color); if (bold) setTypeface(null, 1) }
+    private fun tr(ms: String, en: String) = if (isMalay()) ms else en
     private fun buttonIcon(label: String): Int {
         val s = label.lowercase()
         return when {
@@ -174,7 +175,7 @@ class MainActivity : AppCompatActivity() {
             root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
         }
         tileRow((if (isMalay()) "Jana QR" else "QR Generator") to android.R.drawable.ic_menu_edit,
-            (if (isMalay()) "Dari Galeri" else "From Gallery") to android.R.drawable.ic_menu_gallery,
+            (if (isMalay()) "Galeri" else "Gallery") to android.R.drawable.ic_menu_gallery,
             { showQrTypes() }, { picker.launch("image/*") })
         tileRow((if (isMalay()) "Sejarah" else "History") to android.R.drawable.ic_menu_recent_history,
             (if (isMalay()) "Tetapan" else "Settings") to android.R.drawable.ic_menu_preferences,
@@ -192,13 +193,13 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(12), dp(12), dp(12), dp(12))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xF9FFFFFF.toInt(), 0xEFFFFFFF.toInt(), 0xF7F5F9FF.toInt())
-            ).apply { cornerRadius = dp(23).toFloat(); setStroke(dp(1), 0xFFFFFFFF.toInt()) }
-            elevation = dp(5).toFloat()
+                intArrayOf(0xFFFFFFFF.toInt(), 0xFFF1F5FB.toInt(), 0xFFFFF2E9.toInt())
+            ).apply { cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0xFFFFFFFF.toInt()) }
+            elevation = dp(7).toFloat()
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(iconRes); setColorFilter(ORANGE); contentDescription = label
-            }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { bottomMargin = dp(8) })
-            addView(text(label, 13f, INK, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
+            }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { bottomMargin = dp(7) })
+            addView(text(label, 11f, INK, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
             isClickable = true
             isFocusable = true
             setOnClickListener { action() }
@@ -227,7 +228,7 @@ class MainActivity : AppCompatActivity() {
             launch()
             return
         }
-        if (!isPro() && scans > 0 && scans % 5 == 0 && interstitial != null) {
+        if (!isPro() && interstitial != null) {
             val ad = interstitial
             interstitial = null
             ad?.fullScreenContentCallback = object : FullScreenContentCallback() {
@@ -237,6 +238,35 @@ class MainActivity : AppCompatActivity() {
             ad?.show(this) ?: launch()
         } else launch()
     }
+
+    private inner class ScanFrameView(context: Context) : View(context) {
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = dp(5).toFloat()
+            strokeCap = android.graphics.Paint.Cap.ROUND
+        }
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            super.onDraw(canvas)
+            val side = minOf(width * 0.78f, height * 0.72f)
+            val left = (width - side) / 2f
+            val top = (height - side) / 2f
+            val corner = side * 0.16f
+            val p = dp(8).toFloat()
+            val path = android.graphics.Path().apply {
+                moveTo(left, top + corner); lineTo(left, top); lineTo(left + corner, top)
+                moveTo(left + side - corner, top); lineTo(left + side, top); lineTo(left + side, top + corner)
+                moveTo(left + side, top + side - corner); lineTo(left + side, top + side); lineTo(left + side - corner, top + side)
+                moveTo(left + corner, top + side); lineTo(left, top + side); lineTo(left, top + side - corner)
+            }
+            canvas.drawPath(path, paint)
+            paint.style = android.graphics.Paint.Style.FILL
+            paint.color = 0xFFFFA34D.toInt()
+            canvas.drawRoundRect(left + p, top + side / 2f - dp(1), left + side - p, top + side / 2f + dp(1), dp(2).toFloat(), dp(2).toFloat(), paint)
+            paint.style = android.graphics.Paint.Style.STROKE
+            paint.color = Color.WHITE
+        }
+    }
     private fun showScanner() {
         base(if (isMalay()) "Imbas kod" else "Scan code")
         preview = PreviewView(this).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
@@ -244,7 +274,7 @@ class MainActivity : AppCompatActivity() {
             background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.BLACK); cornerRadius = dp(22).toFloat() }
             clipToOutline = true
             addView(preview, FrameLayout.LayoutParams(-1, dp(310)))
-            val overlay = TextView(this@MainActivity).apply { text = "▢"; textSize = 190f; gravity = Gravity.CENTER; setTextColor(0xCCFFFFFF.toInt()) }
+                val overlay = ScanFrameView(this@MainActivity)
             addView(overlay, FrameLayout.LayoutParams(-1, -1))
         }
         root.addView(frame, LinearLayout.LayoutParams(-1, dp(310)))
@@ -253,6 +283,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(button(if (isMalay()) "Lampu suluh" else "Flashlight") { toggleTorch() })
         root.addView(button(if (isMalay()) "Imbas dari galeri" else "Scan from gallery") { picker.launch("image/*") })
         root.addView(button(if (isMalay()) "Kembali" else "Back") { cameraProvider?.unbindAll(); showHome() })
+        addBanner()
         startCamera()
     }
     private fun startCamera() {
@@ -310,6 +341,7 @@ class MainActivity : AppCompatActivity() {
         card.addView(button(if (isMalay()) "Salin" else "Copy") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR result", value)); toast("Disalin") })
         card.addView(button(if (isMalay()) "Kongsi" else "Share") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, value), "Share")) })
         if (value.startsWith("https://") || value.startsWith("http://")) card.addView(button(if (isMalay()) "Buka pautan" else "Open link") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(value))) })
+        addBanner()
         card.addView(button(if (isMalay()) "Imbas lagi" else "Scan again") { handling = false; openScanner() })
         card.addView(button(if (isMalay()) "Utama" else "Home") { handling = false; showHome() })
         root.addView(card)
@@ -349,9 +381,10 @@ class MainActivity : AppCompatActivity() {
         root.addView(button("Kembali") { showHome() })
     }
     private fun showPro() {
-        base("QR Scanner PRO")
-        root.addView(text("Tema premium dan pengalaman tanpa iklan.", 16f, INK))
-        root.addView(text("Status PRO hanya aktif selepas pengesahan langganan sebenar.", 13f, MUTED))
+        base(tr("Pilihan tanpa iklan", "Ad-free option"))
+        root.addView(text(tr("Semua fungsi QR Scanner adalah percuma. Iklan membantu menyokong aplikasi.", "All QR Scanner features are free. Ads help support the app."), 16f, INK))
+        root.addView(text(tr("Tiada pelan mingguan, bulanan atau tahunan. Pilihan sekali bayar seumur hidup tanpa iklan akan disediakan kemudian.", "No weekly, monthly or yearly plans. A one-time lifetime ad-free option may be added later."), 13f, MUTED))
+        root.addView(button(tr("Kembali", "Back")) { showSettings() })
         root.addView(button("Tonton iklan untuk 1 imbasan bonus") {
             if (rewarded == null) { toast("Iklan belum tersedia."); loadRewarded() }
             else {
@@ -511,8 +544,24 @@ class MainActivity : AppCompatActivity() {
     private fun showQrTypes() {
         base("QR Generator")
         root.addView(text("Pilih jenis kandungan untuk menjana kod QR.", 13f, MUTED))
-        listOf("URL", "Text", "vCard", "Wi-Fi", "Email", "Phone", "SMS", "Location", "Calendar", "Social media", "Payment").forEach { type ->
-            root.addView(button(type) { showGenerator(type) })
+        val types = listOf(
+            Triple("Pautan / URL", "URL", android.R.drawable.ic_menu_view),
+            Triple("Teks", "Text", android.R.drawable.ic_menu_edit),
+            Triple("Wi-Fi", "Wi-Fi", android.R.drawable.ic_menu_manage),
+            Triple("Telefon", "Phone", android.R.drawable.ic_menu_call),
+            Triple("E-mel", "Email", android.R.drawable.ic_dialog_email),
+            Triple("Kad kenalan", "vCard", android.R.drawable.ic_menu_myplaces),
+            Triple("Lokasi", "Location", android.R.drawable.ic_menu_mylocation),
+            Triple("SMS", "SMS", android.R.drawable.ic_dialog_email)
+        )
+        types.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { item ->
+                row.addView(homeTile(item.first, item.third) { showGenerator(item.second) },
+                    LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = dp(7); marginStart = dp(7) })
+            }
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(112), 1f))
+            root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
         root.addView(button("Kembali") { showHome() })
     }
