@@ -71,7 +71,7 @@ class MainActivity : AppCompatActivity() {
         uri?.let { decodeGallery(it) }
     }
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startCamera() else toast("Kebenaran kamera diperlukan untuk mengimbas.")
+        if (granted) { handling = false; openScanner() } else toast("Kebenaran kamera diperlukan untuk mengimbas.")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -178,9 +178,9 @@ class MainActivity : AppCompatActivity() {
         root.addView(text(if (isMalay()) "AKSES PANTAS" else "QUICK ACCESS", 11f, ORANGE, true).apply { setPadding(dp(4), 0, 0, dp(9)) })
         fun tileRow(left: Pair<String, Int>, right: Pair<String, Int>, leftAction: () -> Unit, rightAction: () -> Unit) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(homeTile(left.first, left.second, leftAction), LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginEnd = dp(7) })
-            row.addView(homeTile(right.first, right.second, rightAction), LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginStart = dp(7) })
-            root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+            row.addView(homeTile(left.first, left.second, leftAction), LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginEnd = dp(7) })
+            row.addView(homeTile(right.first, right.second, rightAction), LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginStart = dp(7) })
+            root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
         tileRow((if (isMalay()) "Jana QR" else "QR Generator") to android.R.drawable.ic_menu_edit,
             (if (isMalay()) "Galeri" else "Gallery") to android.R.drawable.ic_menu_gallery,
@@ -196,16 +196,16 @@ class MainActivity : AppCompatActivity() {
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setPadding(dp(5), dp(5), dp(5), dp(5))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFFFFFFF.toInt(), 0xFFF1F5FB.toInt(), 0xFFFFF2E9.toInt())
-            ).apply { cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0xFFFFFFFF.toInt()) }
+                intArrayOf(0xFFFFFFFF.toInt(), 0xFFF1F6FC.toInt(), 0xFFF5F8FF.toInt())
+            ).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), 0xDFFFFFFF.toInt()) }
             elevation = dp(7).toFloat()
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(iconRes); setColorFilter(ORANGE); contentDescription = label
-            }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { bottomMargin = dp(5) })
-            addView(text(label, 11f, INK, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
+            }, LinearLayout.LayoutParams(dp(29), dp(29)).apply { bottomMargin = dp(3) })
+            addView(text(label, 10f, INK, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; maxLines = 1 })
             isClickable = true
             isFocusable = true
             setOnClickListener { action() }
@@ -634,6 +634,7 @@ class MainActivity : AppCompatActivity() {
         if (raw.startsWith("geo:", true)) card.addView(button("Buka peta") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(raw))) })
         card.addView(button("Kembali") { showResult(raw) })
         root.addView(card)
+        addBanner()
     }
     private fun showQrTypes() {
         base("QR Generator")
@@ -658,6 +659,8 @@ class MainActivity : AppCompatActivity() {
             root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
         root.addView(button("Kembali") { showHome() })
+        addNativeSlot(root)
+        addBanner()
     }
     private fun showGenerator(type: String) {
         base("QR Generator")
