@@ -430,7 +430,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(language)
         val vibration = Switch(this).apply { text = if (isMalay()) "Getaran" else "Vibration"; isChecked = prefs.getBoolean("vibration", true); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("vibration", b).apply() } }
         root.addView(vibration)
-        root.addView(Switch(this).apply { text = "Bunyi imbasan"; isChecked = prefs.getBoolean("sound", true); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("sound", b).apply() } })
+        root.addView(Switch(this).apply { text = if (isMalay()) "Bunyi imbasan" else "Scan sound"; isChecked = prefs.getBoolean("sound", true); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("sound", b).apply() } })
         root.addView(Switch(this).apply { text = "Buka pautan automatik"; isChecked = prefs.getBoolean("auto_open", false); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("auto_open", b).apply() } })
         root.addView(button(if (isMalay()) "Dapatkan 1 imbasan percuma" else "Get 1 free scan") { showRewarded() })
         root.addView(button(if (isMalay()) "Pilihan bebas iklan" else "Ad-free option") { showPro() })
