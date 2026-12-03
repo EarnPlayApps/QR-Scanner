@@ -43,6 +43,7 @@ import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import com.android.billingclient.api.*
 import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
 
@@ -71,6 +72,7 @@ class MainActivity : AppCompatActivity() {
     private var homeVisible = false
     private var currentPage = "home"
     private var lastScannedValue = ""
+    private var lastScannedFormatCode = Barcode.FORMAT_UNKNOWN
     private var currentGeneratorType = "URL"
     private var currentGeneratorInput = ""
     private var scans = 0
@@ -231,8 +233,8 @@ class MainActivity : AppCompatActivity() {
                             "settings" -> showSettings()
                             "history" -> showHistory()
                             "qr_types" -> showQrTypes()
-                            "result" -> showResult(lastScannedValue)
-                            "details" -> showDetails(lastScannedValue)
+                            "result" -> showResult(lastScannedValue, lastScannedFormatCode)
+                            "details" -> showDetails(lastScannedValue, lastScannedFormatCode)
                             "generator" -> showGenerator(currentGeneratorType)
                             else -> showHome()
                         }
@@ -438,10 +440,12 @@ class MainActivity : AppCompatActivity() {
                 val image = InputImage.fromMediaImage(media, proxy.imageInfo.rotationDegrees)
                 BarcodeScanning.getClient().process(image)
                     .addOnSuccessListener { codes ->
-                        val value = codes.firstOrNull()?.rawValue
+                        val code = codes.firstOrNull { !it.rawValue.isNullOrBlank() }
+                        val value = code?.rawValue
+                        val format = code?.format ?: Barcode.FORMAT_UNKNOWN
                         if (!value.isNullOrBlank() && !handling) {
                             handling = true
-                            runOnUiThread { onScanned(value) }
+                            runOnUiThread { onScanned(value, format) }
                         }
                     }.addOnCompleteListener { proxy.close() }
             }
@@ -449,7 +453,8 @@ class MainActivity : AppCompatActivity() {
             catch (_: Exception) { toast("Kamera tidak dapat dimulakan.") }
         }, ContextCompat.getMainExecutor(this))
     }
-    private fun onScanned(value: String) {
+    private fun onScanned(value: String, format: Int = Barcode.FORMAT_UNKNOWN) {
+        lastScannedFormatCode = format
         scans++
         prefs.edit().putInt("scan_count", prefs.getInt("scan_count", 0) + 1).apply()
         if (prefs.getBoolean("vibration", true)) {
@@ -460,10 +465,11 @@ class MainActivity : AppCompatActivity() {
         val history = prefs.getString("history", "").orEmpty().split("\n").filter { it.isNotBlank() }.toMutableList()
         history.add(0, value); prefs.edit().putString("history", history.distinct().take(100).joinToString("\n")).apply()
         cameraProvider?.unbindAll()
-        showResult(value)
+        showResult(value, format)
     }
-    private fun showResult(value: String) {
+    private fun showResult(value: String, format: Int = lastScannedFormatCode) {
         lastScannedValue = value
+        lastScannedFormatCode = format
         base(if (isMalay()) "Hasil imbasan" else "Scan result")
         currentPage = "result"
         val card = panel()
@@ -477,10 +483,11 @@ class MainActivity : AppCompatActivity() {
         val detectedText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         detectedText.addView(text(detected.first, 15f, INK, true))
         detectedText.addView(text("Format: " + detected.second, 12f, MUTED))
+        detectedText.addView(text(tr("Jenis kod: ", "Code format: ") + barcodeFormatName(format), 11f, MUTED))
         logoRow.addView(detectedText)
         card.addView(logoRow)
         card.addView(text(value, 14f, INK, true).apply { setPadding(0, dp(12), 0, dp(4)) })
-        card.addView(button("Maklumat terperinci") { showDetails(value) })
+        card.addView(button("Maklumat terperinci") { showDetails(value, format) })
         card.addView(button(if (isMalay()) "Salin" else "Copy") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR result", value)); toast("Disalin") })
         card.addView(button(if (isMalay()) "Kongsi" else "Share") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, value), "Share")) })
         if (value.startsWith("https://", true) || value.startsWith("http://", true)) {
@@ -499,7 +506,7 @@ class MainActivity : AppCompatActivity() {
         try {
             val image = InputImage.fromFilePath(this, uri)
             BarcodeScanning.getClient().process(image)
-                .addOnSuccessListener { list -> val v = list.firstOrNull()?.rawValue; if (v != null) onScanned(v) else toast("Kod tidak ditemui.") }
+                .addOnSuccessListener { list -> val code = list.firstOrNull { !it.rawValue.isNullOrBlank() }; val v = code?.rawValue; if (v != null) onScanned(v, code.format) else toast("Kod tidak ditemui.") }
                 .addOnFailureListener { toast("Gagal membaca imej.") }
         } catch (_: Exception) { toast("Imej tidak dapat dibuka.") }
     }
@@ -926,8 +933,26 @@ class MainActivity : AppCompatActivity() {
         }
         return result.filter { it.isNotBlank() }
     }
-    private fun showDetails(raw: String) {
+    private fun barcodeFormatName(format: Int): String = when (format) {
+        Barcode.FORMAT_QR_CODE -> "QR Code"
+        Barcode.FORMAT_AZTEC -> "Aztec"
+        Barcode.FORMAT_CODABAR -> "Codabar"
+        Barcode.FORMAT_CODE_39 -> "Code 39"
+        Barcode.FORMAT_CODE_93 -> "Code 93"
+        Barcode.FORMAT_CODE_128 -> "Code 128 / GS1-128"
+        Barcode.FORMAT_DATA_MATRIX -> "Data Matrix"
+        Barcode.FORMAT_EAN_8 -> "EAN-8"
+        Barcode.FORMAT_EAN_13 -> "EAN-13"
+        Barcode.FORMAT_ITF -> "ITF"
+        Barcode.FORMAT_PDF417 -> "PDF417"
+        Barcode.FORMAT_UPC_A -> "UPC-A"
+        Barcode.FORMAT_UPC_E -> "UPC-E"
+        else -> tr("Format tidak diketahui / rekod lama", "Unknown format / history record")
+    }
+
+    private fun showDetails(raw: String, format: Int = lastScannedFormatCode) {
         lastScannedValue = raw
+        lastScannedFormatCode = format
         base(tr("Maklumat Terperinci", "Detailed Information"))
         currentPage = "details"
         val card = panel()
@@ -940,6 +965,7 @@ class MainActivity : AppCompatActivity() {
         card.addView(text(tr("JENIS KANDUNGAN DIKESAN", "DETECTED CONTENT TYPE"), 11f, ORANGE, true))
         card.addView(text(info.first, 21f, INK, true))
         card.addView(text(tr("Format: ", "Format: ") + info.second, 13f, MUTED, true))
+        card.addView(text(tr("Jenis kod: ", "Code format: ") + barcodeFormatName(format), 12f, MUTED, true))
         card.addView(text(tr("BUTIRAN MAKLUMAT", "INFORMATION DETAILS"), 12f, ORANGE, true).apply { setPadding(0, dp(14), 0, dp(6)) })
         val fields = when {
             raw.startsWith("WIFI:", true) -> raw.removePrefix("WIFI:").split(";").filter { it.contains(":") }.map {
@@ -964,7 +990,9 @@ class MainActivity : AppCompatActivity() {
             raw.startsWith("https://", true) || raw.startsWith("http://", true) -> listOf("Pautan penuh: $raw", "Domain: " + Uri.parse(raw).host.orEmpty())
             raw.trim().removePrefix("\uFEFF").startsWith("000201") || raw.trim().removePrefix("\uFEFF").startsWith("000202") -> paymentFields(raw.trim().removePrefix("\uFEFF")).ifEmpty { listOf("Data pembayaran: $raw") }
             else -> listOf("Nilai yang diimbas: $raw")
-        }
+        }.toMutableList()
+        fields.add("Panjang data: ${raw.length} aksara")
+        if (raw.all { it.isDigit() }) fields.add("Data angka: Ya")
         fields.forEach { field ->
             val row = panel().apply { setPadding(dp(12), dp(10), dp(12), dp(10)) }
             row.addView(text(field.substringBefore(":").ifBlank { tr("Maklumat", "Information") }, 11f, MUTED, true))
@@ -973,7 +1001,7 @@ class MainActivity : AppCompatActivity() {
         }
         card.addView(button(tr("Salin semua maklumat", "Copy all details")) { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR details", raw)); toast(tr("Disalin", "Copied")) })
         if (raw.startsWith("geo:", true)) card.addView(button(tr("Buka peta", "Open map")) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(raw))) })
-        card.addView(button(tr("Kembali", "Back")) { showResult(raw) })
+        card.addView(button(tr("Kembali", "Back")) { showResult(raw, format) })
         root.addView(card)
         addBanner()
     }
