@@ -38,6 +38,7 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.google.android.gms.ads.appopen.AppOpenAd
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
+import com.android.billingclient.api.*
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
@@ -54,6 +55,9 @@ class MainActivity : AppCompatActivity() {
     private var rewarded: RewardedAd? = null
     private var nativeAd: NativeAd? = null
     private var appOpenAd: AppOpenAd? = null
+    private var billingClient: BillingClient? = null
+    private var lifetimeProduct: ProductDetails? = null
+    private var billingReady = false
     private var appOpenCount = 0
     private var lastAppOpenAt = 0L
     private var firstResume = true
@@ -71,6 +75,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MobileAds.initialize(this) {}
+        setupBilling()
         loadInterstitial()
         loadRewarded()
         loadNativeAd()
@@ -382,26 +387,114 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showPro() {
         base(tr("Pilihan tanpa iklan", "Ad-free option"))
-        root.addView(text(tr("Semua fungsi QR Scanner adalah percuma. Iklan membantu menyokong aplikasi.", "All QR Scanner features are free. Ads help support the app."), 16f, INK))
-        root.addView(text(tr("Tiada pelan mingguan, bulanan atau tahunan. Pilihan sekali bayar seumur hidup tanpa iklan akan disediakan kemudian.", "No weekly, monthly or yearly plans. A one-time lifetime ad-free option may be added later."), 13f, MUTED))
-        root.addView(button(tr("Kembali", "Back")) { showSettings() })
-        root.addView(button("Tonton iklan untuk 1 imbasan bonus") {
-            if (rewarded == null) { toast("Iklan belum tersedia."); loadRewarded() }
-            else {
-                val ad = rewarded
-                rewarded = null
-                ad?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                    override fun onAdDismissedFullScreenContent() { loadRewarded() }
-                    override fun onAdFailedToShowFullScreenContent(error: AdError) { loadRewarded() }
-                }
-                ad?.show(this) {
-                    val credits = prefs.getInt("bonus_scans", 0) + 1
-                    prefs.edit().putInt("bonus_scans", credits).apply()
-                    toast("1 imbasan bonus telah ditambah.")
-                } ?: loadRewarded()
-            }
+        root.addView(text(tr("Semua fungsi QR Scanner kekal percuma. Buat satu bayaran sahaja untuk membuang iklan selama-lamanya.", "All QR Scanner features remain free. Make one payment to remove ads for life."), 16f, INK))
+        root.addView(text(tr("Pembelian sekali sahaja • Tiada langganan • Boleh dipulihkan pada peranti yang menggunakan akaun Google Play sama.", "One-time purchase • No subscriptions • Restorable with the same Google Play account."), 13f, MUTED))
+        val price = lifetimeProduct?.oneTimePurchaseOfferDetails?.formattedPrice
+        root.addView(button(if (price != null) tr("Beli Bebas Iklan — $price", "Buy Ad-free — $price") else tr("Semak harga / Beli Bebas Iklan", "Check price / Buy Ad-free")) {
+            startLifetimePurchase()
         })
-        root.addView(button("Kembali") { showSettings() })
+        root.addView(button(tr("Pulihkan pembelian", "Restore purchase")) { restorePurchases() })
+        root.addView(button(tr("Kembali", "Back")) { showSettings() })
+        root.addView(text(tr("Jika harga belum dipaparkan, produk sekali bayar perlu diaktifkan di Google Play Console terlebih dahulu.", "If the price is not shown, the one-time product must first be activated in Google Play Console."), 12f, MUTED))
+    }
+
+    private fun setupBilling() {
+        billingClient = BillingClient.newBuilder(this)
+            .setListener { result, purchases ->
+                if (result.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
+                    purchases.forEach { handlePurchase(it) }
+                } else if (result.responseCode != BillingClient.BillingResponseCode.USER_CANCELED) {
+                    toast(tr("Pembelian tidak berjaya. Cuba lagi.", "Purchase failed. Please try again."))
+                }
+            }
+            .enablePendingPurchases(
+                PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
+            )
+            .build()
+        billingClient?.startConnection(object : BillingClientStateListener {
+            override fun onBillingSetupFinished(result: BillingResult) {
+                billingReady = result.responseCode == BillingClient.BillingResponseCode.OK
+                if (billingReady) {
+                    queryLifetimeProduct()
+                    restorePurchases()
+                }
+            }
+            override fun onBillingServiceDisconnected() { billingReady = false }
+        })
+    }
+
+    private fun queryLifetimeProduct() {
+        val client = billingClient ?: return
+        val product = QueryProductDetailsParams.Product.newBuilder()
+            .setProductId(LIFETIME_PRODUCT_ID)
+            .setProductType(BillingClient.ProductType.INAPP)
+            .build()
+        val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
+        client.queryProductDetailsAsync(params) { result, query ->
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                lifetimeProduct = query.productDetailsList.firstOrNull()
+                if (::root.isInitialized && root.childCount > 0) runOnUiThread { if (!isPro()) showPro() }
+            }
+        }
+    }
+
+    private fun startLifetimePurchase() {
+        val client = billingClient
+        val product = lifetimeProduct
+        if (client == null || !billingReady || product == null) {
+            toast(tr("Produk belum tersedia. Cuba lagi selepas Google Play memuatkan harga.", "Product is not available yet. Try again after Google Play loads its price."))
+            if (billingReady) queryLifetimeProduct()
+            return
+        }
+        val details = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(product)
+            .build()
+        val params = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(listOf(details))
+            .build()
+        client.launchBillingFlow(this, params)
+    }
+
+    private fun restorePurchases() {
+        val client = billingClient ?: return
+        if (!client.isReady) return
+        val params = QueryPurchasesParams.newBuilder()
+            .setProductType(BillingClient.ProductType.INAPP)
+            .build()
+        client.queryPurchasesAsync(params) { result, purchases ->
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                val owned = purchases.any { it.products.contains(LIFETIME_PRODUCT_ID) && it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                if (owned) {
+                    prefs.edit().putBoolean("pro_entitled", true).apply()
+                    runOnUiThread { toast(tr("Pembelian dipulihkan. Iklan dimatikan.", "Purchase restored. Ads are disabled.")); showSettings() }
+                }
+            }
+        }
+    }
+
+    private fun handlePurchase(purchase: Purchase) {
+        if (!purchase.products.contains(LIFETIME_PRODUCT_ID)) return
+        if (purchase.purchaseState == Purchase.PurchaseState.PENDING) {
+            toast(tr("Pembelian masih diproses. Iklan belum dimatikan.", "Purchase is pending. Ads remain enabled."))
+            return
+        }
+        if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) return
+        val client = billingClient ?: return
+        val activate = {
+            prefs.edit().putBoolean("pro_entitled", true).apply()
+            runOnUiThread { toast(tr("Berjaya! Iklan telah dimatikan seumur hidup.", "Success! Ads are now disabled for life.")); showHome() }
+        }
+        if (purchase.isAcknowledged) {
+            activate()
+        } else {
+            val params = AcknowledgePurchaseParams.newBuilder()
+                .setPurchaseToken(purchase.purchaseToken)
+                .build()
+            client.acknowledgePurchase(params) { result ->
+                if (result.responseCode == BillingClient.BillingResponseCode.OK) activate()
+                else runOnUiThread { toast(tr("Pembelian diterima tetapi pengesahan Google Play belum selesai. Tekan Pulihkan pembelian.", "Purchase received but Google Play acknowledgement is incomplete. Tap Restore purchase.")) }
+            }
+        }
     }
 
     private fun detectType(raw: String): Pair<String, String> {
@@ -691,9 +784,10 @@ class MainActivity : AppCompatActivity() {
     private fun isMalay() = !prefs.getBoolean("english", false)
     private fun isPro() = prefs.getBoolean("pro_entitled", false)
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-    override fun onDestroy() { cameraProvider?.unbindAll(); nativeAd?.destroy(); executor.shutdown(); super.onDestroy() }
+    override fun onDestroy() { cameraProvider?.unbindAll(); nativeAd?.destroy(); billingClient?.endConnection(); executor.shutdown(); super.onDestroy() }
 
     companion object {
+        private const val LIFETIME_PRODUCT_ID = "qr_scanner_lifetime_ad_free"
         private const val ORANGE = 0xFFF07824.toInt()
         private const val INK = 0xFF20242B.toInt()
         private const val MUTED = 0xFF737B86.toInt()
