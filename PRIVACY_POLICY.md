@@ -11,7 +11,7 @@ Camera permission is used for live scanning. Camera frames are processed for sca
 Scan history and app preferences are stored locally on your device. You can clear saved scan history in the app settings. Your device's own backup or system settings may affect retention.
 
 ## Advertising and consent
-QR Scanner uses Google AdMob and may show banner, native, interstitial, app-open, and rewarded ads. Google and its advertising partners may process device identifiers, advertising-related information, diagnostics, and ad interaction data under their own policies and applicable settings. The app uses Google's User Messaging Platform (UMP) consent flow where applicable and requests ads only when the consent status allows it. Ad availability is not guaranteed. Open **More → Ad privacy choices** in the app to access applicable privacy options.
+QR Scanner uses Google AdMob and may show banner, native, interstitial, app-open, and rewarded ads. Google and its advertising partners may process device identifiers, advertising-related information, diagnostics, and ad interaction data under their own policies and applicable settings. The app uses Google's User Messaging Platform (UMP) consent flow where applicable and requests ads only when the consent status allows it. Ad availability is not guaranteed. Open **Settings → Ad privacy choices** in the app when Google requires a privacy-options form.
 
 ## Scanned links
 Opening a scan result is your choice unless you enable automatic link opening in Settings. External links open in another app or browser and are controlled by their respective operators. Check unfamiliar links before proceeding.
