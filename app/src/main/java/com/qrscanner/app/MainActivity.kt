@@ -158,23 +158,23 @@ class MainActivity : AppCompatActivity() {
     private fun button(label: String, action: () -> Unit): Button =
         Button(this).apply {
             text = label; isAllCaps = false; textSize = 14f
-            setTextColor(Color.WHITE)
+            setTextColor(0xFF343027.toInt())
             val icon = ContextCompat.getDrawable(this@MainActivity, buttonIcon(label))
-            icon?.setTint(Color.WHITE)
+            icon?.setTint(0xFFB58A45.toInt())
             setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
             compoundDrawablePadding = dp(10)
             gravity = Gravity.CENTER
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFD9BD82.toInt(), 0xFFC49A52.toInt(), 0xFF9D7537.toInt())
+                intArrayOf(0xF8FFFFFF.toInt(), 0xF3F9F5EC.toInt(), 0xFFEDE3D1.toInt())
             ).apply {
-                cornerRadius = dp(17).toFloat()
-                setStroke(dp(1), 0x66FFFFFF)
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), 0x99D7C49E.toInt())
             }
-            elevation = dp(5).toFloat()
-            setPadding(dp(11), dp(6), dp(11), dp(6))
-            textSize = 13f
-            minHeight = dp(42)
+            elevation = dp(2).toFloat()
+            setPadding(dp(9), dp(4), dp(9), dp(4))
+            textSize = 12f
+            minHeight = dp(36)
             setOnClickListener { action() }
         }
     private fun base(title: String) {
@@ -223,8 +223,8 @@ class MainActivity : AppCompatActivity() {
         root.addView(text(if (isMalay()) "AKSES PANTAS" else "QUICK ACCESS", 11f, ORANGE, true).apply { setPadding(dp(4), 0, 0, dp(9)) })
         fun tileRow(left: Pair<String, Int>, right: Pair<String, Int>, leftAction: () -> Unit, rightAction: () -> Unit) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(homeTile(left.first, left.second, leftAction), LinearLayout.LayoutParams(0, dp(104), 1f).apply { marginEnd = dp(7) })
-            row.addView(homeTile(right.first, right.second, rightAction), LinearLayout.LayoutParams(0, dp(104), 1f).apply { marginStart = dp(7) })
+            row.addView(homeTile(left.first, left.second, leftAction), LinearLayout.LayoutParams(0, dp(82), 1f).apply { marginEnd = dp(7) })
+            row.addView(homeTile(right.first, right.second, rightAction), LinearLayout.LayoutParams(0, dp(82), 1f).apply { marginStart = dp(7) })
             root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
         tileRow((if (isMalay()) "Jana QR" else "QR Generator") to android.R.drawable.ic_menu_edit,
@@ -245,11 +245,11 @@ class MainActivity : AppCompatActivity() {
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
                 intArrayOf(0xFFFFFFFF.toInt(), 0xFFFBF8F1.toInt(), 0xFFF3EBDD.toInt())
-            ).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), 0xFFCDB98F.toInt()) }
-            elevation = dp(7).toFloat()
+            ).apply { cornerRadius = dp(17).toFloat(); setStroke(dp(1), 0x99D9C9A8.toInt()) }
+            elevation = dp(3).toFloat()
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(iconRes); setColorFilter(ORANGE); contentDescription = label
-            }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { bottomMargin = dp(8) })
+            }, LinearLayout.LayoutParams(dp(27), dp(27)).apply { bottomMargin = dp(5) })
             addView(text(label, 10f, INK, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; maxLines = 1 })
             isClickable = true
             isFocusable = true
@@ -707,9 +707,9 @@ class MainActivity : AppCompatActivity() {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             pair.forEach { item ->
                 row.addView(homeTile(item.first, item.third) { showGenerator(item.second) },
-                    LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = dp(7); marginStart = dp(7) })
+                    LinearLayout.LayoutParams(0, dp(88), 1f).apply { marginEnd = dp(7); marginStart = dp(7) })
             }
-            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(112), 1f))
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(88), 1f))
             root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
         root.addView(button("Kembali") { showHome() })
