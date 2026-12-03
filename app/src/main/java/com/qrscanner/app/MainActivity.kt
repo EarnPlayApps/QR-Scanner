@@ -751,12 +751,21 @@ class MainActivity : AppCompatActivity() {
         val ad = nativeAd ?: return
         val view = NativeAdView(this)
         val card = panel()
+        val media = com.google.android.gms.ads.nativead.MediaView(this).apply {
+            setImageScaleType(ImageView.ScaleType.CENTER_CROP)
+        }
+        card.addView(text("IKLAN PILIHAN", 10f, ORANGE, true))
+        card.addView(media, LinearLayout.LayoutParams(dp(148), dp(148)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = dp(6)
+            bottomMargin = dp(8)
+        })
         val headline = text(ad.headline ?: "Cadangan untuk anda", 15f, INK, true)
         val body = text(ad.body.orEmpty(), 12f, MUTED)
         val cta = text(ad.callToAction ?: "Ketahui lanjut", 13f, ORANGE, true)
-        card.addView(text("IKLAN PILIHAN", 10f, ORANGE, true))
         card.addView(headline); card.addView(body); card.addView(cta)
         view.addView(card)
+        view.mediaView = media
         view.headlineView = headline; view.bodyView = body; view.callToActionView = cta
         view.setNativeAd(ad)
         parent.addView(view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
