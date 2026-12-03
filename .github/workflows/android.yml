@@ -76,4 +76,4 @@ jobs:
             build/reports/**
           if-no-files-found: warn
 
-# Trigger build after Android back-button exit protection update.
+# Trigger build after Android Back navigation and no-ad interruption fix.
