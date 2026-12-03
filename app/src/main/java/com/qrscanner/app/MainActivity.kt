@@ -636,8 +636,8 @@ class MainActivity : AppCompatActivity() {
         if (!owned) {
             val price = lifetimeProduct?.oneTimePurchaseOfferDetails?.formattedPrice
             val buy = button(
-                if (price != null) tr("BUKA PRO • $price", "UNLOCK PRO • $price")
-                else tr("SEMAK HARGA & BELI PRO", "CHECK PRICE & UNLOCK PRO")
+                if (price != null) tr("BUANG IKLAN • $price", "REMOVE ADS • $price")
+                else tr("MEMUATKAN HARGA…", "LOADING PRICE…")
             ) { startLifetimePurchase() }
             buy.textSize = 14f
             buy.minHeight = dp(52)
