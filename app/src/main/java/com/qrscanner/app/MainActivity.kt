@@ -529,8 +529,8 @@ class MainActivity : AppCompatActivity() {
         addBanner()
     }
     private fun showPro() {
-        currentPage = "pro"
         base(tr("QR SCANNER PRO", "QR SCANNER PRO"))
+        currentPage = "pro"
 
         val owned = isPro()
         val hero = panel().apply {
