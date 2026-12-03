@@ -359,7 +359,7 @@ class MainActivity : AppCompatActivity() {
                 contentDescription = description
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }
-            addView(icon, FrameLayout.LayoutParams(dp(23), dp(23), Gravity.CENTER))
+            addView(icon, FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER))
             setOnClickListener { action() }
         }
 
@@ -385,13 +385,13 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, dp(4), 0, dp(8))
         }
         controls.addView(scannerIconButton(android.R.drawable.ic_menu_day, tr("Lampu suluh", "Flashlight")) { toggleTorch() },
-            LinearLayout.LayoutParams(dp(48), dp(44)).apply { marginStart = dp(9); marginEnd = dp(9) })
+            LinearLayout.LayoutParams(dp(52), dp(48)).apply { marginStart = dp(8); marginEnd = dp(8) })
         controls.addView(scannerIconButton(android.R.drawable.ic_menu_gallery, tr("Galeri", "Gallery")) { picker.launch("image/*") },
-            LinearLayout.LayoutParams(dp(48), dp(44)).apply { marginStart = dp(9); marginEnd = dp(9) })
+            LinearLayout.LayoutParams(dp(52), dp(48)).apply { marginStart = dp(8); marginEnd = dp(8) })
         controls.addView(scannerIconButton(android.R.drawable.ic_menu_revert, tr("Kembali", "Back")) {
             cameraProvider?.unbindAll()
             showHome()
-        }, LinearLayout.LayoutParams(dp(48), dp(44)).apply { marginStart = dp(9); marginEnd = dp(9) })
+        }, LinearLayout.LayoutParams(dp(52), dp(48)).apply { marginStart = dp(8); marginEnd = dp(8) })
         root.addView(controls, LinearLayout.LayoutParams(-1, dp(52)))
         addBanner()
         startCamera()
@@ -828,17 +828,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun addBanner() {
         if (isPro()) return
+        // Use an anchored adaptive banner sized to the actual content width.
+        // A fixed 320x50 banner can fail to fit on narrower devices or padded layouts.
+        val widthDp = ((resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt() - 40).coerceAtLeast(320)
+        val adSize = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp)
         val ad = AdView(this).apply {
             adUnitId = AdsConfig.BANNER
-            setAdSize(AdSize.BANNER)
+            setAdSize(adSize)
             setBackgroundColor(0xFFF7F9FC.toInt())
+            adListener = object : AdListener() {
+                override fun onAdLoaded() {
+                    android.util.Log.d("QRScannerAds", "Scanner banner loaded")
+                    visibility = View.VISIBLE
+                }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    android.util.Log.e("QRScannerAds", "Scanner banner failed: ${error.code} - ${error.message}")
+                }
+            }
         }
+        val bannerHeight = adSize.getHeightInPixels(this)
         val slot = FrameLayout(this).apply {
             setBackgroundColor(0xFFF7F9FC.toInt())
-            minimumHeight = dp(58)
-            addView(ad, FrameLayout.LayoutParams(-1, dp(50), Gravity.CENTER))
+            minimumHeight = bannerHeight
+            addView(ad, FrameLayout.LayoutParams(-1, bannerHeight, Gravity.CENTER))
         }
-        root.addView(slot, LinearLayout.LayoutParams(-1, dp(58)).apply {
+        root.addView(slot, LinearLayout.LayoutParams(-1, bannerHeight).apply {
             topMargin = dp(8)
             gravity = Gravity.CENTER_HORIZONTAL
         })
