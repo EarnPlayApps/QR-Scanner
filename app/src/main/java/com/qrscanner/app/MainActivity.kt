@@ -219,7 +219,15 @@ class MainActivity : AppCompatActivity() {
                     if (prefs.getBoolean("english", false) != english) {
                         prefs.edit().putBoolean("english", english).apply()
                         when (currentPage) {
+                            "scanner" -> {
+                                cameraProvider?.unbindAll()
+                                handling = false
+                                showScanner()
+                            }
                             "pro" -> showPro()
+                            "settings" -> showSettings()
+                            "history" -> showHistory()
+                            "qr_types" -> showQrTypes()
                             else -> showHome()
                         }
                     }
