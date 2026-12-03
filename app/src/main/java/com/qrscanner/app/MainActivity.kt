@@ -432,7 +432,7 @@ class MainActivity : AppCompatActivity() {
         val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
         client.queryProductDetailsAsync(params) { result, query ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                lifetimeProduct = query.productDetailsList.firstOrNull()
+                lifetimeProduct = query.firstOrNull()
             }
         }
     }
