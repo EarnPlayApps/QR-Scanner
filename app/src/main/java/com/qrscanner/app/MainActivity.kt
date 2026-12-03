@@ -69,6 +69,7 @@ class MainActivity : AppCompatActivity() {
     private var lastAppOpenAt = 0L
     private var firstResume = true
     private var homeVisible = false
+    private var currentPage = "home"
     private var scans = 0
     private var handling = false
     private var torch = false
@@ -212,7 +213,15 @@ class MainActivity : AppCompatActivity() {
                 text = label; gravity = Gravity.CENTER; textSize = 10f; setTypeface(null, 1); setTextColor(if (selected) Color.WHITE else INK)
                 background = android.graphics.drawable.GradientDrawable().apply { setColor(if (selected) ORANGE else Color.TRANSPARENT); cornerRadius = dp(18).toFloat() }
                 setPadding(dp(9), dp(7), dp(9), dp(7)); minWidth = dp(34)
-                setOnClickListener { if (prefs.getBoolean("english", false) != english) { prefs.edit().putBoolean("english", english).apply(); showHome() } }
+                setOnClickListener {
+                    if (prefs.getBoolean("english", false) != english) {
+                        prefs.edit().putBoolean("english", english).apply()
+                        when (currentPage) {
+                            "pro" -> showPro()
+                            else -> showHome()
+                        }
+                    }
+                }
             }
             languageGroup.addView(chip)
         }
@@ -222,6 +231,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(text(title, 25f, INK, true).apply { setPadding(0, dp(8), 0, dp(14)) })
     }
     private fun showHome() {
+        currentPage = "home"
         base(if (isMalay()) "Pengimbas QR & Barcode" else "QR & Barcode Scanner")
         homeVisible = true
         val hero = panel().apply {
@@ -501,6 +511,7 @@ class MainActivity : AppCompatActivity() {
         addBanner()
     }
     private fun showPro() {
+        currentPage = "pro"
         base(tr("Pilihan tanpa iklan", "Ad-free option"))
         root.addView(text(tr("Semua fungsi QR Scanner kekal percuma. Buat satu bayaran sahaja untuk membuang iklan selama-lamanya.", "All QR Scanner features remain free. Make one payment to remove ads for life."), 16f, INK))
         root.addView(text(tr("Pembelian sekali sahaja • Tiada langganan • Boleh dipulihkan pada peranti yang menggunakan akaun Google Play sama.", "One-time purchase • No subscriptions • Restorable with the same Google Play account."), 13f, MUTED))
