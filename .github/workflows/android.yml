@@ -1,3 +1,4 @@
+# Rebuild after completing the Pro page.
 name: Build QR Scanner APK
 
 on:
