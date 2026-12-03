@@ -71,6 +71,8 @@ class MainActivity : AppCompatActivity() {
     private var homeVisible = false
     private var currentPage = "home"
     private var scans = 0
+    private var backPresses = 0
+    private var lastBackAdAt = 0L
     private var handling = false
     private var torch = false
     private val picker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -313,11 +315,13 @@ class MainActivity : AppCompatActivity() {
             launch()
             return
         }
-        if (!isPro() && interstitial != null) {
+        val completed = prefs.getInt("scan_count", 0)
+        val lastAd = prefs.getInt("last_scan_ad_count", 0)
+        if (!isPro() && completed >= 5 && completed - lastAd >= 5 && interstitial != null) {
             val ad = interstitial
             interstitial = null
             ad?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                override fun onAdDismissedFullScreenContent() { loadInterstitial(); launch() }
+                override fun onAdDismissedFullScreenContent() { prefs.edit().putInt("last_scan_ad_count", completed).apply(); loadInterstitial(); launch() }
                 override fun onAdFailedToShowFullScreenContent(error: AdError) { loadInterstitial(); launch() }
             }
             ad?.show(this) ?: launch()
@@ -431,6 +435,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun onScanned(value: String) {
         scans++
+        prefs.edit().putInt("scan_count", prefs.getInt("scan_count", 0) + 1).apply()
         if (prefs.getBoolean("vibration", true)) {
             val vib = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
             if (android.os.Build.VERSION.SDK_INT >= 26) vib.vibrate(VibrationEffect.createOneShot(90, VibrationEffect.DEFAULT_AMPLITUDE)) else @Suppress("DEPRECATION") vib.vibrate(90)
@@ -1135,6 +1140,30 @@ class MainActivity : AppCompatActivity() {
         ad.show(this)
     }
     override fun onResume() { super.onResume(); showAppOpenIfReady() }
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (currentPage == "home") { super.onBackPressed(); return }
+        backPresses++
+        val now = System.currentTimeMillis()
+        if (!isPro() && backPresses >= 3 && now - lastBackAdAt >= 60000L && interstitial != null) {
+            backPresses = 0; lastBackAdAt = now
+            val ad = interstitial; interstitial = null
+            ad?.fullScreenContentCallback = object : FullScreenContentCallback() {
+                override fun onAdDismissedFullScreenContent() { loadInterstitial(); navigateBack() }
+                override fun onAdFailedToShowFullScreenContent(error: AdError) { loadInterstitial(); navigateBack() }
+            }
+            ad?.show(this) ?: navigateBack()
+        } else if (backPresses >= 3) { backPresses = 0; navigateBack() } else navigateBack()
+    }
+    private fun navigateBack() {
+        when (currentPage) {
+            "scanner" -> { cameraProvider?.unbindAll(); handling = false; showHome() }
+            "result" -> { handling = false; showHome() }
+            "settings", "history" -> showHome()
+            "pro" -> showSettings()
+            else -> showHome()
+        }
+    }
     private fun loadRewarded() {
         if (isPro()) return
         RewardedAd.load(this, AdsConfig.REWARDED, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
