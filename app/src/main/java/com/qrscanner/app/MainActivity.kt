@@ -70,6 +70,9 @@ class MainActivity : AppCompatActivity() {
     private var firstResume = true
     private var homeVisible = false
     private var currentPage = "home"
+    private var lastScannedValue = ""
+    private var currentGeneratorType = "URL"
+    private var currentGeneratorInput = ""
     private var scans = 0
     private var lastHomeBackAt = 0L
     private var handling = false
@@ -228,6 +231,9 @@ class MainActivity : AppCompatActivity() {
                             "settings" -> showSettings()
                             "history" -> showHistory()
                             "qr_types" -> showQrTypes()
+                            "result" -> showResult(lastScannedValue)
+                            "details" -> showDetails(lastScannedValue)
+                            "generator" -> showGenerator(currentGeneratorType)
                             else -> showHome()
                         }
                     }
@@ -457,6 +463,7 @@ class MainActivity : AppCompatActivity() {
         showResult(value)
     }
     private fun showResult(value: String) {
+        lastScannedValue = value
         base(if (isMalay()) "Hasil imbasan" else "Scan result")
         currentPage = "result"
         val card = panel()
@@ -920,6 +927,7 @@ class MainActivity : AppCompatActivity() {
         return result.filter { it.isNotBlank() }
     }
     private fun showDetails(raw: String) {
+        lastScannedValue = raw
         base(tr("Maklumat Terperinci", "Detailed Information"))
         currentPage = "details"
         val card = panel()
@@ -997,10 +1005,20 @@ class MainActivity : AppCompatActivity() {
         addBanner()
     }
     private fun showGenerator(type: String) {
+        currentGeneratorType = type
         base(tr("QR Generator", "QR Generator"))
         currentPage = "generator"
         root.addView(text(tr("Jenis: ", "Type: ") + type, 15f, ORANGE, true))
-        val input = EditText(this).apply { hint = tr("Masukkan kandungan. Untuk vCard/Wi-Fi gunakan nilai dipisahkan ;", "Enter content. For vCard/Wi-Fi, separate values with ;"); minLines = 3; gravity = Gravity.TOP; setPadding(dp(12), dp(12), dp(12), dp(12)) }
+        val input = EditText(this).apply {
+            hint = tr("Masukkan kandungan. Untuk vCard/Wi-Fi gunakan nilai dipisahkan ;", "Enter content. For vCard/Wi-Fi, separate values with ;")
+            minLines = 3; gravity = Gravity.TOP; setPadding(dp(12), dp(12), dp(12), dp(12))
+            setText(currentGeneratorInput)
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { currentGeneratorInput = s?.toString().orEmpty() }
+                override fun afterTextChanged(s: android.text.Editable?) {}
+            })
+        }
         root.addView(input, LinearLayout.LayoutParams(-1, dp(110)))
         val image = ImageView(this).apply { adjustViewBounds = true; setPadding(dp(12), dp(12), dp(12), dp(12)) }
         root.addView(image, LinearLayout.LayoutParams(-1, dp(250)))
