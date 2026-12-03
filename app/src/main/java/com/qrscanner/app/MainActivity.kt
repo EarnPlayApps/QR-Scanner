@@ -197,14 +197,29 @@ class MainActivity : AppCompatActivity() {
             addView(root, FrameLayout.LayoutParams(-1, -2))
         }
         setContentView(scroll)
-        val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        brand.addView(ImageView(this).apply { setImageResource(R.drawable.ic_qr_logo); contentDescription = "QR Scanner logo" }, LinearLayout.LayoutParams(dp(46), dp(46)))
-        val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0) }
-        brandText.addView(text("QR SCANNER", 16f, INK, true))
-        brandText.addView(text("PREMIUM SCANNER", 10f, ORANGE, true))
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val brand = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+        brand.addView(ImageView(this).apply { setImageResource(R.drawable.ic_qr_logo); contentDescription = "QR Scanner logo"; scaleType = ImageView.ScaleType.FIT_CENTER }, LinearLayout.LayoutParams(dp(34), dp(34)))
+        val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(8), 0, 0, 0) }
+        brandText.addView(text("QR SCANNER", 15f, INK, true))
+        brandText.addView(text("EARNPLAYAPPS", 9f, ORANGE, true))
         brand.addView(brandText)
-        root.addView(brand)
-        root.addView(text(title, 27f, INK, true).apply { setPadding(0, dp(5), 0, dp(14)) })
+        header.addView(brand)
+        val languageGroup = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(dp(3), dp(3), dp(3), dp(3)); background = android.graphics.drawable.GradientDrawable().apply { setColor(0xFFF0F2F6.toInt()); cornerRadius = dp(24).toFloat(); setStroke(dp(1), 0x55B58A45) } }
+        fun languageChip(label: String, english: Boolean) {
+            val selected = prefs.getBoolean("english", false) == english
+            val chip = TextView(this).apply {
+                text = label; gravity = Gravity.CENTER; textSize = 10f; setTypeface(null, 1); setTextColor(if (selected) Color.WHITE else INK)
+                background = android.graphics.drawable.GradientDrawable().apply { setColor(if (selected) ORANGE else Color.TRANSPARENT); cornerRadius = dp(18).toFloat() }
+                setPadding(dp(9), dp(7), dp(9), dp(7)); minWidth = dp(34)
+                setOnClickListener { if (prefs.getBoolean("english", false) != english) { prefs.edit().putBoolean("english", english).apply(); showHome() } }
+            }
+            languageGroup.addView(chip)
+        }
+        languageChip("BM", false); languageChip("EN", true)
+        header.addView(languageGroup)
+        root.addView(header)
+        root.addView(text(title, 25f, INK, true).apply { setPadding(0, dp(8), 0, dp(14)) })
     }
     private fun showHome() {
         base(if (isMalay()) "Pengimbas QR & Barcode" else "QR & Barcode Scanner")
@@ -219,7 +234,16 @@ class MainActivity : AppCompatActivity() {
         hero.addView(text(if (isMalay()) "Imbas. Kenal pasti. Selesai." else "Scan. Identify. Done.", 20f, INK, true))
         hero.addView(text(if (isMalay()) "Pengimbas pintar QR & barcode dalam satu ruang." else "Your smart QR & barcode scanner in one place.", 13f, MUTED).apply { setPadding(0, dp(6), 0, dp(16)) })
         hero.addView(button(if (isMalay()) "MULA IMBAS SEKARANG" else "START SCANNING") { openScanner() })
-        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
+        root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
+        if (!isPro()) {
+            val proCard = panel().apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(13), dp(11), dp(13), dp(11)) }
+            val proCopy = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(0, -2, 1f) }
+            proCopy.addView(text(if (isMalay()) "Nikmati tanpa iklan" else "Enjoy ad-free", 14f, INK, true))
+            proCopy.addView(text(if (isMalay()) "Bayaran sekali sahaja • Kekal bebas iklan" else "One-time payment • Ad-free for life", 10f, MUTED))
+            proCard.addView(proCopy)
+            proCard.addView(TextView(this).apply { text = if (isMalay()) "LIHAT PRO" else "GO PRO"; textSize = 10f; setTypeface(null, 1); setTextColor(Color.WHITE); gravity = Gravity.CENTER; background = android.graphics.drawable.GradientDrawable().apply { setColor(ORANGE); cornerRadius = dp(18).toFloat() }; setPadding(dp(12), dp(10), dp(12), dp(10)); setOnClickListener { showPro() } })
+            root.addView(proCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(15) })
+        }
         root.addView(text(if (isMalay()) "AKSES PANTAS" else "QUICK ACCESS", 11f, ORANGE, true).apply { setPadding(dp(4), 0, 0, dp(9)) })
         fun tileRow(left: Pair<String, Int>, right: Pair<String, Int>, leftAction: () -> Unit, rightAction: () -> Unit) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -381,7 +405,7 @@ class MainActivity : AppCompatActivity() {
             setImageResource(R.drawable.ic_qr_logo)
             contentDescription = "QR Scanner logo"
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(dp(54), dp(54)).apply { marginEnd = dp(12) })
+        }, LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(12) })
         val detectedText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         detectedText.addView(text(detected.first, 15f, INK, true))
         detectedText.addView(text("Format: " + detected.second, 12f, MUTED))
@@ -649,7 +673,7 @@ class MainActivity : AppCompatActivity() {
             setImageResource(R.drawable.ic_qr_logo)
             contentDescription = "QR Scanner logo"
             scaleType = ImageView.ScaleType.FIT_CENTER
-        }, LinearLayout.LayoutParams(dp(64), dp(64)).apply { bottomMargin = dp(8) })
+        }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { bottomMargin = dp(8) })
         card.addView(text("JENIS KANDUNGAN DIKESAN", 11f, ORANGE, true))
         card.addView(text(info.first, 21f, INK, true))
         card.addView(text("Format: " + info.second, 13f, MUTED, true))
