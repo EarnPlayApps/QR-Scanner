@@ -342,6 +342,27 @@ class MainActivity : AppCompatActivity() {
             paint.color = Color.WHITE
         }
     }
+    private fun scannerIconButton(iconRes: Int, description: String, action: () -> Unit): FrameLayout =
+        FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFFFFFFFF.toInt())
+                cornerRadius = dp(15).toFloat()
+                setStroke(dp(1), 0x88B58A45.toInt())
+            }
+            elevation = dp(2).toFloat()
+            isClickable = true
+            isFocusable = true
+            contentDescription = description
+            val icon = ImageView(this@MainActivity).apply {
+                setImageResource(iconRes)
+                setColorFilter(0xFF9A7134.toInt())
+                contentDescription = description
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }
+            addView(icon, FrameLayout.LayoutParams(dp(23), dp(23), Gravity.CENTER))
+            setOnClickListener { action() }
+        }
+
     private fun showScanner() {
         base(if (isMalay()) "Imbas kod" else "Scan code")
         preview = PreviewView(this).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
@@ -349,15 +370,29 @@ class MainActivity : AppCompatActivity() {
             background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.BLACK); cornerRadius = dp(22).toFloat() }
             clipToOutline = true
             addView(preview, FrameLayout.LayoutParams(-1, dp(310)))
-                val overlay = ScanFrameView(this@MainActivity)
+            val overlay = ScanFrameView(this@MainActivity)
             addView(overlay, FrameLayout.LayoutParams(-1, -1))
         }
         root.addView(frame, LinearLayout.LayoutParams(-1, dp(310)))
-        status = text(if (isMalay()) "Letakkan kod dalam kotak" else "Place code inside the frame", 14f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, dp(12), 0, dp(8)) }
+        status = text(if (isMalay()) "Letakkan kod dalam kotak" else "Place code inside the frame", 14f, 0xFF596579.toInt()).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(10), 0, dp(7))
+        }
         root.addView(status)
-        root.addView(button(if (isMalay()) "Lampu suluh" else "Flashlight") { toggleTorch() })
-        root.addView(button(if (isMalay()) "Imbas dari galeri" else "Scan from gallery") { picker.launch("image/*") })
-        root.addView(button(if (isMalay()) "Kembali" else "Back") { cameraProvider?.unbindAll(); showHome() })
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, dp(8))
+        }
+        controls.addView(scannerIconButton(android.R.drawable.ic_menu_day, tr("Lampu suluh", "Flashlight")) { toggleTorch() },
+            LinearLayout.LayoutParams(dp(48), dp(44)).apply { marginStart = dp(9); marginEnd = dp(9) })
+        controls.addView(scannerIconButton(android.R.drawable.ic_menu_gallery, tr("Galeri", "Gallery")) { picker.launch("image/*") },
+            LinearLayout.LayoutParams(dp(48), dp(44)).apply { marginStart = dp(9); marginEnd = dp(9) })
+        controls.addView(scannerIconButton(android.R.drawable.ic_menu_revert, tr("Kembali", "Back")) {
+            cameraProvider?.unbindAll()
+            showHome()
+        }, LinearLayout.LayoutParams(dp(48), dp(44)).apply { marginStart = dp(9); marginEnd = dp(9) })
+        root.addView(controls, LinearLayout.LayoutParams(-1, dp(52)))
         addBanner()
         startCamera()
     }
@@ -793,8 +828,20 @@ class MainActivity : AppCompatActivity() {
 
     private fun addBanner() {
         if (isPro()) return
-        val ad = AdView(this).apply { adUnitId = AdsConfig.BANNER; setAdSize(AdSize.BANNER) }
-        root.addView(ad, LinearLayout.LayoutParams(-1, -2))
+        val ad = AdView(this).apply {
+            adUnitId = AdsConfig.BANNER
+            setAdSize(AdSize.BANNER)
+            setBackgroundColor(0xFFF7F9FC.toInt())
+        }
+        val slot = FrameLayout(this).apply {
+            setBackgroundColor(0xFFF7F9FC.toInt())
+            minimumHeight = dp(58)
+            addView(ad, FrameLayout.LayoutParams(-1, dp(50), Gravity.CENTER))
+        }
+        root.addView(slot, LinearLayout.LayoutParams(-1, dp(58)).apply {
+            topMargin = dp(8)
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
         ad.loadAd(AdRequest.Builder().build())
     }
     private fun loadInterstitial() {
