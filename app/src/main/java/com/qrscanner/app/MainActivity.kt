@@ -514,6 +514,7 @@ class MainActivity : AppCompatActivity() {
         currentPage = "pro"
         base(tr("QR SCANNER PRO", "QR SCANNER PRO"))
 
+        val owned = isPro()
         val hero = panel().apply {
             setPadding(dp(20), dp(22), dp(20), dp(22))
             background = android.graphics.drawable.GradientDrawable(
@@ -526,7 +527,7 @@ class MainActivity : AppCompatActivity() {
             elevation = dp(5).toFloat()
         }
         val badge = TextView(this).apply {
-            text = "PRO ACCESS"
+            text = if (owned) "PRO ACTIVE" else "PRO ACCESS"
             textSize = 10f
             setTypeface(null, 1)
             letterSpacing = 0.16f
@@ -544,16 +545,20 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(13), 0, dp(5))
         })
-        hero.addView(text(tr("Pengalaman imbasan tanpa gangguan", "A cleaner, uninterrupted scanning experience"), 13f, MUTED).apply {
-            gravity = Gravity.CENTER
-        })
+        hero.addView(text(
+            if (owned) tr("Akaun anda menikmati akses Pro.", "Your account has Pro access.")
+            else tr("Pengalaman imbasan tanpa gangguan iklan.", "A cleaner, uninterrupted scanning experience."),
+            13f, MUTED
+        ).apply { gravity = Gravity.CENTER })
         val divider = View(this).apply { setBackgroundColor(0x55B58A45) }
         hero.addView(divider, LinearLayout.LayoutParams(-1, dp(1)).apply {
             topMargin = dp(18); bottomMargin = dp(15)
         })
-        hero.addView(text(tr("BEBAS IKLAN. SELAMANYA.", "AD-FREE. FOR LIFE."), 12f, 0xFF8A6428.toInt(), true).apply {
-            gravity = Gravity.CENTER
-        })
+        hero.addView(text(
+            if (owned) tr("STATUS: AKTIF SEUMUR HIDUP", "STATUS: ACTIVE FOR LIFE")
+            else tr("BEBAS IKLAN. SELAMANYA.", "AD-FREE. FOR LIFE."),
+            12f, 0xFF8A6428.toInt(), true
+        ).apply { gravity = Gravity.CENTER })
         root.addView(hero, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(15) })
 
         root.addView(text(tr("Apa yang anda dapat", "What you get"), 17f, INK, true).apply {
@@ -564,12 +569,12 @@ class MainActivity : AppCompatActivity() {
             "Semua fungsi QR & barcode kekal percuma",
             "Buang iklan banner dan iklan paparan",
             "Imbas tanpa gangguan iklan",
-            "Bayaran sekali, akses Pro seumur hidup"
+            "Akses Pro kekal pada akaun Google Play anda"
         ) else listOf(
             "All QR & barcode features remain free",
             "Remove banner and display ads",
             "Scan without ad interruptions",
-            "One payment, lifetime Pro access"
+            "Pro access remains with your Google Play account"
         )
         items.forEachIndexed { index, item ->
             val line = LinearLayout(this).apply {
@@ -582,42 +587,130 @@ class MainActivity : AppCompatActivity() {
             }, LinearLayout.LayoutParams(dp(28), -2))
             line.addView(text(item, 13f, INK, index == 3), LinearLayout.LayoutParams(0, -2, 1f))
             benefits.addView(line)
-            if (index != items.lastIndex) {
-                benefits.addView(View(this).apply { setBackgroundColor(0xFFE9EDF2.toInt()) },
-                    LinearLayout.LayoutParams(-1, dp(1)))
+            if (index != items.lastIndex) benefits.addView(View(this).apply {
+                setBackgroundColor(0xFFE9EDF2.toInt())
+            }, LinearLayout.LayoutParams(-1, dp(1)))
+        }
+        root.addView(benefits, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(15) })
+
+        root.addView(text(tr("Perbandingan akses", "Access comparison"), 17f, INK, true).apply {
+            setPadding(dp(3), 0, 0, dp(9))
+        })
+        val comparison = panel().apply { setPadding(dp(12), dp(8), dp(12), dp(8)) }
+        val rows = listOf(
+            Triple(tr("Imbas QR & barcode", "QR & barcode scanning"), "✓", "✓"),
+            Triple(tr("Jana kod QR", "Generate QR codes"), "✓", "✓"),
+            Triple(tr("Sejarah & tetapan", "History & settings"), "✓", "✓"),
+            Triple(tr("Iklan dalam aplikasi", "In-app advertisements"), tr("Ada", "Shown"), tr("Tiada", "None"))
+        )
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(text(tr("Fungsi", "Feature"), 11f, MUTED, true), LinearLayout.LayoutParams(0, -2, 1.6f))
+        header.addView(text("FREE", 10f, MUTED, true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 0.8f))
+        header.addView(text("PRO", 10f, 0xFF9A742F.toInt(), true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 0.8f))
+        comparison.addView(header)
+        rows.forEach { row ->
+            val line = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(11), 0, dp(11))
             }
+            line.addView(text(row.first, 12f, INK), LinearLayout.LayoutParams(0, -2, 1.6f))
+            line.addView(text(row.second, 12f, MUTED, true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 0.8f))
+            line.addView(text(row.third, 12f, 0xFF9A742F.toInt(), true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 0.8f))
+            comparison.addView(View(this).apply { setBackgroundColor(0xFFE9EDF2.toInt()) },
+                LinearLayout.LayoutParams(-1, dp(1)))
+            comparison.addView(line)
         }
-        root.addView(benefits, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) })
+        root.addView(comparison, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(15) })
 
-        val price = lifetimeProduct?.oneTimePurchaseOfferDetails?.formattedPrice
-        val buy = button(
-            if (price != null) tr("BUKA PRO • $price", "UNLOCK PRO • $price")
-            else tr("SEMAK HARGA & BELI PRO", "CHECK PRICE & UNLOCK PRO")
-        ) { startLifetimePurchase() }
-        buy.textSize = 14f
-        buy.minHeight = dp(52)
-        buy.background = android.graphics.drawable.GradientDrawable(
-            android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFFD5B36E.toInt(), 0xFFB58A45.toInt(), 0xFF967039.toInt())
-        ).apply {
-            cornerRadius = dp(17).toFloat()
-            setStroke(dp(1), 0xFF9A742F.toInt())
+        if (!owned) {
+            val price = lifetimeProduct?.oneTimePurchaseOfferDetails?.formattedPrice
+            val buy = button(
+                if (price != null) tr("BUKA PRO • $price", "UNLOCK PRO • $price")
+                else tr("SEMAK HARGA & BELI PRO", "CHECK PRICE & UNLOCK PRO")
+            ) { startLifetimePurchase() }
+            buy.textSize = 14f
+            buy.minHeight = dp(52)
+            buy.background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFFD5B36E.toInt(), 0xFFB58A45.toInt(), 0xFF967039.toInt())
+            ).apply {
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), 0xFF9A742F.toInt())
+            }
+            buy.setTextColor(Color.WHITE)
+            root.addView(buy, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
+            root.addView(text(
+                tr("Pembelian sekali sahaja. Tiada langganan mingguan, bulanan atau tahunan.",
+                    "One-time purchase. No weekly, monthly or yearly subscriptions."),
+                11f, MUTED
+            ).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(3), dp(8), dp(10)) })
+        } else {
+            root.addView(text(tr("Terima kasih kerana menyokong QR Scanner.", "Thank you for supporting QR Scanner."),
+                13f, 0xFF8A6428.toInt(), true).apply {
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(8), dp(8), dp(12))
+            })
         }
-        buy.setTextColor(Color.WHITE)
-        root.addView(buy, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
 
-        root.addView(text(
-            tr("Pembelian sekali sahaja. Tiada pelan mingguan, bulanan atau tahunan.",
-                "One-time purchase. No weekly, monthly or yearly plans."),
-            11f, MUTED
-        ).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(3), dp(8), dp(10)) })
         val restore = button(tr("Pulihkan pembelian", "Restore purchase")) { restorePurchases() }
         root.addView(restore, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) })
         root.addView(text(
-            tr("Pembelian boleh dipulihkan menggunakan akaun Google Play yang sama.",
-                "Restore your purchase with the same Google Play account."),
+            tr("Jika pernah membeli, gunakan akaun Google Play yang sama untuk memulihkan akses.",
+                "If you have purchased before, use the same Google Play account to restore access."),
             11f, MUTED
         ).apply { gravity = Gravity.CENTER; setPadding(dp(8), dp(2), dp(8), dp(12)) })
+
+        root.addView(text(tr("Soalan lazim", "Frequently asked questions"), 17f, INK, true).apply {
+            setPadding(dp(3), dp(2), 0, dp(9))
+        })
+        val faq = panel().apply { setPadding(dp(14), dp(4), dp(14), dp(4)) }
+        val questions = if (isMalay()) listOf(
+            "Adakah semua fungsi scanner percuma?" to "Ya. Imbas QR, barcode, jana QR, galeri dan sejarah boleh digunakan tanpa membeli Pro.",
+            "Adakah Pro mengenakan bayaran berulang?" to "Tidak. Pro ialah pembelian sekali sahaja melalui Google Play. Tiada pelan mingguan, bulanan atau tahunan.",
+            "Bila iklan akan dibuang?" to "Akses bebas iklan diaktifkan selepas Google Play mengesahkan pembelian. Pembelian tertangguh belum membuka Pro.",
+            "Bagaimana jika tukar telefon?" to "Pasang aplikasi menggunakan akaun Google Play yang sama, kemudian tekan Pulihkan pembelian."
+        ) else listOf(
+            "Are all scanner features free?" to "Yes. Scanning, QR generation, gallery and history remain available without Pro.",
+            "Is Pro a recurring payment?" to "No. Pro is a one-time Google Play purchase with no weekly, monthly or yearly plan.",
+            "When are ads removed?" to "Ad-free access activates after Google Play confirms the purchase. Pending purchases do not unlock Pro.",
+            "What if I change phones?" to "Install the app with the same Google Play account, then tap Restore purchase."
+        )
+        questions.forEachIndexed { index, qa ->
+            val question = TextView(this).apply {
+                text = "＋  " + qa.first
+                textSize = 13f
+                setTypeface(null, 1)
+                setTextColor(INK)
+                setPadding(dp(3), dp(13), dp(3), dp(13))
+                isClickable = true
+                isFocusable = true
+            }
+            val answer = text(qa.second, 12f, MUTED).apply {
+                visibility = View.GONE
+                setPadding(dp(3), 0, dp(3), dp(13))
+            }
+            question.setOnClickListener {
+                val show = answer.visibility != View.VISIBLE
+                answer.visibility = if (show) View.VISIBLE else View.GONE
+                question.text = (if (show) "－  " else "＋  ") + qa.first
+            }
+            faq.addView(question)
+            faq.addView(answer)
+            if (index != questions.lastIndex) faq.addView(View(this).apply {
+                setBackgroundColor(0xFFE9EDF2.toInt())
+            }, LinearLayout.LayoutParams(-1, dp(1)))
+        }
+        root.addView(faq, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
+
+        val help = panel().apply { setPadding(dp(15), dp(13), dp(15), dp(13)) }
+        help.addView(text(tr("Perlukan bantuan?", "Need help?"), 14f, INK, true))
+        help.addView(text(
+            tr("Untuk isu bayaran atau pemulihan, pastikan Google Play menggunakan akaun yang membuat pembelian. Status transaksi boleh disemak dalam sejarah pesanan Google Play.",
+                "For payment or restore issues, make sure Google Play is using the purchasing account. You can check transaction status in your Google Play order history."),
+            11f, MUTED
+        ).apply { setPadding(0, dp(5), 0, 0) })
+        root.addView(help, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
         root.addView(button(tr("Kembali", "Back")) { showHome() })
     }
 
