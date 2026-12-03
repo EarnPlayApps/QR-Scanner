@@ -75,3 +75,5 @@ jobs:
             app/build/outputs/logs/**
             build/reports/**
           if-no-files-found: warn
+
+# Trigger build after ad-frequency and back-navigation updates.
