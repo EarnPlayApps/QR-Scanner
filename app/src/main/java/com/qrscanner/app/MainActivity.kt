@@ -54,6 +54,8 @@ class MainActivity : AppCompatActivity() {
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
     private var nativeAd: NativeAd? = null
+    private var nativeAdLoading = false
+    private var pendingNativeParent: LinearLayout? = null
     private var appOpenAd: AppOpenAd? = null
     private var billingClient: BillingClient? = null
     private var lifetimeProduct: ProductDetails? = null
@@ -125,8 +127,9 @@ class MainActivity : AppCompatActivity() {
                 setStroke(dp(1), 0x66FFFFFF)
             }
             elevation = dp(5).toFloat()
-            setPadding(dp(14), dp(9), dp(14), dp(9))
-            minHeight = dp(48)
+            setPadding(dp(11), dp(6), dp(11), dp(6))
+            textSize = 13f
+            minHeight = dp(42)
             setOnClickListener { action() }
         }
     private fun base(title: String) {
@@ -175,8 +178,8 @@ class MainActivity : AppCompatActivity() {
         root.addView(text(if (isMalay()) "AKSES PANTAS" else "QUICK ACCESS", 11f, ORANGE, true).apply { setPadding(dp(4), 0, 0, dp(9)) })
         fun tileRow(left: Pair<String, Int>, right: Pair<String, Int>, leftAction: () -> Unit, rightAction: () -> Unit) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(homeTile(left.first, left.second, leftAction), LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginEnd = dp(7) })
-            row.addView(homeTile(right.first, right.second, rightAction), LinearLayout.LayoutParams(0, dp(112), 1f).apply { marginStart = dp(7) })
+            row.addView(homeTile(left.first, left.second, leftAction), LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginEnd = dp(7) })
+            row.addView(homeTile(right.first, right.second, rightAction), LinearLayout.LayoutParams(0, dp(94), 1f).apply { marginStart = dp(7) })
             root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
         }
         tileRow((if (isMalay()) "Jana QR" else "QR Generator") to android.R.drawable.ic_menu_edit,
@@ -187,15 +190,13 @@ class MainActivity : AppCompatActivity() {
             { showHistory() }, { showSettings() })
         root.addView(text("DIBANGUNKAN OLEH EARNPLAYAPPS", 10f, MUTED, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(5), 0, dp(10)) })
         root.addView(text(if (isMalay()) "Pengalaman imbasan yang ringkas dan lancar." else "A clean, smooth scanning experience.", 11f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(8)) })
-        addNativeAd(root)
-        if (nativeAd == null) loadNativeAd()
-        addBanner()
+        addNativeSlot(root)
     }
     private fun homeTile(label: String, iconRes: Int, action: () -> Unit): LinearLayout =
         LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setPadding(dp(8), dp(8), dp(8), dp(8))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
                 intArrayOf(0xFFFFFFFF.toInt(), 0xFFF1F5FB.toInt(), 0xFFFFF2E9.toInt())
@@ -203,7 +204,7 @@ class MainActivity : AppCompatActivity() {
             elevation = dp(7).toFloat()
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(iconRes); setColorFilter(ORANGE); contentDescription = label
-            }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { bottomMargin = dp(7) })
+            }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { bottomMargin = dp(5) })
             addView(text(label, 11f, INK, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER })
             isClickable = true
             isFocusable = true
@@ -363,9 +364,14 @@ class MainActivity : AppCompatActivity() {
         base(if (isMalay()) "Sejarah imbasan" else "Scan history")
         val values = prefs.getString("history", "").orEmpty().split("\n").filter { it.isNotBlank() }
         if (values.isEmpty()) root.addView(text(if (isMalay()) "Belum ada rekod." else "No history yet.", 15f, MUTED))
-        values.forEach { value -> root.addView(text(value, 14f, INK).apply { setPadding(dp(8), dp(10), dp(8), dp(10)); setOnClickListener { showResult(value) } }) }
+        values.forEachIndexed { index, value ->
+            root.addView(text(value, 14f, INK).apply { setPadding(dp(8), dp(10), dp(8), dp(10)); setOnClickListener { showResult(value) } })
+            if ((index + 1) % 5 == 0 && index < values.lastIndex) addNativeSlot(root)
+        }
+        if (values.size < 5) addNativeSlot(root)
         root.addView(button(if (isMalay()) "Padam sejarah" else "Clear history") { prefs.edit().remove("history").apply(); showHistory() })
         root.addView(button("Kembali") { showHome() })
+        addBanner()
     }
     private fun showSettings() {
         base(if (isMalay()) "Tetapan" else "Settings")
@@ -375,15 +381,11 @@ class MainActivity : AppCompatActivity() {
         root.addView(vibration)
         root.addView(Switch(this).apply { text = "Bunyi imbasan"; isChecked = prefs.getBoolean("sound", true); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("sound", b).apply() } })
         root.addView(Switch(this).apply { text = "Buka pautan automatik"; isChecked = prefs.getBoolean("auto_open", false); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("auto_open", b).apply() } })
-        root.addView(text(if (isMalay()) "Tema" else "Theme", 18f, INK, true).apply { setPadding(0, dp(16), 0, dp(6)) })
-        listOf("Orange", "Red", "Purple", "Green", "Blue").forEach { name ->
-            root.addView(button(name + if (prefs.getString("theme", "Orange") == name) " ✓" else "") {
-                if (name != "Orange" && !isPro()) { showPro(); return@button }
-                prefs.edit().putString("theme", name).apply(); showSettings()
-            })
-        }
-        root.addView(button("QR Scanner PRO") { showPro() })
+        root.addView(button(if (isMalay()) "Dapatkan 1 imbasan percuma" else "Get 1 free scan") { showRewarded() })
+        root.addView(button(if (isMalay()) "Pilihan bebas iklan" else "Ad-free option") { showPro() })
+        addNativeSlot(root)
         root.addView(button("Kembali") { showHome() })
+        addBanner()
     }
     private fun showPro() {
         base(tr("Pilihan tanpa iklan", "Ad-free option"))
@@ -678,6 +680,7 @@ class MainActivity : AppCompatActivity() {
         })
         root.addView(button("SIMPAN KE GALERI") { generated?.let { saveQr(it) } ?: toast("Jana QR dahulu.") })
         root.addView(button("Kembali") { showQrTypes() })
+        addBanner()
     }
     private fun makePayload(type: String, input: String): String {
         val p = input.trim()
@@ -720,18 +723,28 @@ class MainActivity : AppCompatActivity() {
         })
     }
     private fun loadNativeAd() {
-        if (isPro()) return
+        if (isPro() || nativeAdLoading || nativeAd != null) return
+        nativeAdLoading = true
         val loader = AdLoader.Builder(this, AdsConfig.NATIVE)
             .forNativeAd { ad ->
                 nativeAd?.destroy()
                 nativeAd = ad
-                if (homeVisible) runOnUiThread { addNativeAd(root) }
+                nativeAdLoading = false
+                runOnUiThread {
+                    val target = pendingNativeParent ?: if (homeVisible) root else null
+                    pendingNativeParent = null
+                    target?.let { addNativeAd(it) }
+                }
             }
             .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(error: LoadAdError) { nativeAd = null }
+                override fun onAdFailedToLoad(error: LoadAdError) { nativeAd = null; nativeAdLoading = false; pendingNativeParent = null }
             })
             .build()
         loader.loadAd(AdRequest.Builder().build())
+    }
+    private fun addNativeSlot(parent: LinearLayout) {
+        if (isPro()) return
+        if (nativeAd != null) addNativeAd(parent) else { pendingNativeParent = parent; loadNativeAd() }
     }
     private fun addNativeAd(parent: LinearLayout) {
         if (isPro()) return
@@ -775,6 +788,20 @@ class MainActivity : AppCompatActivity() {
         RewardedAd.load(this, AdsConfig.REWARDED, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
             override fun onAdLoaded(ad: RewardedAd) { rewarded = ad }
         })
+    }
+    private fun showRewarded() {
+        if (isPro()) { toast(tr("Anda sudah bebas iklan.", "You already have ad-free access.")); return }
+        val ad = rewarded
+        if (ad == null) { toast(tr("Iklan ganjaran belum tersedia. Cuba sebentar lagi.", "Rewarded ad is not ready yet. Try again shortly.")); loadRewarded(); return }
+        rewarded = null
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() { loadRewarded() }
+            override fun onAdFailedToShowFullScreenContent(error: AdError) { loadRewarded() }
+        }
+        ad.show(this) {
+            prefs.edit().putInt("bonus_scans", prefs.getInt("bonus_scans", 0) + 1).apply()
+            toast(tr("1 imbasan percuma telah ditambah.", "1 free scan has been added."))
+        }
     }
     private fun toggleTorch() {
         torch = !torch
