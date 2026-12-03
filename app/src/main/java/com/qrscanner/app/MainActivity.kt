@@ -158,7 +158,7 @@ class MainActivity : AppCompatActivity() {
     private fun button(label: String, action: () -> Unit): Button =
         Button(this).apply {
             text = label; isAllCaps = false; textSize = 14f
-            setTextColor(0xFF343027.toInt())
+            setTextColor(0xFFF4F0E8.toInt())
             val icon = ContextCompat.getDrawable(this@MainActivity, buttonIcon(label))
             icon?.setTint(0xFFB58A45.toInt())
             setCompoundDrawablesRelativeWithIntrinsicBounds(icon, null, null, null)
@@ -166,10 +166,10 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xF8FFFFFF.toInt(), 0xF3F9F5EC.toInt(), 0xFFEDE3D1.toInt())
+                intArrayOf(0xF52B323D.toInt(), 0xF5222934.toInt(), 0xFF151B25.toInt())
             ).apply {
                 cornerRadius = dp(14).toFloat()
-                setStroke(dp(1), 0x99D7C49E.toInt())
+                setStroke(dp(1), 0x99C89D5A.toInt())
             }
             elevation = dp(2).toFloat()
             setPadding(dp(9), dp(4), dp(9), dp(4))
@@ -187,7 +187,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(20), dp(18), dp(20), dp(12))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFFFFEFB.toInt(), 0xFFF7F3EA.toInt(), 0xFFF1E9DA.toInt())
+                intArrayOf(0xFF090B10.toInt(), 0xFF121722.toInt(), 0xFF080A0F.toInt())
             )
         }
         val scroll = ScrollView(this).apply {
@@ -213,8 +213,8 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(20), dp(20), dp(20), dp(20))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFFFFFFF.toInt(), 0xFFFBF7EE.toInt(), 0xFFF1E8D8.toInt())
-            ).apply { cornerRadius = dp(28).toFloat(); setStroke(dp(1), 0xFFFFFFFF.toInt()) }
+                intArrayOf(0xFF202630.toInt(), 0xFF171D27.toInt(), 0xFF0D1119.toInt())
+            ).apply { cornerRadius = dp(28).toFloat(); setStroke(dp(1), 0xFF202630.toInt()) }
         }
         hero.addView(text(if (isMalay()) "Imbas. Kenal pasti. Selesai." else "Scan. Identify. Done.", 20f, INK, true))
         hero.addView(text(if (isMalay()) "Pengimbas pintar QR & barcode dalam satu ruang." else "Your smart QR & barcode scanner in one place.", 13f, MUTED).apply { setPadding(0, dp(6), 0, dp(16)) })
@@ -244,8 +244,8 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(5), dp(5), dp(5), dp(5))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFFFFFFF.toInt(), 0xFFFBF8F1.toInt(), 0xFFF3EBDD.toInt())
-            ).apply { cornerRadius = dp(17).toFloat(); setStroke(dp(1), 0x99D9C9A8.toInt()) }
+                intArrayOf(0xFF202630.toInt(), 0xFF1A202B.toInt(), 0xFF10151E.toInt())
+            ).apply { cornerRadius = dp(17).toFloat(); setStroke(dp(1), 0x99C89D5A.toInt()) }
             elevation = dp(3).toFloat()
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(iconRes); setColorFilter(ORANGE); contentDescription = label
@@ -261,10 +261,10 @@ class MainActivity : AppCompatActivity() {
         setPadding(dp(18), dp(18), dp(18), dp(18))
         background = android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xF7FFFFFF.toInt(), 0xEFFFFFFF.toInt(), 0xF5FFF8F3.toInt())
+            intArrayOf(0xF52B323D.toInt(), 0xF5222934.toInt(), 0xFF151B25.toInt())
         ).apply {
             cornerRadius = dp(25).toFloat()
-            setStroke(dp(1), 0xBFFFFFFF.toInt())
+            setStroke(dp(1), 0x99C89D5A.toInt())
         }
         elevation = dp(8).toFloat()
     }
@@ -881,8 +881,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val LIFETIME_PRODUCT_ID = "qr_scanner_lifetime_ad_free"
         private const val ORANGE = 0xFFB58A45.toInt()
-        private const val INK = 0xFF24221E.toInt()
-        private const val MUTED = 0xFF81796B.toInt()
-        private const val BG = 0xFFFAF8F3.toInt()
+        private const val INK = 0xFFF4F0E8.toInt()
+        private const val MUTED = 0xFFB8B2A7.toInt()
+        private const val BG = 0xFF090B10.toInt()
     }
 }
