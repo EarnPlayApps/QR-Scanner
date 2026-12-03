@@ -166,7 +166,7 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFFFA34D.toInt(), 0xFFF07824.toInt(), 0xFFD95F12.toInt())
+                intArrayOf(0xFFD9BD82.toInt(), 0xFFC49A52.toInt(), 0xFF9D7537.toInt())
             ).apply {
                 cornerRadius = dp(17).toFloat()
                 setStroke(dp(1), 0x66FFFFFF)
@@ -187,7 +187,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(20), dp(18), dp(20), dp(12))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFFFF8F2.toInt(), 0xFFF4F7FC.toInt(), 0xFFFFF2E9.toInt())
+                intArrayOf(0xFFFFFEFB.toInt(), 0xFFF7F3EA.toInt(), 0xFFF1E9DA.toInt())
             )
         }
         val scroll = ScrollView(this).apply {
@@ -201,7 +201,7 @@ class MainActivity : AppCompatActivity() {
         brand.addView(ImageView(this).apply { setImageResource(R.drawable.ic_qr_logo); contentDescription = "QR Scanner logo" }, LinearLayout.LayoutParams(dp(46), dp(46)))
         val brandText = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, 0, 0) }
         brandText.addView(text("QR SCANNER", 16f, INK, true))
-        brandText.addView(text("MULTI FUNGSI", 10f, ORANGE, true))
+        brandText.addView(text("PREMIUM SCANNER", 10f, ORANGE, true))
         brand.addView(brandText)
         root.addView(brand)
         root.addView(text(title, 27f, INK, true).apply { setPadding(0, dp(5), 0, dp(14)) })
@@ -213,7 +213,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(20), dp(20), dp(20), dp(20))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFFFFFFF.toInt(), 0xFFFDF1E8.toInt(), 0xFFF4F7FF.toInt())
+                intArrayOf(0xFFFFFFFF.toInt(), 0xFFFBF7EE.toInt(), 0xFFF1E8D8.toInt())
             ).apply { cornerRadius = dp(28).toFloat(); setStroke(dp(1), 0xFFFFFFFF.toInt()) }
         }
         hero.addView(text(if (isMalay()) "Imbas. Kenal pasti. Selesai." else "Scan. Identify. Done.", 20f, INK, true))
@@ -223,8 +223,8 @@ class MainActivity : AppCompatActivity() {
         root.addView(text(if (isMalay()) "AKSES PANTAS" else "QUICK ACCESS", 11f, ORANGE, true).apply { setPadding(dp(4), 0, 0, dp(9)) })
         fun tileRow(left: Pair<String, Int>, right: Pair<String, Int>, leftAction: () -> Unit, rightAction: () -> Unit) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(homeTile(left.first, left.second, leftAction), LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginEnd = dp(7) })
-            row.addView(homeTile(right.first, right.second, rightAction), LinearLayout.LayoutParams(0, dp(76), 1f).apply { marginStart = dp(7) })
+            row.addView(homeTile(left.first, left.second, leftAction), LinearLayout.LayoutParams(0, dp(104), 1f).apply { marginEnd = dp(7) })
+            row.addView(homeTile(right.first, right.second, rightAction), LinearLayout.LayoutParams(0, dp(104), 1f).apply { marginStart = dp(7) })
             root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
         }
         tileRow((if (isMalay()) "Jana QR" else "QR Generator") to android.R.drawable.ic_menu_edit,
@@ -244,12 +244,12 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(5), dp(5), dp(5), dp(5))
             background = android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFFFFFFFF.toInt(), 0xFFF1F6FC.toInt(), 0xFFF5F8FF.toInt())
-            ).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), 0xDFFFFFFF.toInt()) }
+                intArrayOf(0xFFFFFFFF.toInt(), 0xFFFBF8F1.toInt(), 0xFFF3EBDD.toInt())
+            ).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), 0xFFCDB98F.toInt()) }
             elevation = dp(7).toFloat()
             addView(ImageView(this@MainActivity).apply {
                 setImageResource(iconRes); setColorFilter(ORANGE); contentDescription = label
-            }, LinearLayout.LayoutParams(dp(29), dp(29)).apply { bottomMargin = dp(3) })
+            }, LinearLayout.LayoutParams(dp(38), dp(38)).apply { bottomMargin = dp(8) })
             addView(text(label, 10f, INK, true).apply { gravity = Gravity.CENTER; textAlignment = View.TEXT_ALIGNMENT_CENTER; maxLines = 1 })
             isClickable = true
             isFocusable = true
@@ -880,9 +880,9 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val LIFETIME_PRODUCT_ID = "qr_scanner_lifetime_ad_free"
-        private const val ORANGE = 0xFFF07824.toInt()
-        private const val INK = 0xFF20242B.toInt()
-        private const val MUTED = 0xFF737B86.toInt()
-        private const val BG = 0xFFF7F8FA.toInt()
+        private const val ORANGE = 0xFFB58A45.toInt()
+        private const val INK = 0xFF24221E.toInt()
+        private const val MUTED = 0xFF81796B.toInt()
+        private const val BG = 0xFFFAF8F3.toInt()
     }
 }
