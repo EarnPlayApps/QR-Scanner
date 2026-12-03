@@ -38,6 +38,9 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.google.android.gms.ads.appopen.AppOpenAd
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
 import com.android.billingclient.api.*
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
@@ -60,6 +63,8 @@ class MainActivity : AppCompatActivity() {
     private var billingClient: BillingClient? = null
     private var lifetimeProduct: ProductDetails? = null
     private var billingReady = false
+    private lateinit var consentInformation: ConsentInformation
+    private var adsInitialized = false
     private var appOpenCount = 0
     private var lastAppOpenAt = 0L
     private var firstResume = true
@@ -76,13 +81,53 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        MobileAds.initialize(this) {}
         setupBilling()
-        loadInterstitial()
-        loadRewarded()
-        loadNativeAd()
-        loadAppOpenAd()
         showHome()
+        requestAdConsent()
+    }
+
+    private fun requestAdConsent() {
+        consentInformation = UserMessagingPlatform.getConsentInformation(this)
+        val params = ConsentRequestParameters.Builder().build()
+        consentInformation.requestConsentInfoUpdate(
+            this,
+            params,
+            {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
+                    if (consentInformation.canRequestAds()) initializeAds()
+                    if (homeVisible) showHome()
+                }
+            },
+            {
+                if (consentInformation.canRequestAds()) initializeAds()
+                if (homeVisible) showHome()
+            }
+        )
+    }
+
+    private fun initializeAds() {
+        if (adsInitialized || !consentInformation.canRequestAds()) return
+        adsInitialized = true
+        MobileAds.initialize(this) {
+            runOnUiThread {
+                loadInterstitial()
+                loadRewarded()
+                loadNativeAd()
+                loadAppOpenAd()
+                if (homeVisible) showHome()
+            }
+        }
+    }
+
+    private fun showAdPrivacyOptions() {
+        if (!::consentInformation.isInitialized ||
+            consentInformation.privacyOptionsRequirementStatus != ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) {
+            toast(tr("Tiada pilihan privasi iklan tambahan diperlukan buat masa ini.", "No additional ad privacy options are required right now."))
+            return
+        }
+        UserMessagingPlatform.showPrivacyOptionsForm(this) { error ->
+            if (error != null) toast(error.message ?: tr("Tidak dapat membuka pilihan privasi.", "Unable to open privacy options."))
+        }
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -346,11 +391,17 @@ class MainActivity : AppCompatActivity() {
         card.addView(button("Maklumat terperinci") { showDetails(value) })
         card.addView(button(if (isMalay()) "Salin" else "Copy") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR result", value)); toast("Disalin") })
         card.addView(button(if (isMalay()) "Kongsi" else "Share") { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, value), "Share")) })
-        if (value.startsWith("https://") || value.startsWith("http://")) card.addView(button(if (isMalay()) "Buka pautan" else "Open link") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(value))) })
+        if (value.startsWith("https://", true) || value.startsWith("http://", true)) {
+            card.addView(button(if (isMalay()) "Buka pautan" else "Open link") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(value))) })
+        }
         addBanner()
         card.addView(button(if (isMalay()) "Imbas lagi" else "Scan again") { handling = false; openScanner() })
         card.addView(button(if (isMalay()) "Utama" else "Home") { handling = false; showHome() })
         root.addView(card)
+        if (prefs.getBoolean("auto_open", false) && (value.startsWith("https://", true) || value.startsWith("http://", true))) {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(value))) }
+                .onFailure { toast(tr("Pautan tidak dapat dibuka.", "Unable to open this link.")) }
+        }
     }
     private fun decodeGallery(uri: Uri) {
         try {
@@ -383,6 +434,9 @@ class MainActivity : AppCompatActivity() {
         root.addView(Switch(this).apply { text = "Buka pautan automatik"; isChecked = prefs.getBoolean("auto_open", false); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("auto_open", b).apply() } })
         root.addView(button(if (isMalay()) "Dapatkan 1 imbasan percuma" else "Get 1 free scan") { showRewarded() })
         root.addView(button(if (isMalay()) "Pilihan bebas iklan" else "Ad-free option") { showPro() })
+        if (::consentInformation.isInitialized && consentInformation.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) {
+            root.addView(button(if (isMalay()) "Pilihan privasi iklan" else "Ad privacy choices") { showAdPrivacyOptions() })
+        }
         addNativeSlot(root)
         root.addView(button("Kembali") { showHome() })
         addBanner()
