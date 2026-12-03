@@ -257,7 +257,7 @@ class MainActivity : AppCompatActivity() {
         tileRow((if (isMalay()) "Sejarah" else "History") to android.R.drawable.ic_menu_recent_history,
             (if (isMalay()) "Tetapan" else "Settings") to android.R.drawable.ic_menu_preferences,
             { showHistory() }, { showSettings() })
-        root.addView(text("DIBANGUNKAN OLEH EARNPLAYAPPS", 10f, MUTED, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(5), 0, dp(10)) })
+        root.addView(text(tr("DIBANGUNKAN OLEH EARNPLAYAPPS", "POWERED BY EARNPLAYAPPS"), 10f, MUTED, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(5), 0, dp(10)) })
         root.addView(text(if (isMalay()) "Pengalaman imbasan yang ringkas dan lancar." else "A clean, smooth scanning experience.", 11f, MUTED).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(8)) })
         addNativeSlot(root)
     }
@@ -445,7 +445,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (values.size < 5) addNativeSlot(root)
         root.addView(button(if (isMalay()) "Padam sejarah" else "Clear history") { prefs.edit().remove("history").apply(); showHistory() })
-        root.addView(button("Kembali") { showHome() })
+        root.addView(button(tr("Kembali", "Back")) { showHome() })
         addBanner()
     }
     private fun showSettings() {
@@ -462,7 +462,7 @@ class MainActivity : AppCompatActivity() {
             root.addView(button(if (isMalay()) "Pilihan privasi iklan" else "Ad privacy choices") { showAdPrivacyOptions() })
         }
         addNativeSlot(root)
-        root.addView(button("Kembali") { showHome() })
+        root.addView(button(tr("Kembali", "Back")) { showHome() })
         addBanner()
     }
     private fun showPro() {
@@ -666,7 +666,7 @@ class MainActivity : AppCompatActivity() {
         return result.filter { it.isNotBlank() }
     }
     private fun showDetails(raw: String) {
-        base("Maklumat Terperinci")
+        base(tr("Maklumat Terperinci", "Detailed Information"))
         val card = panel()
         val info = detectType(raw)
         card.addView(ImageView(this).apply {
@@ -674,10 +674,10 @@ class MainActivity : AppCompatActivity() {
             contentDescription = "QR Scanner logo"
             scaleType = ImageView.ScaleType.FIT_CENTER
         }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { bottomMargin = dp(8) })
-        card.addView(text("JENIS KANDUNGAN DIKESAN", 11f, ORANGE, true))
+        card.addView(text(tr("JENIS KANDUNGAN DIKESAN", "DETECTED CONTENT TYPE"), 11f, ORANGE, true))
         card.addView(text(info.first, 21f, INK, true))
-        card.addView(text("Format: " + info.second, 13f, MUTED, true))
-        card.addView(text("BUTIRAN MAKLUMAT", 12f, ORANGE, true).apply { setPadding(0, dp(14), 0, dp(6)) })
+        card.addView(text(tr("Format: ", "Format: ") + info.second, 13f, MUTED, true))
+        card.addView(text(tr("BUTIRAN MAKLUMAT", "INFORMATION DETAILS"), 12f, ORANGE, true).apply { setPadding(0, dp(14), 0, dp(6)) })
         val fields = when {
             raw.startsWith("WIFI:", true) -> raw.removePrefix("WIFI:").split(";").filter { it.contains(":") }.map {
                 val key = it.substringBefore(":")
@@ -704,19 +704,19 @@ class MainActivity : AppCompatActivity() {
         }
         fields.forEach { field ->
             val row = panel().apply { setPadding(dp(12), dp(10), dp(12), dp(10)) }
-            row.addView(text(field.substringBefore(":").ifBlank { "Maklumat" }, 11f, MUTED, true))
+            row.addView(text(field.substringBefore(":").ifBlank { tr("Maklumat", "Information") }, 11f, MUTED, true))
             row.addView(text(field.substringAfter(":", field), 14f, INK, true))
             card.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
         }
-        card.addView(button("Salin semua maklumat") { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR details", raw)); toast("Disalin") })
-        if (raw.startsWith("geo:", true)) card.addView(button("Buka peta") { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(raw))) })
-        card.addView(button("Kembali") { showResult(raw) })
+        card.addView(button(tr("Salin semua maklumat", "Copy all details")) { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("QR details", raw)); toast(tr("Disalin", "Copied")) })
+        if (raw.startsWith("geo:", true)) card.addView(button(tr("Buka peta", "Open map")) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(raw))) })
+        card.addView(button(tr("Kembali", "Back")) { showResult(raw) })
         root.addView(card)
         addBanner()
     }
     private fun showQrTypes() {
-        base("QR Generator")
-        root.addView(text("Pilih jenis kandungan untuk menjana kod QR.", 13f, MUTED))
+        base(tr("QR Generator", "QR Generator"))
+        root.addView(text(tr("Pilih jenis kandungan untuk menjana kod QR.", "Choose the content type to generate a QR code."), 13f, MUTED))
         val types = listOf(
             Triple("Pautan / URL", "URL", android.R.drawable.ic_menu_view),
             Triple("Teks", "Text", android.R.drawable.ic_menu_edit),
@@ -736,31 +736,31 @@ class MainActivity : AppCompatActivity() {
             if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(88), 1f))
             root.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
-        root.addView(button("Kembali") { showHome() })
+        root.addView(button(tr("Kembali", "Back")) { showHome() })
         addNativeSlot(root)
         addBanner()
     }
     private fun showGenerator(type: String) {
-        base("QR Generator")
-        root.addView(text("Jenis: " + type, 15f, ORANGE, true))
-        val input = EditText(this).apply { hint = "Masukkan kandungan. Untuk vCard/Wi-Fi gunakan nilai dipisahkan ;"; minLines = 3; gravity = Gravity.TOP; setPadding(dp(12), dp(12), dp(12), dp(12)) }
+        base(tr("QR Generator", "QR Generator"))
+        root.addView(text(tr("Jenis: ", "Type: ") + type, 15f, ORANGE, true))
+        val input = EditText(this).apply { hint = tr("Masukkan kandungan. Untuk vCard/Wi-Fi gunakan nilai dipisahkan ;", "Enter content. For vCard/Wi-Fi, separate values with ;"); minLines = 3; gravity = Gravity.TOP; setPadding(dp(12), dp(12), dp(12), dp(12)) }
         root.addView(input, LinearLayout.LayoutParams(-1, dp(110)))
         val image = ImageView(this).apply { adjustViewBounds = true; setPadding(dp(12), dp(12), dp(12), dp(12)) }
         root.addView(image, LinearLayout.LayoutParams(-1, dp(250)))
         var generated: Bitmap? = null
         root.addView(button("JANA QR") {
             val payload = makePayload(type, input.text.toString())
-            if (payload.isBlank()) { toast("Sila isi kandungan."); return@button }
+            if (payload.isBlank()) { toast(tr("Sila isi kandungan.", "Please enter content.")); return@button }
             try {
                 val matrix = QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 600, 600, mapOf(EncodeHintType.MARGIN to 1))
                 val bmp = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
                 for (x in 0 until 600) for (y in 0 until 600) bmp.setPixel(x, y, if (matrix[x,y]) ORANGE else Color.WHITE)
                 generated = bmp
                 image.setImageBitmap(bmp)
-            } catch (_: Exception) { toast("Gagal menjana QR.") }
+            } catch (_: Exception) { toast(tr("Gagal menjana QR.", "Failed to generate QR.")) }
         })
         root.addView(button("SIMPAN KE GALERI") { generated?.let { saveQr(it) } ?: toast("Jana QR dahulu.") })
-        root.addView(button("Kembali") { showQrTypes() })
+        root.addView(button(tr("Kembali", "Back")) { showQrTypes() })
         addBanner()
     }
     private fun makePayload(type: String, input: String): String {
@@ -787,8 +787,8 @@ class MainActivity : AppCompatActivity() {
             }
             val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: throw Exception("URI")
             contentResolver.openOutputStream(uri)?.use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            toast("QR disimpan ke galeri.")
-        } catch (_: Exception) { toast("Gagal menyimpan QR.") }
+            toast(tr("QR disimpan ke galeri.", "QR saved to gallery."))
+        } catch (_: Exception) { toast(tr("Gagal menyimpan QR.", "Failed to save QR.")) }
     }
 
     private fun addBanner() {
@@ -835,15 +835,15 @@ class MainActivity : AppCompatActivity() {
         val media = com.google.android.gms.ads.nativead.MediaView(this).apply {
             setImageScaleType(ImageView.ScaleType.CENTER_CROP)
         }
-        card.addView(text("IKLAN PILIHAN", 10f, ORANGE, true))
+        card.addView(text(tr("IKLAN PILIHAN", "SPONSORED"), 10f, ORANGE, true))
         card.addView(media, LinearLayout.LayoutParams(dp(148), dp(148)).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             topMargin = dp(6)
             bottomMargin = dp(8)
         })
-        val headline = text(ad.headline ?: "Cadangan untuk anda", 15f, INK, true)
+        val headline = text(ad.headline ?: tr("Cadangan untuk anda", "Recommended for you"), 15f, INK, true)
         val body = text(ad.body.orEmpty(), 12f, MUTED)
-        val cta = text(ad.callToAction ?: "Ketahui lanjut", 13f, ORANGE, true)
+        val cta = text(ad.callToAction ?: tr("Ketahui lanjut", "Learn more"), 13f, ORANGE, true)
         card.addView(headline); card.addView(body); card.addView(cta)
         view.addView(card)
         view.mediaView = media
