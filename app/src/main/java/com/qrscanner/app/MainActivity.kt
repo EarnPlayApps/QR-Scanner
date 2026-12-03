@@ -433,7 +433,6 @@ class MainActivity : AppCompatActivity() {
         client.queryProductDetailsAsync(params) { result, query ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 lifetimeProduct = query.productDetailsList.firstOrNull()
-                if (::root.isInitialized && root.childCount > 0) runOnUiThread { if (!isPro()) showPro() }
             }
         }
     }
