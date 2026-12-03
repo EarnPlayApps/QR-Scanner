@@ -71,8 +71,6 @@ class MainActivity : AppCompatActivity() {
     private var homeVisible = false
     private var currentPage = "home"
     private var scans = 0
-    private var backPresses = 0
-    private var lastBackAdAt = 0L
     private var lastHomeBackAt = 0L
     private var handling = false
     private var torch = false
@@ -382,6 +380,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showScanner() {
         base(if (isMalay()) "Imbas kod" else "Scan code")
+        currentPage = "scanner"
         preview = PreviewView(this).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
         val frame = FrameLayout(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.BLACK); cornerRadius = dp(22).toFloat() }
@@ -451,6 +450,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showResult(value: String) {
         base(if (isMalay()) "Hasil imbasan" else "Scan result")
+        currentPage = "result"
         val card = panel()
         val detected = detectType(value)
         val logoRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -490,6 +490,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showHistory() {
         base(if (isMalay()) "Sejarah imbasan" else "Scan history")
+        currentPage = "history"
         val values = prefs.getString("history", "").orEmpty().split("\n").filter { it.isNotBlank() }
         if (values.isEmpty()) root.addView(text(if (isMalay()) "Belum ada rekod." else "No history yet.", 15f, MUTED))
         values.forEachIndexed { index, value ->
@@ -503,6 +504,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showSettings() {
         base(if (isMalay()) "Tetapan" else "Settings")
+        currentPage = "settings"
         val language = button(if (isMalay()) "Bahasa: BM / English" else "Language: English / BM") { prefs.edit().putBoolean("english", isMalay()).apply(); showSettings() }
         root.addView(language)
         val vibration = Switch(this).apply { text = if (isMalay()) "Getaran" else "Vibration"; isChecked = prefs.getBoolean("vibration", true); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("vibration", b).apply() } }
@@ -911,6 +913,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showDetails(raw: String) {
         base(tr("Maklumat Terperinci", "Detailed Information"))
+        currentPage = "details"
         val card = panel()
         val info = detectType(raw)
         card.addView(ImageView(this).apply {
@@ -960,6 +963,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showQrTypes() {
         base(tr("QR Generator", "QR Generator"))
+        currentPage = "qr_types"
         root.addView(text(tr("Pilih jenis kandungan untuk menjana kod QR.", "Choose the content type to generate a QR code."), 13f, MUTED))
         val types = listOf(
             Triple("Pautan / URL", "URL", android.R.drawable.ic_menu_view),
@@ -986,6 +990,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showGenerator(type: String) {
         base(tr("QR Generator", "QR Generator"))
+        currentPage = "generator"
         root.addView(text(tr("Jenis: ", "Type: ") + type, 15f, ORANGE, true))
         val input = EditText(this).apply { hint = tr("Masukkan kandungan. Untuk vCard/Wi-Fi gunakan nilai dipisahkan ;", "Enter content. For vCard/Wi-Fi, separate values with ;"); minLines = 3; gravity = Gravity.TOP; setPadding(dp(12), dp(12), dp(12), dp(12)) }
         root.addView(input, LinearLayout.LayoutParams(-1, dp(110)))
@@ -1147,35 +1152,24 @@ class MainActivity : AppCompatActivity() {
     override fun onBackPressed() {
         if (currentPage == "home") {
             val now = System.currentTimeMillis()
-            if (now - lastHomeBackAt < 2000L) {
-                finish()
-            } else {
+            if (now - lastHomeBackAt < 2000L) finish()
+            else {
                 lastHomeBackAt = now
                 toast(tr("Tekan sekali lagi untuk keluar", "Press back again to exit"))
             }
             return
         }
-        backPresses++
-        val now = System.currentTimeMillis()
-        if (!isPro() && backPresses >= 3 && now - lastBackAdAt >= 60000L && interstitial != null) {
-            backPresses = 0; lastBackAdAt = now
-            val ad = interstitial; interstitial = null
-            ad?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                override fun onAdDismissedFullScreenContent() { loadInterstitial(); navigateBack() }
-                override fun onAdFailedToShowFullScreenContent(error: AdError) { loadInterstitial(); navigateBack() }
-            }
-            ad?.show(this) ?: navigateBack()
-        } else {
-            backPresses = 0
-            navigateBack()
-        }
+        lastHomeBackAt = 0L
+        // Back navigation must never be delayed or blocked by an advertisement.
+        navigateBack()
     }
     private fun navigateBack() {
         when (currentPage) {
             "scanner" -> { cameraProvider?.unbindAll(); handling = false; showHome() }
             "result" -> { handling = false; showHome() }
-            "settings", "history" -> showHome()
+            "settings", "history", "qr_types", "details" -> showHome()
             "pro" -> showSettings()
+            "generator" -> showQrTypes()
             else -> showHome()
         }
     }
