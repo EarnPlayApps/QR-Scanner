@@ -66,6 +66,7 @@ class MainActivity : AppCompatActivity() {
     private var billingReady = false
     private lateinit var consentInformation: ConsentInformation
     private var adsInitialized = false
+    private val pendingBannerAds = mutableListOf<AdView>()
     private var appOpenCount = 0
     private var lastAppOpenAt = 0L
     private var firstResume = true
@@ -121,6 +122,8 @@ class MainActivity : AppCompatActivity() {
                 loadRewarded()
                 loadNativeAd()
                 loadAppOpenAd()
+                pendingBannerAds.toList().forEach { it.loadAd(AdRequest.Builder().build()) }
+                pendingBannerAds.clear()
                 if (homeVisible) showHome()
             }
         }
@@ -1124,7 +1127,7 @@ class MainActivity : AppCompatActivity() {
             topMargin = dp(8)
             gravity = Gravity.CENTER_HORIZONTAL
         })
-        ad.loadAd(AdRequest.Builder().build())
+        if (adsInitialized) ad.loadAd(AdRequest.Builder().build()) else pendingBannerAds.add(ad)
     }
     private fun loadInterstitial() {
         if (isPro()) return
