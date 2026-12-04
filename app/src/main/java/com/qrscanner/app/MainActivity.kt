@@ -27,6 +27,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
+import androidx.camera.core.FocusMeteringAction
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
@@ -46,6 +47,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences("qr_preferences", MODE_PRIVATE) }
@@ -400,7 +402,22 @@ class MainActivity : AppCompatActivity() {
     private fun showScanner() {
         base(if (isMalay()) "Imbas kod" else "Scan code")
         currentPage = "scanner"
-        preview = PreviewView(this).apply { scaleType = PreviewView.ScaleType.FILL_CENTER }
+        preview = PreviewView(this).apply {
+            scaleType = PreviewView.ScaleType.FILL_CENTER
+            setOnTouchListener { _, event ->
+                if (event.action == android.view.MotionEvent.ACTION_UP) {
+                    activeCamera?.let { camera ->
+                        try {
+                            val point = meteringPointFactory.createPoint(event.x, event.y)
+                            val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE)
+                                .setAutoCancelDuration(3, TimeUnit.SECONDS).build()
+                            camera.cameraControl.startFocusAndMetering(action)
+                        } catch (_: Exception) { }
+                    }
+                }
+                true
+            }
+        }
         val frame = FrameLayout(this).apply {
             background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.BLACK); cornerRadius = dp(22).toFloat() }
             clipToOutline = true
@@ -452,8 +469,18 @@ class MainActivity : AppCompatActivity() {
                         }
                     }.addOnCompleteListener { proxy.close() }
             }
-            try { provider.unbindAll(); activeCamera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewUseCase, analysis) }
-            catch (_: Exception) { toast("Kamera tidak dapat dimulakan.") }
+            try {
+                provider.unbindAll()
+                activeCamera = provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewUseCase, analysis)
+                preview.post {
+                    try {
+                        val point = preview.meteringPointFactory.createPoint(preview.width / 2f, preview.height / 2f)
+                        val focus = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE)
+                            .setAutoCancelDuration(5, TimeUnit.SECONDS).build()
+                        activeCamera?.cameraControl?.startFocusAndMetering(focus)
+                    } catch (_: Exception) { }
+                }
+            } catch (_: Exception) { toast("Kamera tidak dapat dimulakan.") }
         }, ContextCompat.getMainExecutor(this))
     }
     private fun onScanned(value: String, format: Int = Barcode.FORMAT_UNKNOWN) {
