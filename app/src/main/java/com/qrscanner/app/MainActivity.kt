@@ -934,9 +934,8 @@ class MainActivity : AppCompatActivity() {
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     lifetimeProduct = query.firstOrNull()
                     if (currentPage == "pro") showPro()
-                    if (lifetimeProduct == null) {
-                        toast(tr("Produk Lifetime belum tersedia di Google Play.", "Lifetime product is not available on Google Play yet."))
-                    }
+                    // Keep the screen quiet when the Play Console product is not configured yet.
+                    // The purchase button will explain the issue only if the user taps it.
                 } else {
                     lifetimeProduct = null
                     if (currentPage == "pro") showPro()
