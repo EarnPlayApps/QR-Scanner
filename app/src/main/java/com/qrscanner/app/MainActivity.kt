@@ -910,8 +910,18 @@ class MainActivity : AppCompatActivity() {
             .build()
         val params = QueryProductDetailsParams.newBuilder().setProductList(listOf(product)).build()
         client.queryProductDetailsAsync(params) { result, query ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                lifetimeProduct = query.firstOrNull()
+            runOnUiThread {
+                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                    lifetimeProduct = query.firstOrNull()
+                    if (currentPage == "pro") showPro()
+                    if (lifetimeProduct == null) {
+                        toast(tr("Produk Lifetime belum tersedia di Google Play.", "Lifetime product is not available on Google Play yet."))
+                    }
+                } else {
+                    lifetimeProduct = null
+                    if (currentPage == "pro") showPro()
+                    toast(tr("Harga Pro tidak dapat dimuatkan. Cuba lagi sebentar.", "Unable to load Pro price. Please try again shortly."))
+                }
             }
         }
     }
