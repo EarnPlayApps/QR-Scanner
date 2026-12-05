@@ -652,7 +652,7 @@ class MainActivity : AppCompatActivity() {
         }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
         adFreeCard.addView(adFreeCopy)
         adFreeCard.addView(ImageView(this).apply {
-            setImageResource(android.R.drawable.arrow_forward)
+            setImageResource(android.R.drawable.ic_media_next)
             setColorFilter(0xFF9A742F.toInt())
             contentDescription = tr("Buka QR Scanner Pro", "Open QR Scanner Pro")
         }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(7) })
