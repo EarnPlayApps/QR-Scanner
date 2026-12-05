@@ -54,7 +54,7 @@ async function verifyGooglePurchase(env, token) {
     encodeURIComponent(env.PRODUCT_ID) + "/tokens/" + encodeURIComponent(token);
   const response = await fetch(url, { headers: { authorization: "Bearer " + accessToken } });
   const data = await response.json();
-  if (!response.ok || data.purchaseState !== 0 || data.productId !== env.PRODUCT_ID) {
+  if (!response.ok || data.purchaseState !== 0) {
     throw new Error("Google Play purchase is not valid");
   }
   return data;
@@ -89,7 +89,7 @@ export default {
             !validDeviceId(deviceId)) {
           return json({ ok: false, error: "invalid_request" }, 400);
         }
-        await verifyGooglePurchase(env, purchaseToken);
+        const purchase = await verifyGooglePurchase(env, purchaseToken);
         const tokenHash = await sha256(purchaseToken);
         const existing = await env.DB.prepare(
           "SELECT device_id, status, transfer_used FROM pro_licenses WHERE purchase_token_hash = ?"
@@ -99,7 +99,7 @@ export default {
           if (url.pathname === "/v1/status") return json({ ok: true, entitled: false, reason: "not_registered" });
           await env.DB.prepare(
             "INSERT OR IGNORE INTO pro_licenses (purchase_token_hash, product_id, order_id, device_id) VALUES (?, ?, ?, ?)"
-          ).bind(tokenHash, env.PRODUCT_ID, null, deviceId).run();
+          ).bind(tokenHash, env.PRODUCT_ID, purchase.orderId || null, deviceId).run();
         }
 
         const license = await env.DB.prepare(
