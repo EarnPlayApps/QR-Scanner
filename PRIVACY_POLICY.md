@@ -1,29 +1,76 @@
 # QR Scanner — Privacy Policy
 
-Last updated: 13 October 2026
+Last updated: 6 December 2026
 
-QR Scanner is a utility app for scanning QR codes and supported barcodes.
+QR Scanner is a utility application published by EarnPlayApps. It scans QR codes and supported barcodes and can create QR codes from information that you enter.
 
-## Camera and gallery
-Camera permission is used for live scanning. Camera frames are processed for scanning and are not intentionally stored by QR Scanner. If you choose an image from Gallery, that selected image is processed to find QR codes or barcodes; QR Scanner does not intentionally upload it to an app-owned server.
+## Information processed by the app
 
-## Scan history and settings
-Scan history and app preferences are stored locally on your device. You can clear saved scan history in the app settings. Your device's own backup or system settings may affect retention.
+### Camera
+Camera access is used only after you choose to start scanning and grant Android camera permission. Camera frames are analysed to detect QR codes and supported barcodes. The app does not intentionally save camera frames or send them to an EarnPlayApps server.
 
-## Advertising and consent
-QR Scanner uses Google AdMob and may show banner, native, interstitial, app-open, and rewarded ads. Google and its advertising partners may process device identifiers, advertising-related information, diagnostics, and ad interaction data under their own policies and applicable settings. The app uses Google's User Messaging Platform (UMP) consent flow where applicable and requests ads only when the consent status allows it. Ad availability is not guaranteed. Open **Settings → Ad privacy choices** in the app when Google requires a privacy-options form.
+### Images selected from Gallery
+If you choose an image using the Android photo picker, the selected image is processed to detect QR codes or barcodes. The app does not intentionally upload the selected image to an EarnPlayApps server.
 
-## Scanned links
-Opening a scan result is your choice unless you enable automatic link opening in Settings. External links open in another app or browser and are controlled by their respective operators. Check unfamiliar links before proceeding.
+### Scan results, history and preferences
+Scan results may be saved in the app's local history on your device so that you can review them later. App preferences, such as language, sound, vibration and automatic link-opening choices, are also stored locally. You can clear scan history from the app. Android device backup settings may affect whether some app data is included in a device backup.
 
-## Children
-The app is a general utility and is not specifically directed to children. If the app's audience or configuration changes, its advertising and store settings must be reviewed accordingly.
+### QR Generator
+Information that you enter into QR Generator is used to create the QR code on your device. The generated image is saved to your device only when you choose the save option. Do not encode confidential information in a QR code unless you understand that anyone who obtains the code may be able to read its contents.
 
-## Your choices
-You can manage camera permission through Android settings, turn off optional automatic link opening, clear scan history, and use applicable ad privacy controls. You may also manage certain advertising settings through Google and Android settings.
+## Advertising and Google services
+
+The app uses Google Mobile Ads (AdMob) to request and display banner, native, interstitial, app-open and rewarded advertisements. The app also uses Google's User Messaging Platform (UMP) to present consent messages and privacy choices where required.
+
+Depending on your location, consent choices, device settings and Google's advertising configuration, Google and its advertising partners may process information such as:
+- Advertising ID or other device identifiers;
+- IP address and approximate location derived from the IP address;
+- App and ad interaction information, including ad views and clicks;
+- Diagnostics, performance information and fraud-prevention signals.
+
+Google may use this information to provide, measure, limit and protect advertising, and for other purposes described in Google's own documentation and privacy policy. The information handled by Google is subject to Google's terms and privacy practices, not this app's local scan-history controls. Ad content and availability are not guaranteed.
+
+Where consent is required, the app relies on the UMP consent flow and requests ads only when the SDK reports that ads may be requested. You can revisit available ad privacy controls in **Settings → Ad privacy choices** when that option is presented. You can also manage your device's advertising settings through Android settings.
+
+Google privacy information: https://policies.google.com/privacy
+Google ads information: https://policies.google.com/technologies/ads
+
+## Links and actions outside the app
+
+Opening a detected web link is controlled by your choice, unless you enable automatic link opening in Settings. Phone, email, map and other supported results may be handed to another app when you choose the relevant action. Those external apps and websites have their own privacy policies and practices. Check unfamiliar QR codes and links before opening them.
+
+## Permissions
+
+- **Camera:** required for live QR and barcode scanning.
+- **Internet and network state:** used to request ads and support network-dependent Google services.
+- **Advertising ID:** may be used by the advertising SDK according to your consent and device settings.
+- **Vibration:** used for optional scan feedback when enabled.
+
+The app does not require an account and does not operate an EarnPlayApps server for storing scan history or generated QR content.
+
+## Children's privacy
+
+QR Scanner is a general-purpose utility and is not specifically designed for children. The app's target-audience declaration, advertising setup and content rating should be kept consistent with its actual distribution settings. If the intended audience changes to include children, the app's SDK configuration and policies must be reviewed before release.
+
+## Data retention and your choices
+
+Scan history and preferences remain on the device until cleared or removed through Android app/device controls. You can:
+- Clear scan history in the app;
+- Turn off automatic link opening in Settings;
+- Revoke camera permission through Android settings;
+- Change available advertising consent or privacy choices;
+- Uninstall the app to remove its locally stored app data, subject to Android backup behaviour.
+
+Google handles advertising-related data under Google's own retention and deletion practices. Clearing in-app scan history does not delete information already processed by Google for advertising.
+
+## Security
+
+The app is designed to process scan content locally and does not intentionally transmit scan history or generated QR content to an EarnPlayApps server. No method of electronic storage or transmission is completely secure. Keep your device updated and avoid scanning or sharing codes containing information you do not want others to access.
+
+## Changes to this policy
+
+This policy may be updated when the app's features, SDKs, advertising configuration or legal requirements change. The latest version should be made available with the app and on its official privacy-policy page.
 
 ## Contact
-For privacy questions or app support, email **earnplayapps@gmail.com** or visit https://github.com/EarnPlayApps/QR-Scanner/issues.
 
-## Changes
-This policy may be updated when app functionality, advertising configuration or legal requirements change.
+For privacy questions or app support, contact **earnplayapps@gmail.com** or visit https://github.com/EarnPlayApps/QR-Scanner/issues.
