@@ -287,7 +287,7 @@ class MainActivity : AppCompatActivity() {
         }
         tileRow((if (isMalay()) "Jana QR" else "QR Generator") to android.R.drawable.ic_menu_edit,
             (if (isMalay()) "Galeri" else "Gallery") to android.R.drawable.ic_menu_gallery,
-            { showQrTypes() }, { picker.launch("image/*") })
+            { openQrGenerator() }, { picker.launch("image/*") })
         tileRow((if (isMalay()) "Sejarah" else "History") to android.R.drawable.ic_menu_recent_history,
             (if (isMalay()) "Tetapan" else "Settings") to android.R.drawable.ic_menu_preferences,
             { showHistory() }, { showSettings() })
@@ -326,28 +326,57 @@ class MainActivity : AppCompatActivity() {
         }
         elevation = dp(8).toFloat()
     }
-    private fun openScanner() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            cameraPermission.launch(Manifest.permission.CAMERA); return
-        }
-        val launch = { showScanner() }
-        val bonus = prefs.getInt("bonus_scans", 0)
-        if (bonus > 0) {
-            prefs.edit().putInt("bonus_scans", bonus - 1).apply()
-            launch()
+    // Interstitials are shown only at deliberate screen transitions, never during an active scan.
+    // Frequency cap: at most one interstitial per two qualifying actions, with a 2-minute cooldown.
+    private fun showTransitionAdThen(continueAction: () -> Unit) {
+        if (isPro()) { continueAction(); return }
+        val actionCount = prefs.getInt("transition_action_count", 0) + 1
+        prefs.edit().putInt("transition_action_count", actionCount).apply()
+        val lastShownAt = prefs.getLong("last_transition_ad_at", 0L)
+        val now = System.currentTimeMillis()
+        val eligible = actionCount % 2 == 0 && now - lastShownAt >= 120_000L
+        val ad = if (eligible) interstitial else null
+        if (ad == null) {
+            if (interstitial == null) loadInterstitial()
+            continueAction()
             return
         }
-        val completed = prefs.getInt("scan_count", 0)
-        val lastAd = prefs.getInt("last_scan_ad_count", 0)
-        if (!isPro() && completed >= 5 && completed - lastAd >= 5 && interstitial != null) {
-            val ad = interstitial
-            interstitial = null
-            ad?.fullScreenContentCallback = object : FullScreenContentCallback() {
-                override fun onAdDismissedFullScreenContent() { prefs.edit().putInt("last_scan_ad_count", completed).apply(); loadInterstitial(); launch() }
-                override fun onAdFailedToShowFullScreenContent(error: AdError) { loadInterstitial(); launch() }
+        interstitial = null
+        var continued = false
+        fun continueOnce() {
+            if (continued) return
+            continued = true
+            continueAction()
+        }
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() {
+                prefs.edit().putLong("last_transition_ad_at", System.currentTimeMillis()).apply()
+                loadInterstitial()
+                continueOnce()
             }
-            ad?.show(this) ?: launch()
-        } else launch()
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                loadInterstitial()
+                continueOnce()
+            }
+        }
+        try {
+            ad.show(this)
+        } catch (_: Exception) {
+            loadInterstitial()
+            continueOnce()
+        }
+    }
+
+    private fun openQrGenerator() {
+        showTransitionAdThen { showQrTypes() }
+    }
+
+    private fun openScanner() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            cameraPermission.launch(Manifest.permission.CAMERA)
+            return
+        }
+        showTransitionAdThen { showScanner() }
     }
 
     private inner class ScanFrameView(context: Context) : View(context) {
