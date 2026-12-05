@@ -283,7 +283,7 @@ class MainActivity : AppCompatActivity() {
             proCard.addView(proCopy)
             // Premium ad-free CTA: intentionally distinct from the app's standard buttons.
             proCard.addView(TextView(this).apply {
-                text = if (isMalay()) "NIKMATI\\nTANPA IKLAN" else "ENJOY\\nAD-FREE"
+                text = if (isMalay()) "NIKMATI\nTANPA IKLAN" else "ENJOY\nAD-FREE"
                 textSize = 9f
                 setTypeface(null, 1)
                 letterSpacing = 0.06f
