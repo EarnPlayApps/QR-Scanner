@@ -1,0 +1,12 @@
+name = "qr-scanner-pro-license"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qr-scanner-pro"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+APP_PACKAGE_NAME = "com.qrscanner.app"
+PRODUCT_ID = "qr_scanner_lifetime_ad_free"
