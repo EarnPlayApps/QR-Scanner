@@ -480,7 +480,11 @@ class MainActivity : AppCompatActivity() {
             showHome()
         }, LinearLayout.LayoutParams(dp(52), dp(48)).apply { marginStart = dp(8); marginEnd = dp(8) })
         root.addView(controls, LinearLayout.LayoutParams(-1, dp(52)))
-        addNativeSlot(root)
+        // Reserve a real layout slot so the Native ad always stays above the banner,
+        // even when the ad finishes loading asynchronously.
+        val scannerNativeSlot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(scannerNativeSlot, LinearLayout.LayoutParams(-1, -2))
+        addNativeSlot(scannerNativeSlot)
         addBanner()
         startCamera()
     }
