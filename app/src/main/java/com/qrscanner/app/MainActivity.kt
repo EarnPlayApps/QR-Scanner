@@ -281,7 +281,27 @@ class MainActivity : AppCompatActivity() {
             proCopy.addView(text(if (isMalay()) "Nikmati tanpa iklan" else "Enjoy ad-free", 14f, INK, true))
             proCopy.addView(text(if (isMalay()) "Bayaran sekali sahaja • Kekal bebas iklan" else "One-time payment • Ad-free for life", 10f, MUTED))
             proCard.addView(proCopy)
-            proCard.addView(TextView(this).apply { text = if (isMalay()) "LIHAT PRO" else "GO PRO"; textSize = 10f; setTypeface(null, 1); setTextColor(Color.WHITE); gravity = Gravity.CENTER; background = android.graphics.drawable.GradientDrawable().apply { setColor(ORANGE); cornerRadius = dp(18).toFloat() }; setPadding(dp(12), dp(10), dp(12), dp(10)); setOnClickListener { showPro() } })
+            // Premium ad-free CTA: intentionally distinct from the app's standard buttons.
+            proCard.addView(TextView(this).apply {
+                text = if (isMalay()) "NIKMATI\\nTANPA IKLAN" else "ENJOY\\nAD-FREE"
+                textSize = 9f
+                setTypeface(null, 1)
+                letterSpacing = 0.06f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                minWidth = dp(112)
+                minHeight = dp(46)
+                background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(0xFFD8B66F.toInt(), 0xFFB58A45.toInt(), 0xFF8D682F.toInt())
+                ).apply {
+                    cornerRadius = dp(14).toFloat()
+                    setStroke(dp(1), 0xFFFFE7B0.toInt())
+                }
+                elevation = dp(4).toFloat()
+                setPadding(dp(10), dp(7), dp(10), dp(7))
+                setOnClickListener { showPro() }
+            })
             root.addView(proCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(15) })
         }
         root.addView(text(if (isMalay()) "AKSES PANTAS" else "QUICK ACCESS", 11f, ORANGE, true).apply { setPadding(dp(4), 0, 0, dp(9)) })
