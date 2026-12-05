@@ -599,7 +599,67 @@ class MainActivity : AppCompatActivity() {
         root.addView(Switch(this).apply { text = if (isMalay()) "Bunyi imbasan" else "Scan sound"; isChecked = prefs.getBoolean("sound", true); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("sound", b).apply() } })
         root.addView(Switch(this).apply { text = "Buka pautan automatik"; isChecked = prefs.getBoolean("auto_open", false); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("auto_open", b).apply() } })
         root.addView(button(if (isMalay()) "Dapatkan 1 imbasan percuma" else "Get 1 free scan") { showRewarded() })
-        root.addView(button(if (isMalay()) "Pilihan bebas iklan" else "Ad-free option") { showPro() })
+        val adFreeCard = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(15), dp(13), dp(15), dp(13))
+            isClickable = true
+            isFocusable = true
+            contentDescription = tr("Bebas iklan selamanya. Bayaran sekali sahaja. Buka QR Scanner Pro.", "Ad-free for life. One-time payment. Open QR Scanner Pro.")
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFFFFF8E8.toInt(), 0xFFFFFFFF.toInt(), 0xFFF2E5C9.toInt())
+            ).apply {
+                cornerRadius = dp(19).toFloat()
+                setStroke(dp(1), 0xFFBE9A55.toInt())
+            }
+            elevation = dp(4).toFloat()
+            setOnClickListener { showPro() }
+        }
+        adFreeCard.addView(FrameLayout(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0x22B58A45)
+                cornerRadius = dp(14).toFloat()
+                setStroke(dp(1), 0x66B58A45)
+            }
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(android.R.drawable.btn_star_big_on)
+                setColorFilter(0xFF9A742F.toInt())
+                contentDescription = null
+            }, FrameLayout.LayoutParams(dp(27), dp(27), Gravity.CENTER))
+        }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(12) })
+        val adFreeCopy = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        }
+        adFreeCopy.addView(text(tr("BEBAS IKLAN SELAMANYA", "AD-FREE FOR LIFE"), 13f, 0xFF765522.toInt(), true))
+        adFreeCopy.addView(text(tr("Bayaran sekali sahaja • Tiada langganan", "One-time payment • No subscription"), 10f, MUTED).apply {
+            setPadding(0, dp(4), 0, dp(5))
+        })
+        adFreeCopy.addView(TextView(this).apply {
+            text = "LIFETIME PRO"
+            textSize = 9f
+            setTypeface(null, 1)
+            letterSpacing = 0.12f
+            setTextColor(0xFF805F2B.toInt())
+            gravity = Gravity.CENTER
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0x22B58A45)
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), 0x66B58A45)
+            }
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+        }.apply { layoutParams = LinearLayout.LayoutParams(-2, -2) })
+        adFreeCard.addView(adFreeCopy)
+        adFreeCard.addView(ImageView(this).apply {
+            setImageResource(android.R.drawable.arrow_forward)
+            setColorFilter(0xFF9A742F.toInt())
+            contentDescription = tr("Buka QR Scanner Pro", "Open QR Scanner Pro")
+        }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginStart = dp(7) })
+        root.addView(adFreeCard, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(5)
+            bottomMargin = dp(7)
+        })
         root.addView(button(if (isMalay()) "Dasar Privasi" else "Privacy Policy") { openPrivacyPolicy() })
         if (::consentInformation.isInitialized && consentInformation.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) {
             root.addView(button(if (isMalay()) "Pilihan privasi iklan" else "Ad privacy choices") { showAdPrivacyOptions() })
