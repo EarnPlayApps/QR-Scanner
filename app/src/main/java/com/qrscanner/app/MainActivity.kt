@@ -480,6 +480,7 @@ class MainActivity : AppCompatActivity() {
             showHome()
         }, LinearLayout.LayoutParams(dp(52), dp(48)).apply { marginStart = dp(8); marginEnd = dp(8) })
         root.addView(controls, LinearLayout.LayoutParams(-1, dp(52)))
+        addNativeSlot(root)
         addBanner()
         startCamera()
     }
