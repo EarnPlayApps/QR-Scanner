@@ -131,6 +131,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun openPrivacyPolicy() {
+        val uri = Uri.parse("https://github.com/EarnPlayApps/QR-Scanner/blob/main/PRIVACY_POLICY.md")
+        try { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+        catch (_: Exception) { toast(tr("Tidak dapat membuka Dasar Privasi.", "Unable to open Privacy Policy.")) }
+    }
+
     private fun showAdPrivacyOptions() {
         if (!::consentInformation.isInitialized ||
             consentInformation.privacyOptionsRequirementStatus != ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) {
@@ -594,6 +600,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(Switch(this).apply { text = "Buka pautan automatik"; isChecked = prefs.getBoolean("auto_open", false); setOnCheckedChangeListener { _, b -> prefs.edit().putBoolean("auto_open", b).apply() } })
         root.addView(button(if (isMalay()) "Dapatkan 1 imbasan percuma" else "Get 1 free scan") { showRewarded() })
         root.addView(button(if (isMalay()) "Pilihan bebas iklan" else "Ad-free option") { showPro() })
+        root.addView(button(if (isMalay()) "Dasar Privasi" else "Privacy Policy") { openPrivacyPolicy() })
         if (::consentInformation.isInitialized && consentInformation.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) {
             root.addView(button(if (isMalay()) "Pilihan privasi iklan" else "Ad privacy choices") { showAdPrivacyOptions() })
         }
