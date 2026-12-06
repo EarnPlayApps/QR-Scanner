@@ -31,7 +31,7 @@ jobs:
           gradle-version: "8.13"
       - name: Build debug APK
         run: gradle :app:assembleDebug --stacktrace
-      - name: Capture app screens on Android emulator
+      - name: Capture real app screens on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
