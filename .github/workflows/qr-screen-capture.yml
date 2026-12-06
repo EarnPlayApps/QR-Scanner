@@ -13,7 +13,7 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -31,12 +31,12 @@ jobs:
       - name: Capture five real screens
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 30
           target: google_apis
           arch: x86_64
-          profile: pixel_6
-          emulator-options: -no-window -no-audio -no-boot-anim -camera-back emulated
-          emulator-boot-timeout: 360
+          profile: pixel_2
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -camera-back emulated
+          emulator-boot-timeout: 600
           script: |
             set -euxo pipefail
             mkdir -p screenshots
@@ -61,19 +61,19 @@ jobs:
             capture 01-home.png
             tap 540 980
             capture 02-scanner.png
-            adb shell input keyevent 4
-            sleep 2
-            tap_label "jana qr"
+            back
+            tap 280 1750
             capture 03-qr-generator.png
-            adb shell input keyevent 4
+            back
+            back
+            adb shell input swipe 540 1900 540 800 350
             sleep 2
-            adb shell input keyevent 4
-            sleep 2
-            tap_label "sejarah"
+            tap 280 1900
             capture 04-history.png
-            adb shell input keyevent 4
+            back
+            adb shell input swipe 540 1900 540 800 350
             sleep 2
-            tap_label "tetapan"
+            tap 800 1900
             capture 05-settings.png
             ls -lh screenshots
       - name: Upload screenshots
