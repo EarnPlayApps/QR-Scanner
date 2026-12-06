@@ -1,0 +1,101 @@
+name: Capture QR Scanner Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths:
+      - ".github/workflows/qr-screen-capture.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --stacktrace
+      - name: Capture app screens on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -no-audio -no-boot-anim -camera-back emulated
+          script: |
+            mkdir -p screenshots
+            adb install app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm grant com.qrscanner.app android.permission.CAMERA || true
+            adb shell am force-stop com.qrscanner.app
+            adb shell monkey -p com.qrscanner.app 1
+            sleep 12
+            adb shell input keyevent 4 || true
+            sleep 2
+            adb shell screencap -p /sdcard/qr-home.png
+            adb pull /sdcard/qr-home.png screenshots/01-home.png
+            python3 - <<'PY'
+            import subprocess, time, xml.etree.ElementTree as ET
+            def tap_text(needle):
+                subprocess.run("adb shell uiautomator dump /sdcard/window.xml >/dev/null", shell=True, check=False)
+                xml=subprocess.check_output("adb shell cat /sdcard/window.xml", shell=True).decode(errors="ignore")
+                root=ET.fromstring(xml[xml.find("<?xml"):])
+                for node in root.iter("node"):
+                    label=(node.attrib.get("text","")+" "+node.attrib.get("content-desc","")).lower()
+                    if needle.lower() in label and node.attrib.get("clickable")=="true":
+                        b=node.attrib.get("bounds","")
+                        nums=[int(x) for x in __import__("re").findall(r"-?\\d+",b)]
+                        if len(nums)==4:
+                            subprocess.run(["adb","shell","input","tap",str((nums[0]+nums[2])//2),str((nums[1]+nums[3])//2)])
+                            time.sleep(4)
+                            return True
+                return False
+            def shot(name):
+                subprocess.run(f"adb shell screencap -p /sdcard/{name}",shell=True)
+                subprocess.run(f"adb pull /sdcard/{name} screenshots/{name}",shell=True,stdout=subprocess.DEVNULL)
+            tap_text("MULA IMBAS")
+            time.sleep(4)
+            shot("02-scanner.png")
+            subprocess.run("adb shell input keyevent 4",shell=True); time.sleep(2)
+            tap_text("Jana QR")
+            time.sleep(2)
+            # Pick the URL generator type when the type chooser is displayed.
+            tap_text("URL")
+            time.sleep(2)
+            # Focus the first editable field and enter a representative, harmless URL.
+            subprocess.run("adb shell input tap 350 260",shell=True)
+            subprocess.run("adb shell input text 'https://earnplayapps.com'",shell=True)
+            tap_text("JANA QR")
+            time.sleep(3)
+            shot("03-qr-generator.png")
+            subprocess.run("adb shell input keyevent 4",shell=True); time.sleep(2)
+            tap_text("Sejarah")
+            time.sleep(2)
+            shot("04-history.png")
+            subprocess.run("adb shell input keyevent 4",shell=True); time.sleep(2)
+            tap_text("Tetapan")
+            time.sleep(2)
+            shot("05-settings.png")
+            PY
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: QR-Scanner-real-screenshots
+          path: screenshots/*.png
+          if-no-files-found: error
