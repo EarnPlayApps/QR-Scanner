@@ -3,7 +3,7 @@ name: Capture QR Scanner Screenshots
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
     paths:
       - ".github/workflows/qr-screen-capture.yml"
 
@@ -13,26 +13,22 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 14
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace
-      - name: Capture real app screens on Android emulator
+      - name: Build APK
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - name: Capture five real screens
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -40,63 +36,60 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back emulated
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 360
           script: |
-            set -e
+            set -euxo pipefail
             mkdir -p screenshots
             adb install app/build/outputs/apk/debug/app-debug.apk
             adb shell pm grant com.qrscanner.app android.permission.CAMERA || true
             adb shell am force-stop com.qrscanner.app
-            adb shell monkey -p com.qrscanner.app 1
-            sleep 15
-            adb shell screencap -p /sdcard/qr-home.png
-            adb pull /sdcard/qr-home.png screenshots/01-home.png
-            python3 - <<'PY'
-            import subprocess, time, xml.etree.ElementTree as ET, re, os
-            def dump():
-                subprocess.run(["adb","shell","uiautomator","dump","/sdcard/window.xml"],check=False,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-                raw=subprocess.check_output(["adb","shell","cat","/sdcard/window.xml"]).decode(errors="ignore")
-                return ET.fromstring(raw[raw.find("<?xml"):])
-            def tap_text(needle, required=True):
-                for _ in range(3):
-                    root=dump()
-                    for node in root.iter("node"):
-                        label=(node.attrib.get("text","")+" "+node.attrib.get("content-desc","")).lower()
-                        if needle.lower() in label and node.attrib.get("clickable")=="true":
-                            nums=[int(x) for x in re.findall(r"-?\d+",node.attrib.get("bounds",""))]
+            adb shell am start -n com.qrscanner.app/.MainActivity
+            sleep 8
+            capture() {
+              adb shell screencap -p "/sdcard/$1"
+              adb pull "/sdcard/$1" "screenshots/$1"
+              test "$(stat -c%s "screenshots/$1")" -gt 10000
+            }
+            tap_label() {
+              LABEL="$1" python3 - <<'PY'
+            import os, subprocess, time, re, xml.etree.ElementTree as ET
+            label=os.environ["LABEL"].lower()
+            for attempt in range(3):
+                subprocess.run(["adb","shell","uiautomator","dump","/sdcard/ui.xml"],timeout=20,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False)
+                raw=subprocess.check_output(["adb","shell","cat","/sdcard/ui.xml"],timeout=10).decode(errors="ignore")
+                start=raw.find("<hierarchy")
+                if start>=0:
+                    root=ET.fromstring(raw[start:])
+                    for n in root.iter("node"):
+                        text=(n.attrib.get("text","")+" "+n.attrib.get("content-desc","")).lower()
+                        if label in text and n.attrib.get("clickable")=="true":
+                            nums=list(map(int,re.findall(r"-?\d+",n.attrib.get("bounds",""))))
                             if len(nums)==4:
-                                subprocess.run(["adb","shell","input","tap",str((nums[0]+nums[2])//2),str((nums[1]+nums[3])//2)],check=True)
-                                time.sleep(4)
-                                return True
-                    time.sleep(2)
-                if required: raise RuntimeError("Cannot find tappable label: "+needle)
-                return False
-            def shot(name):
-                subprocess.run(["adb","shell","screencap","-p","/sdcard/"+name],check=True)
-                subprocess.run(["adb","pull","/sdcard/"+name,"screenshots/"+name],check=True,stdout=subprocess.DEVNULL)
-            tap_text("MULA IMBAS")
-            shot("02-scanner.png")
-            subprocess.run(["adb","shell","input","keyevent","4"],check=True); time.sleep(3)
-            tap_text("Jana QR")
-            tap_text("Pautan / URL")
-            root=dump()
-            edits=[n for n in root.iter("node") if n.attrib.get("class","").endswith("EditText")]
-            if not edits: raise RuntimeError("URL input field not found")
-            nums=[int(x) for x in re.findall(r"-?\d+",edits[0].attrib.get("bounds",""))]
-            subprocess.run(["adb","shell","input","tap",str((nums[0]+nums[2])//2),str((nums[1]+nums[3])//2)],check=True)
-            subprocess.run(["adb","shell","input","text","https://earnplayapps.com"],check=True)
-            tap_text("JANA QR")
-            shot("03-qr-generator.png")
-            subprocess.run(["adb","shell","input","keyevent","4"],check=True); time.sleep(2)
-            subprocess.run(["adb","shell","input","keyevent","4"],check=True); time.sleep(3)
-            tap_text("Sejarah")
-            shot("04-history.png")
-            subprocess.run(["adb","shell","input","keyevent","4"],check=True); time.sleep(3)
-            tap_text("Tetapan")
-            shot("05-settings.png")
-            for f in os.listdir("screenshots"):
-                if os.path.getsize("screenshots/"+f)<10000: raise RuntimeError("Screenshot looks invalid: "+f)
+                                subprocess.run(["adb","shell","input","tap",str((nums[0]+nums[2])//2),str((nums[1]+nums[3])//2)],timeout=10,check=True)
+                                time.sleep(3)
+                                raise SystemExit(0)
+                time.sleep(2)
+            raise SystemExit("Could not tap UI label: "+label)
             PY
+            }
+            capture 01-home.png
+            tap_label "mula imbas"
+            capture 02-scanner.png
+            adb shell input keyevent 4
+            sleep 2
+            tap_label "jana qr"
+            capture 03-qr-generator.png
+            adb shell input keyevent 4
+            sleep 2
+            adb shell input keyevent 4
+            sleep 2
+            tap_label "sejarah"
+            capture 04-history.png
+            adb shell input keyevent 4
+            sleep 2
+            tap_label "tetapan"
+            capture 05-settings.png
+            ls -lh screenshots
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
