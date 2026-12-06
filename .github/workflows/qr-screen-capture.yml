@@ -13,6 +13,7 @@ permissions:
 jobs:
   capture:
     runs-on: ubuntu-latest
+    timeout-minutes: 18
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,60 +40,62 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-options: -no-window -no-audio -no-boot-anim -camera-back emulated
+          emulator-boot-timeout: 600
           script: |
+            set -e
             mkdir -p screenshots
             adb install app/build/outputs/apk/debug/app-debug.apk
             adb shell pm grant com.qrscanner.app android.permission.CAMERA || true
             adb shell am force-stop com.qrscanner.app
             adb shell monkey -p com.qrscanner.app 1
-            sleep 12
-            adb shell input keyevent 4 || true
-            sleep 2
+            sleep 15
             adb shell screencap -p /sdcard/qr-home.png
             adb pull /sdcard/qr-home.png screenshots/01-home.png
             python3 - <<'PY'
-            import subprocess, time, xml.etree.ElementTree as ET
-            def tap_text(needle):
-                subprocess.run("adb shell uiautomator dump /sdcard/window.xml >/dev/null", shell=True, check=False)
-                xml=subprocess.check_output("adb shell cat /sdcard/window.xml", shell=True).decode(errors="ignore")
-                root=ET.fromstring(xml[xml.find("<?xml"):])
-                for node in root.iter("node"):
-                    label=(node.attrib.get("text","")+" "+node.attrib.get("content-desc","")).lower()
-                    if needle.lower() in label and node.attrib.get("clickable")=="true":
-                        b=node.attrib.get("bounds","")
-                        nums=[int(x) for x in __import__("re").findall(r"-?\d+",b)]
-                        if len(nums)==4:
-                            subprocess.run(["adb","shell","input","tap",str((nums[0]+nums[2])//2),str((nums[1]+nums[3])//2)])
-                            time.sleep(4)
-                            return True
+            import subprocess, time, xml.etree.ElementTree as ET, re, os
+            def dump():
+                subprocess.run(["adb","shell","uiautomator","dump","/sdcard/window.xml"],check=False,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                raw=subprocess.check_output(["adb","shell","cat","/sdcard/window.xml"]).decode(errors="ignore")
+                return ET.fromstring(raw[raw.find("<?xml"):])
+            def tap_text(needle, required=True):
+                for _ in range(3):
+                    root=dump()
+                    for node in root.iter("node"):
+                        label=(node.attrib.get("text","")+" "+node.attrib.get("content-desc","")).lower()
+                        if needle.lower() in label and node.attrib.get("clickable")=="true":
+                            nums=[int(x) for x in re.findall(r"-?\d+",node.attrib.get("bounds",""))]
+                            if len(nums)==4:
+                                subprocess.run(["adb","shell","input","tap",str((nums[0]+nums[2])//2),str((nums[1]+nums[3])//2)],check=True)
+                                time.sleep(4)
+                                return True
+                    time.sleep(2)
+                if required: raise RuntimeError("Cannot find tappable label: "+needle)
                 return False
             def shot(name):
-                subprocess.run(f"adb shell screencap -p /sdcard/{name}",shell=True)
-                subprocess.run(f"adb pull /sdcard/{name} screenshots/{name}",shell=True,stdout=subprocess.DEVNULL)
+                subprocess.run(["adb","shell","screencap","-p","/sdcard/"+name],check=True)
+                subprocess.run(["adb","pull","/sdcard/"+name,"screenshots/"+name],check=True,stdout=subprocess.DEVNULL)
             tap_text("MULA IMBAS")
-            time.sleep(4)
             shot("02-scanner.png")
-            subprocess.run("adb shell input keyevent 4",shell=True); time.sleep(2)
+            subprocess.run(["adb","shell","input","keyevent","4"],check=True); time.sleep(3)
             tap_text("Jana QR")
-            time.sleep(2)
-            # Pick the URL generator type when the type chooser is displayed.
-            tap_text("URL")
-            time.sleep(2)
-            # Focus the first editable field and enter a representative, harmless URL.
-            subprocess.run("adb shell input tap 350 260",shell=True)
-            subprocess.run("adb shell input text 'https://earnplayapps.com'",shell=True)
+            tap_text("Pautan / URL")
+            root=dump()
+            edits=[n for n in root.iter("node") if n.attrib.get("class","").endswith("EditText")]
+            if not edits: raise RuntimeError("URL input field not found")
+            nums=[int(x) for x in re.findall(r"-?\d+",edits[0].attrib.get("bounds",""))]
+            subprocess.run(["adb","shell","input","tap",str((nums[0]+nums[2])//2),str((nums[1]+nums[3])//2)],check=True)
+            subprocess.run(["adb","shell","input","text","https://earnplayapps.com"],check=True)
             tap_text("JANA QR")
-            time.sleep(3)
             shot("03-qr-generator.png")
-            subprocess.run("adb shell input keyevent 4",shell=True); time.sleep(1)
-            subprocess.run("adb shell input keyevent 4",shell=True); time.sleep(2)
+            subprocess.run(["adb","shell","input","keyevent","4"],check=True); time.sleep(2)
+            subprocess.run(["adb","shell","input","keyevent","4"],check=True); time.sleep(3)
             tap_text("Sejarah")
-            time.sleep(2)
             shot("04-history.png")
-            subprocess.run("adb shell input keyevent 4",shell=True); time.sleep(2)
+            subprocess.run(["adb","shell","input","keyevent","4"],check=True); time.sleep(3)
             tap_text("Tetapan")
-            time.sleep(2)
             shot("05-settings.png")
+            for f in os.listdir("screenshots"):
+                if os.path.getsize("screenshots/"+f)<10000: raise RuntimeError("Screenshot looks invalid: "+f)
             PY
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
