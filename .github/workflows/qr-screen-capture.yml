@@ -60,7 +60,7 @@ jobs:
                     label=(node.attrib.get("text","")+" "+node.attrib.get("content-desc","")).lower()
                     if needle.lower() in label and node.attrib.get("clickable")=="true":
                         b=node.attrib.get("bounds","")
-                        nums=[int(x) for x in __import__("re").findall(r"-?\\d+",b)]
+                        nums=[int(x) for x in __import__("re").findall(r"-?\d+",b)]
                         if len(nums)==4:
                             subprocess.run(["adb","shell","input","tap",str((nums[0]+nums[2])//2),str((nums[1]+nums[3])//2)])
                             time.sleep(4)
@@ -84,6 +84,7 @@ jobs:
             tap_text("JANA QR")
             time.sleep(3)
             shot("03-qr-generator.png")
+            subprocess.run("adb shell input keyevent 4",shell=True); time.sleep(1)
             subprocess.run("adb shell input keyevent 4",shell=True); time.sleep(2)
             tap_text("Sejarah")
             time.sleep(2)
