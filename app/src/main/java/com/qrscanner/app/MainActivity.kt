@@ -1270,7 +1270,13 @@ class MainActivity : AppCompatActivity() {
                     visibility = View.VISIBLE
                 }
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    android.util.Log.e("QRScannerAds", "Scanner banner failed: ${error.code} - ${error.message}")
+                    android.util.Log.e("QRScannerAds", "Scanner banner failed: code=${error.code}, domain=${error.domain}, message=${error.message}")
+                    android.os.Handler(mainLooper).postDelayed({
+                        if (!isFinishing && !isDestroyed && adsInitialized && !isPro()) {
+                            android.util.Log.d("QRScannerAds", "Retrying scanner banner")
+                            loadAd(AdRequest.Builder().build())
+                        }
+                    }, 30_000L)
                 }
             }
         }
@@ -1289,7 +1295,17 @@ class MainActivity : AppCompatActivity() {
     private fun loadInterstitial() {
         if (isPro()) return
         InterstitialAd.load(this, AdsConfig.INTERSTITIAL, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
-            override fun onAdLoaded(ad: InterstitialAd) { interstitial = ad }
+            override fun onAdLoaded(ad: InterstitialAd) {
+                interstitial = ad
+                android.util.Log.d("QRScannerAds", "Interstitial loaded")
+            }
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                interstitial = null
+                android.util.Log.e("QRScannerAds", "Interstitial failed: code=${error.code}, domain=${error.domain}, message=${error.message}")
+                android.os.Handler(mainLooper).postDelayed({
+                    if (!isFinishing && !isDestroyed && adsInitialized && !isPro()) loadInterstitial()
+                }, 30_000L)
+            }
         })
     }
     private fun loadNativeAd() {
@@ -1307,7 +1323,15 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .withAdListener(object : AdListener() {
-                override fun onAdFailedToLoad(error: LoadAdError) { nativeAd = null; nativeAdLoading = false; pendingNativeParent = null }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    nativeAd = null
+                    nativeAdLoading = false
+                    pendingNativeParent = null
+                    android.util.Log.e("QRScannerAds", "Native failed: code=${error.code}, domain=${error.domain}, message=${error.message}")
+                    android.os.Handler(mainLooper).postDelayed({
+                        if (!isFinishing && !isDestroyed && adsInitialized && !isPro()) loadNativeAd()
+                    }, 30_000L)
+                }
             })
             .build()
         loader.loadAd(AdRequest.Builder().build())
@@ -1345,7 +1369,17 @@ class MainActivity : AppCompatActivity() {
         if (isPro()) return
         AppOpenAd.load(this, AdsConfig.APP_OPEN, AdRequest.Builder().build(),
             object : AppOpenAd.AppOpenAdLoadCallback() {
-                override fun onAdLoaded(ad: AppOpenAd) { appOpenAd = ad }
+                override fun onAdLoaded(ad: AppOpenAd) {
+                    appOpenAd = ad
+                    android.util.Log.d("QRScannerAds", "App Open loaded")
+                }
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    appOpenAd = null
+                    android.util.Log.e("QRScannerAds", "App Open failed: code=${error.code}, domain=${error.domain}, message=${error.message}")
+                    android.os.Handler(mainLooper).postDelayed({
+                        if (!isFinishing && !isDestroyed && adsInitialized && !isPro()) loadAppOpenAd()
+                    }, 30_000L)
+                }
             })
     }
     private fun showAppOpenIfReady() {
@@ -1390,7 +1424,17 @@ class MainActivity : AppCompatActivity() {
     private fun loadRewarded() {
         if (isPro()) return
         RewardedAd.load(this, AdsConfig.REWARDED, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
-            override fun onAdLoaded(ad: RewardedAd) { rewarded = ad }
+            override fun onAdLoaded(ad: RewardedAd) {
+                rewarded = ad
+                android.util.Log.d("QRScannerAds", "Rewarded loaded")
+            }
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                rewarded = null
+                android.util.Log.e("QRScannerAds", "Rewarded failed: code=${error.code}, domain=${error.domain}, message=${error.message}")
+                android.os.Handler(mainLooper).postDelayed({
+                    if (!isFinishing && !isDestroyed && adsInitialized && !isPro()) loadRewarded()
+                }, 30_000L)
+            }
         })
     }
     private fun showRewarded() {
